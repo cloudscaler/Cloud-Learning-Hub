@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 2, Day 4: The reader role and IAM experiments | Cloud Associate Training</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+/* ===========================================================
+   COLOUR TOKENS
+   Light theme: the supplied pink and purple palette (exact hex codes).
+   Dark theme: the same variable names are remapped to a darker,
+   steel, slate and teal palette, so every rule below works in both.
+   =========================================================== */
+:root {
+  --hot-pink: #FF69B4;
+  --deep-pink: #FF1493;
+  --plum: #DDA0DD;
+  --medium-purple: #9370DB;
+  --light-purple: #E6E0F8;
+  --very-light-pink: #FFF0F5;
+  --dark-purple: #4B0082;
+
+  --page-bg: var(--very-light-pink);
+  --surface: #FFFFFF;
+  --text: #2E1A47;
+  --muted: #5E4B7A;
+  --code-bg: #2B1B3F;
+  --code-text: #F8E8F4;
+  --shadow: 0 2px 10px rgba(75, 0, 130, 0.08);
+
+  --info: #9370DB;     --info-bg: #F1ECFC;
+  --tip: #2E8B57;      --tip-bg: #EAF7EF;
+  --warn: #D2781E;     --warn-bg: #FFF4E6;
+  --danger: #C2185B;   --danger-bg: #FDE8F0;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --hot-pink: #4FA3D1;
+  --deep-pink: #6CB8E6;
+  --plum: #3A4A5E;
+  --medium-purple: #3FB8A6;
+  --light-purple: #1F2836;
+  --very-light-pink: #141A23;
+  --dark-purple: #C9D4E0;
+
+  --page-bg: #141A23;
+  --surface: #1A222E;
+  --text: #D3DCE6;
+  --muted: #93A1B2;
+  --code-bg: #0E131A;
+  --code-text: #CFE3F0;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+  --info: #4FA3D1;     --info-bg: #17283A;
+  --tip: #3FB8A6;      --tip-bg: #14302D;
+  --warn: #D9A441;     --warn-bg: #2E2616;
+  --danger: #E06464;   --danger-bg: #331A1D;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.8;
+  background: var(--page-bg);
+  color: var(--text);
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--plum);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  font-size: .92em;
+}
+nav.toc p { margin: 0 0 .5rem; font-weight: 700; color: var(--deep-pink); }
+nav.toc ol { margin: 0; padding-left: 1.3rem; }
+nav.toc li { margin: .15rem 0; }
+nav.toc a { color: var(--text); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--deep-pink); text-decoration: underline; }
+
+main {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 2.5rem 3rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+main > * { max-width: 80ch; }
+main > table, main > .table-wrap, main > pre { max-width: 100%; }
+
+/* TYPOGRAPHY */
+h1 {
+  color: var(--deep-pink);
+  text-align: center;
+  font-size: 2.8em;
+  line-height: 1.25;
+  border-bottom: 4px solid var(--hot-pink);
+  padding-bottom: .5rem;
+  margin: 0 auto 1rem;
+  max-width: none;
+}
+.subtitle { text-align: center; color: var(--muted); margin: 0 auto 2rem; max-width: 60ch; }
+h2 {
+  color: var(--medium-purple);
+  font-size: 2em;
+  line-height: 1.3;
+  border-left: 6px solid var(--hot-pink);
+  background: linear-gradient(90deg, var(--light-purple), transparent);
+  padding: .4rem 1rem;
+  margin: 2.5rem 0 1rem;
+  border-radius: 0 8px 8px 0;
+  max-width: none;
+}
+h3 {
+  color: var(--deep-pink);
+  font-size: 1.5em;
+  border-bottom: 2px dashed var(--plum);
+  padding-bottom: .25rem;
+  margin: 2rem 0 .8rem;
+}
+h4 {
+  display: inline-block;
+  color: var(--dark-purple);
+  background: var(--plum);
+  font-size: 1.25em;
+  padding: .15rem .7rem;
+  border-radius: 6px;
+  margin: 1.4rem 0 .5rem;
+}
+:root[data-theme="dark"] h4 { color: #E6EEF6; }
+
+p, li { overflow-wrap: anywhere; }
+a { color: var(--deep-pink); }
+strong { color: var(--dark-purple); }
+:root[data-theme="dark"] strong { color: #E6EEF6; }
+
+.highlight-pink {
+  background: var(--hot-pink);
+  color: #fff;
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.highlight-purple {
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  border: 1px solid var(--medium-purple);
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .highlight-pink { color: #0E131A; }
+
+hr {
+  border: 0;
+  height: 3px;
+  margin: 3rem 0;
+  background: linear-gradient(90deg, transparent, var(--hot-pink), var(--medium-purple), transparent);
+  max-width: none;
+}
+
+/* CODE & TABLES */
+code {
+  font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .92em;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1.1rem 1.3rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+  border-left: 4px solid var(--hot-pink);
+}
+pre code { background: none; color: inherit; padding: 0; }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95em; }
+th, td { border: 1px solid var(--plum); padding: .55rem .75rem; text-align: left; vertical-align: top; }
+th { background: var(--medium-purple); color: #fff; }
+:root[data-theme="dark"] th { color: #0E131A; }
+tr:nth-child(even) td { background: var(--light-purple); }
+
+/* REQUIRED BOX CLASSES */
+.info-box, .tip-box, .warning-box, .danger-box,
+.analogy-box, .example-box, .remember-box, .deliverable-box, .note-box {
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 6px solid;
+}
+.info-box > :first-child, .tip-box > :first-child, .warning-box > :first-child,
+.danger-box > :first-child, .analogy-box > :first-child, .example-box > :first-child,
+.remember-box > :first-child, .deliverable-box > :first-child, .note-box > :first-child { margin-top: 0; }
+.info-box > :last-child, .tip-box > :last-child, .warning-box > :last-child,
+.danger-box > :last-child, .analogy-box > :last-child, .example-box > :last-child,
+.remember-box > :last-child, .deliverable-box > :last-child, .note-box > :last-child { margin-bottom: 0; }
+
+.box-title { display: block; font-weight: 700; margin-bottom: .35rem; }
+
+.info-box       { background: var(--info-bg);   border-color: var(--info); }
+.info-box .box-title { color: var(--info); }
+.tip-box        { background: var(--tip-bg);    border-color: var(--tip); }
+.tip-box .box-title { color: var(--tip); }
+.warning-box    { background: var(--warn-bg);   border-color: var(--warn); }
+.warning-box .box-title { color: var(--warn); }
+.danger-box     { background: var(--danger-bg); border-color: var(--danger); }
+.danger-box .box-title { color: var(--danger); }
+.analogy-box    { background: var(--very-light-pink); border-color: var(--hot-pink); border-style: solid dashed dashed solid; border-width: 1px 1px 1px 6px; }
+:root[data-theme="dark"] .analogy-box { background: #18222F; }
+.analogy-box .box-title { color: var(--deep-pink); }
+.example-box    { background: var(--light-purple); border-color: var(--medium-purple); }
+.example-box .box-title { color: var(--medium-purple); }
+.remember-box   { background: linear-gradient(135deg, var(--light-purple), var(--very-light-pink)); border-color: var(--deep-pink); text-align: center; font-weight: 600; }
+.deliverable-box { background: var(--surface); border: 2px solid var(--medium-purple); border-left-width: 6px; }
+.deliverable-box .box-title { color: var(--medium-purple); }
+.note-box       { background: transparent; border-color: var(--plum); color: var(--muted); font-size: .95em; }
+
+.prompt-line {
+  display: inline-block;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: Consolas, 'Courier New', monospace;
+  padding: .2rem .7rem;
+  border-radius: 6px;
+}
+
+/* THEME TOGGLE */
+.theme-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 14px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--medium-purple);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { border-color: var(--hot-pink); }
+.theme-toggle:focus-visible, a:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 3px; }
+.theme-toggle .swatch {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: linear-gradient(135deg, #1A222E 50%, #4FA3D1 50%);
+  border: 1px solid var(--muted);
+}
+:root[data-theme="dark"] .theme-toggle .swatch { background: linear-gradient(135deg, #FFF0F5 50%, #FF69B4 50%); }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; padding: 4.2rem 1rem 1rem; }
+  nav.toc { position: static; max-height: none; }
+  main { padding: 1.75rem 1.4rem; }
+  h1 { font-size: 2.1em; }
+  h2 { font-size: 1.6em; }
+  h3 { font-size: 1.3em; }
+  h4 { font-size: 1.1em; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.75em; }
+  main { padding: 1.25rem 1rem; }
+  .theme-toggle { padding: .45rem .8rem; font-size: .85em; }
+}
+@media print {
+  .theme-toggle, nav.toc { display: none; }
+  .layout { display: block; }
+  main { box-shadow: none; }
+}
+
+/* DAY NOTES EXTRAS */
+.day-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0 auto 2rem; max-width: none; }
+.day-meta span { border: 1px solid var(--plum); border-radius: 999px; padding: .15rem .8rem; font-size: .9em; color: var(--muted); background: var(--surface); }
+.part-label { color: var(--muted); font-weight: 600; font-size: .95em; margin: 2.5rem 0 -.6rem; }
+
+pre[class*="language-"] .token.comment { color: #9AA8B8; font-style: italic; }
+pre[class*="language-"] .token.string { color: #9FD9A8; }
+pre[class*="language-"] .token.keyword,
+pre[class*="language-"] .token.function { color: var(--hot-pink); }
+pre[class*="language-"] .token.property,
+pre[class*="language-"] .token.key,
+pre[class*="language-"] .token.attr-name { color: #F2C879; }
+pre[class*="language-"] .token.number,
+pre[class*="language-"] .token.boolean { color: #C9A7F5; }
+pre[class*="language-"] .token.operator,
+pre[class*="language-"] .token.punctuation { color: #B9C3CF; }
+pre[class*="language-"] .token.variable { color: #8FD3F4; }
+:root[data-theme="dark"] pre[class*="language-"] .token.keyword,
+:root[data-theme="dark"] pre[class*="language-"] .token.function { color: #6CB8E6; }
+.code-caption { font-size: .88em; color: var(--muted); margin: -.6rem 0 1rem; }
+
+.diagram { overflow-x: auto; margin: 1.25rem 0; max-width: 100%; }
+.diagram svg { min-width: 620px; width: 100%; height: auto; display: block; }
+.diagram .node { fill: var(--light-purple); stroke: var(--medium-purple); stroke-width: 2; }
+.diagram .node-accent { fill: var(--very-light-pink); stroke: var(--hot-pink); stroke-width: 2; }
+.diagram text { fill: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.diagram .arrow { stroke: var(--medium-purple); stroke-width: 2; fill: none; }
+.diagram .arrowhead { fill: var(--medium-purple); }
+:root[data-theme="dark"] .diagram .node-accent { fill: #18222F; }
+
+ul.checklist { list-style: none; padding-left: 0; }
+ul.checklist li { padding-left: 2rem; position: relative; margin: .35rem 0; }
+ul.checklist li::before { content: ""; position: absolute; left: .2rem; top: .45em; width: 1rem; height: 1rem; border: 2px solid var(--medium-purple); border-radius: 4px; }
+
+details.self-check { border: 1px solid var(--plum); border-radius: 8px; padding: .6rem 1rem; margin: .6rem 0; background: var(--surface); }
+details.self-check summary { cursor: pointer; font-weight: 600; color: var(--dark-purple); }
+:root[data-theme="dark"] details.self-check summary { color: #E6EEF6; }
+details.self-check[open] summary { margin-bottom: .4rem; }
+
+.concept { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+  <span class="swatch" aria-hidden="true"></span>
+  <span id="themeLabel">Dark mode</span>
+</button>
+
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mission">Today’s mission</a></li>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#c-trust">A trust policy limited to your SSO role</a></li>
+    <li><a href="#c-least">A least-privilege permission policy</a></li>
+    <li><a href="#c-bucketpolicy">A bucket policy that denies one prefix</a></li>
+    <li><a href="#c-assume">Assuming a role from the CLI</a></li>
+    <li><a href="#c-eval">Evaluation logic in practice</a></li>
+    <li><a href="#self-check">Check your understanding</a></li>
+    <li><a href="#preflight">Before you start</a></li>
+    <li><a href="#tf">Write the IAM Terraform</a></li>
+    <li><a href="#apply">Plan, predict, apply</a></li>
+    <li><a href="#inspect">Inspect what AWS stored</a></li>
+    <li><a href="#assume">Assume the role</a></li>
+    <li><a href="#experiments">The five experiments</a></li>
+    <li><a href="#experiments-md">IAM-EXPERIMENTS.md</a></li>
+    <li><a href="#git">Git workflow: PR 4</a></li>
+    <li><a href="#skillbuilder">Skill Builder</a></li>
+    <li><a href="#external">Reading</a></li>
+    <li><a href="#cost">Cost check</a></li>
+    <li><a href="#readme">Daily documentation</a></li>
+    <li><a href="#done">End of day</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<h1>Week 2, Day 4</h1>
+<p class="subtitle">The reader role and the IAM experiments: build a role only you can assume, give it the smallest useful set of permissions, then prove every allow and deny with real requests.</p>
+<div class="day-meta">
+  <span>Cloud Associate Training</span>
+  <span>Chapter 2: IAM, security and Terraform state</span>
+  <span>Region: eu-west-2 (London)</span>
+  <span>About 5 hours</span>
+  <span>Sandbox spend: none expected (IAM has no charge)</span>
+</div>
+
+<!-- =========================================================== PART A -->
+<p class="part-label">Part A</p>
+<h2 id="mission">Today’s mission</h2>
+
+<h3>Today’s objective</h3>
+<p>In <code>main/</code>, create a reader role with a trust policy that only your SSO role can use, and a least-privilege permission policy that can list and read the <code>reports/</code> prefix of the data bucket. Add a bucket policy that explicitly denies the reader role <code>reports/confidential/</code>. Assume the role from the CLI and record who AWS thinks you are. Then run five experiments, predicting each result first, and explain every allow and deny in <code>IAM-EXPERIMENTS.md</code>.</p>
+
+<h3>Why we’re doing this</h3>
+<p>This is where Day 1’s theory becomes evidence. Four acceptance criteria are covered today: the reader role with a limited trust policy and least-privilege policy; assuming it from the CLI with <code>get-caller-identity</code> recorded; <code>IAM-EXPERIMENTS.md</code> covering all five experiments; and every policy written with <code>aws_iam_policy_document</code>. The brief says getting a prediction wrong is where most of the learning happens, so write your predictions down before every command.</p>
+
+<h3>What I will understand by the end</h3>
+<ul>
+  <li>How a trust policy and the <code>aws:PrincipalArn</code> condition limit who can assume a role</li>
+  <li>How to write a least-privilege policy, including the bucket-level and object-level ARNs</li>
+  <li>How an explicit deny in a bucket policy beats an allow in an identity policy</li>
+  <li>How the CLI assumes a role from your SSO profile</li>
+  <li>The difference between an explicit deny and an implicit deny, in real error messages</li>
+</ul>
+
+<h3>What I will build or configure</h3>
+<ul>
+  <li><code>main/iam.tf</code>: the reader role, its trust policy, its permission policy and the data bucket policy</li>
+  <li>A new <code>sso_permission_set_name</code> variable and a <code>reader_role_arn</code> output</li>
+  <li>A <code>ca-reader</code> profile in your local <code>~/.aws/config</code> (not in Git)</li>
+</ul>
+
+<h3>What I will add to GitHub</h3>
+<ul>
+  <li><code>main/iam.tf</code>, updated <code>variables.tf</code>, <code>outputs.tf</code> and <code>terraform.tfvars.example</code></li>
+  <li><code>chapter-02-iam-state/IAM-EXPERIMENTS.md</code></li>
+  <li>README Day 4 entry and <code>PROGRESS.md</code> ticks</li>
+  <li>Pull request 4</li>
+</ul>
+
+<h3>Estimated time</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Activity</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Read Part B study notes</td><td>50 min</td></tr>
+    <tr><td>Reading list: roles, condition keys, bucket policies</td><td>40 min</td></tr>
+    <tr><td>Pre-flight and branch</td><td>10 min</td></tr>
+    <tr><td>Write the IAM Terraform</td><td>40 min</td></tr>
+    <tr><td>Plan, apply and inspect</td><td>25 min</td></tr>
+    <tr><td>Assume the role</td><td>15 min</td></tr>
+    <tr><td>Five experiments with predictions</td><td>45 min</td></tr>
+    <tr><td><code>IAM-EXPERIMENTS.md</code></td><td>30 min</td></tr>
+    <tr><td>PR 4, README, <code>PROGRESS.md</code></td><td>25 min</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>About 5 hours</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>AWS budget impact</h3>
+<div class="tip-box">
+  <span class="box-title">No additional sandbox spend expected</span>
+  <p>IAM roles, policies and STS calls have no charge. The experiments make a handful of S3 requests against three tiny files, which costs a tiny fraction of a cent. Details are in the <a href="#cost">cost check</a>.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART B -->
+<p class="part-label">Part B</p>
+<h2 id="big-picture">The big picture: what you’ll build today</h2>
+
+<div class="diagram" role="img" aria-label="Today’s build. Your SSO role assumes the reader role, which is allowed because the reader role’s trust policy only trusts principals whose ARN matches your SSO permission set role. The reader role’s permission policy allows listing the reports prefix and reading objects under reports. The data bucket’s policy explicitly denies the reader role reading reports/confidential, and denies anyone not using TLS. In the bucket, reports/q1-summary.txt is allowed, reports/confidential/salaries.txt is denied explicitly, and other/readme.txt is denied implicitly.">
+<svg viewBox="0 0 820 420" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+  <rect class="node" x="15" y="30" width="200" height="80" rx="10"/>
+  <text x="115" y="60" text-anchor="middle" style="font-weight:700">Your SSO role</text>
+  <text class="small" x="115" y="82" text-anchor="middle">AWSReservedSSO_&lt;set&gt;_…</text>
+  <text class="small" x="115" y="100" text-anchor="middle">signed in with aws sso login</text>
+
+  <rect class="node-accent" x="300" y="15" width="250" height="185" rx="10"/>
+  <text x="425" y="42" text-anchor="middle" style="font-weight:700">Reader role: &lt;name&gt;-reader</text>
+  <text x="425" y="70" text-anchor="middle">Trust policy</text>
+  <text class="small" x="425" y="90" text-anchor="middle">only your SSO role may assume it</text>
+  <text class="small" x="425" y="108" text-anchor="middle">(aws:PrincipalArn condition)</text>
+  <text x="425" y="138" text-anchor="middle">Permission policy</text>
+  <text class="small" x="425" y="158" text-anchor="middle">s3:ListBucket on prefix reports/</text>
+  <text class="small" x="425" y="176" text-anchor="middle">s3:GetObject on reports/*</text>
+
+  <path class="arrow" d="M215,70 L296,70" marker-end="url(#ah24)"/>
+  <text class="small" x="255" y="62" text-anchor="middle">assume</text>
+
+  <rect class="node" x="600" y="15" width="205" height="185" rx="10"/>
+  <text x="702" y="42" text-anchor="middle" style="font-weight:700">Data bucket policy</text>
+  <text class="small" x="702" y="70" text-anchor="middle">Deny reader role</text>
+  <text class="small" x="702" y="88" text-anchor="middle">s3:GetObject on</text>
+  <text class="small" x="702" y="106" text-anchor="middle">reports/confidential/*</text>
+  <text class="small" x="702" y="140" text-anchor="middle">Deny everyone</text>
+  <text class="small" x="702" y="158" text-anchor="middle">if not using TLS</text>
+
+  <rect class="node" x="15" y="250" width="790" height="155" rx="10" style="stroke-dasharray:6 4"/>
+  <text x="410" y="276" text-anchor="middle" style="font-weight:700">Data bucket: &lt;name&gt;-data-&lt;account-id&gt;</text>
+  <rect class="node-accent" x="35" y="295" width="230" height="95" rx="8"/>
+  <text x="150" y="322" text-anchor="middle">reports/q1-summary.txt</text>
+  <text class="small" x="150" y="346" text-anchor="middle">identity policy allows</text>
+  <text class="small" x="150" y="366" text-anchor="middle">result: ALLOWED</text>
+  <rect style="fill:var(--warn-bg);stroke:var(--warn);stroke-width:2" x="295" y="295" width="230" height="95" rx="8"/>
+  <text x="410" y="322" text-anchor="middle">reports/confidential/…</text>
+  <text class="small" x="410" y="346" text-anchor="middle">allowed, but bucket policy denies</text>
+  <text class="small" x="410" y="366" text-anchor="middle">result: EXPLICIT DENY</text>
+  <rect style="fill:var(--warn-bg);stroke:var(--warn);stroke-width:2" x="555" y="295" width="230" height="95" rx="8"/>
+  <text x="670" y="322" text-anchor="middle">other/readme.txt</text>
+  <text class="small" x="670" y="346" text-anchor="middle">no policy allows it</text>
+  <text class="small" x="670" y="366" text-anchor="middle">result: IMPLICIT DENY</text>
+
+  <path class="arrow" d="M425,200 L425,246" marker-end="url(#ah24)"/>
+  <path class="arrow" d="M702,200 L702,246" marker-end="url(#ah24)"/>
+</svg>
+</div>
+<p>One file is allowed, one is denied explicitly, one is denied implicitly. That’s all three outcomes from Day 1’s evaluation logic, in one bucket.</p>
+
+<!-- Concept 1 -->
+<h2 id="c-trust">Concept 1: A trust policy limited to your SSO role</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>The reader role’s trust policy is a resource-based policy on the role. It says who may call <code>sts:AssumeRole</code> on it. Yours trusts only your own SSO permission set role.</p>
+<h4>2. Why does it exist?</h4>
+<p>A role with no limits on who can assume it is a back door. Limiting it to one known principal is least privilege applied to <em>who</em>, not just <em>what</em>.</p>
+<h4>3. How does it work?</h4>
+<pre><code class="language-json">{
+  "Sid": "AllowMySsoRoleOnly",
+  "Effect": "Allow",
+  "Principal": { "AWS": "arn:aws:iam::&lt;account-id&gt;:root" },
+  "Action": "sts:AssumeRole",
+  "Condition": {
+    "ArnLike": {
+      "aws:PrincipalArn": "arn:aws:iam::&lt;account-id&gt;:role/aws-reserved/sso.amazonaws.com/*AWSReservedSSO_&lt;set&gt;_*"
+    }
+  }
+}</code></pre>
+<ul>
+  <li><code>Principal</code> of the account (<code>:root</code>) means “identities in this account”. It doesn’t mean the root user.</li>
+  <li>The <code>aws:PrincipalArn</code> condition narrows that to your SSO role only.</li>
+  <li>Why not put the SSO role’s ARN straight in <code>Principal</code>? AWS can delete and recreate SSO roles when a permission set changes, which would silently break a trust policy that names the role directly. The condition with a wildcard survives that, and is the approach AWS recommends for SSO roles.</li>
+  <li>The caller also needs <code>sts:AssumeRole</code> in its own permissions. Your sandbox permission set normally includes it.</li>
+</ul>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">A sign-out sheet with one name on it</span><p>The hi-vis vest from Day 1 can only be signed out by staff from this company (the account), and the sheet adds: “only Ella’s team role”.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>Day 1 said a role’s trust policy must explicitly allow the caller. Without this statement, nobody could assume the role at all.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Trust policies are where cross-account access, CI pipelines and SSO roles meet. Reviewing them is a core security task.</p>
+<h4>7. Practical example</h4>
+<p>Your permission set name is the part between <code>AWSReservedSSO_</code> and the next <code>_</code> in your <code>get-caller-identity</code> ARN.</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Trusting <code>:root</code> with no condition: anyone in the account with <code>sts:AssumeRole</code> could use the role.</li>
+  <li>Forgetting the <code>aws-reserved/sso.amazonaws.com/</code> path in the ARN pattern.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Trust policy: the account in Principal, your SSO role in the condition.</div>
+</div>
+
+<!-- Concept 2 -->
+<h2 id="c-least">Concept 2: A least-privilege permission policy</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>The identity-based policy attached to the reader role. It allows exactly two things: listing the <code>reports/</code> prefix, and reading objects under <code>reports/</code>.</p>
+<h4>2. Why does it exist?</h4>
+<p>If the role’s credentials leaked, the damage is limited to reading reports. No writing, no deleting, no other prefixes, no other buckets.</p>
+<h4>3. How does it work?</h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Statement</th><th>Action</th><th>Resource</th><th>Condition</th></tr></thead>
+  <tbody>
+    <tr><td><code>ListReportsPrefixOnly</code></td><td><code>s3:ListBucket</code></td><td>The <strong>bucket</strong> ARN</td><td><code>s3:prefix</code> is <code>reports/</code> or starts with <code>reports/</code></td></tr>
+    <tr><td><code>ReadReports</code></td><td><code>s3:GetObject</code></td><td>The <strong>object</strong> ARN <code>bucket/reports/*</code></td><td>None</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Listing is a bucket-level action, so its resource is the bucket. Reading is an object-level action, so its resource is objects. This is the classic S3 mistake Day 1 warned about. The <code>s3:prefix</code> condition means a list request is only allowed if it asks for <code>reports/</code>.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">A library card for one section</span><p>You can look through the catalogue for the reports section and borrow books from it. You can’t browse the whole catalogue, borrow from other sections, or return books with notes in them.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>It’s inline (<code>aws_iam_role_policy</code>), so it lives and dies with the role.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>“Give this team read access to one folder” is one of the most common requests, and this is the exact pattern.</p>
+<h4>7. Practical example</h4>
+<p>Before the experiments, predict: does <code>reports/*</code> include <code>reports/confidential/salaries.txt</code>? (Day 3’s prefix notes say yes, so something else must stop it.)</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Putting <code>s3:ListBucket</code> on <code>bucket/*</code>. It never matches, so listing is silently denied.</li>
+  <li>Using <code>s3:*</code> “to get it working”.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">List on the bucket, get on the objects, nothing more.</div>
+</div>
+
+<!-- Concept 3 -->
+<h2 id="c-bucketpolicy">Concept 3: A bucket policy that denies one prefix</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A resource-based policy on the data bucket with two Deny statements: the reader role may never read <code>reports/confidential/*</code>, and nobody may use the bucket without TLS.</p>
+<h4>2. Why does it exist?</h4>
+<p>The confidential rule is easier and safer to pin on the bucket once than to remember in every identity policy. Even if someone later widens the reader role’s policy, the bucket still says no.</p>
+<h4>3. How does it work?</h4>
+<p>The statement names the reader role’s ARN as its <code>Principal</code>, so it applies to every session of that role. Because it’s an explicit deny, it’s checked first and beats the identity policy’s allow. Your SSO role isn’t named, so it can still read the file.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">A “no entry” sign on one door</span><p>Your library card covers the reports section, but one room inside it has a sign naming you: “Not you.” The sign wins.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>It’s the same mechanism as your TLS-only state bucket policy, aimed at one principal instead of everyone.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Protecting a sensitive prefix with a bucket policy deny is a standard data protection control, the kind Andy Bunn asks about in risk assessments.</p>
+<h4>7. Practical example</h4>
+<p>Experiment 2 should fail with a message mentioning an explicit deny in a resource-based policy.</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Writing a Deny with <code>Principal: "*"</code> and no condition, which locks out everyone, including you.</li>
+  <li>Expecting an Allow in the identity policy to override it. It can’t.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Pin the “no” to the door; it beats any badge.</div>
+</div>
+
+<!-- Concept 4 -->
+<h2 id="c-assume">Concept 4: Assuming a role from the CLI</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A CLI profile that, instead of signing in itself, uses another profile’s credentials to call <code>sts:AssumeRole</code> and get temporary credentials for the role.</p>
+<h4>2. Why does it exist?</h4>
+<p>So you can switch identity with one flag, <code>--profile ca-reader</code>, without copying keys around.</p>
+<h4>3. How does it work?</h4>
+<pre><code class="language-text">[profile ca-reader]
+role_arn       = arn:aws:iam::&lt;account-id&gt;:role/&lt;name&gt;-reader
+source_profile = &lt;your-sso-profile&gt;
+region         = eu-west-2</code></pre>
+<ol>
+  <li>You run a command with <code>--profile ca-reader</code>.</li>
+  <li>The CLI uses your SSO profile’s credentials to call <code>sts:AssumeRole</code>.</li>
+  <li>AWS checks the reader role’s trust policy (Concept 1).</li>
+  <li>STS returns temporary credentials, which the CLI caches. Because this is role chaining (SSO role, then reader role), the session lasts up to one hour.</li>
+  <li>The command runs with the reader role’s permissions only. Your SSO permissions don’t carry over.</li>
+</ol>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">Swapping badges at the door</span><p>You show your staff badge to get the visitor vest. While wearing the vest, your staff badge doesn’t count.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p><code>get-caller-identity</code> will show <code>assumed-role/&lt;name&gt;-reader/…</code> instead of your SSO role.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Assuming roles is how engineers reach client accounts, how pipelines deploy, and how the BoshBot proxy’s Lambda would get its permissions.</p>
+<h4>7. Practical example</h4>
+<p>You’ll add the profile with <code>aws configure set</code>, so you never type the account ID.</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Committing <code>~/.aws/config</code> or credentials. They live in your home folder, never in the repo.</li>
+  <li>Expecting the role to keep your SSO permissions.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Wear the vest, lose the badge: assumed roles have only their own permissions.</div>
+</div>
+
+<!-- Concept 5 -->
+<h2 id="c-eval">Concept 5: Evaluation logic in practice</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Day 1’s steps, applied to today’s policies.</p>
+<h4>2. Why does it exist?</h4>
+<p>So you can predict any result before you run it, and explain it afterwards.</p>
+<h4>3. How does it work?</h4>
+<ol>
+  <li><strong>Explicit deny anywhere?</strong> Deny. (The bucket policy for <code>reports/confidential/*</code>; the TLS rule.)</li>
+  <li><strong>SCPs allow it?</strong> Your sandbox allows S3 reads, so yes.</li>
+  <li><strong>Resource-based policy allows it?</strong> Your bucket policy has no Allow statements, so no help here.</li>
+  <li><strong>Identity-based policy allows it?</strong> The reader policy allows listing <code>reports/</code> and reading <code>reports/*</code>.</li>
+  <li><strong>Nothing allows it?</strong> Implicit deny.</li>
+</ol>
+<p>Error messages tell you which: “with an explicit deny in a resource-based policy” versus “because no identity-based policy allows the … action”.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">The concert door from Day 1</span><p>Banned list first, then the venue licence, then the guest list, then your ticket. No ticket, no entry.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>This is exactly what AWS does on every request in your experiments.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Reading the error message and naming the policy responsible is the fastest way to fix access problems.</p>
+<h4>7. Practical example</h4>
+<p>Fill in your predictions table before you run anything.</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Adding a Deny to block something that’s already implicitly denied.</li>
+  <li>Not reading the full error message.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Deny wins, guardrails cap, someone must say yes, silence means no.</div>
+</div>
+
+<h2 id="self-check">Check your understanding</h2>
+<details class="self-check"><summary>Why does the trust policy name the account in <code>Principal</code> instead of the reader’s own role?</summary><p>The trust policy controls who may <em>become</em> the role. It names the account, then the <code>aws:PrincipalArn</code> condition narrows it to your SSO role.</p></details>
+<details class="self-check"><summary>The reader policy allows <code>reports/*</code>. Why can’t the role read <code>reports/confidential/salaries.txt</code>?</summary><p>The bucket policy has an explicit deny for that prefix and that role. Explicit denies are checked first and always win.</p></details>
+<details class="self-check"><summary>Why does reading <code>other/readme.txt</code> fail, when there’s no Deny statement about it?</summary><p>Nothing allows it. That’s an implicit deny.</p></details>
+<details class="self-check"><summary>Can your SSO role still read the confidential file?</summary><p>Yes, if its own permissions allow S3 reads. The bucket policy’s deny names only the reader role.</p></details>
+<details class="self-check"><summary>Why is <code>s3:ListBucket</code> on the bucket ARN, but <code>s3:GetObject</code> on <code>bucket/reports/*</code>?</summary><p>Listing acts on the bucket; reading acts on objects. Each action must use the resource type it applies to.</p></details>
+
+<hr>
+
+<!-- =========================================================== PART D -->
+<p class="part-label">Part D</p>
+<h2 id="preflight">Before you start</h2>
+
+<h3>1. Sign in and find your permission set name</h3>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;
+export AWS_PROFILE=&lt;your-profile-name&gt;
+aws sts get-caller-identity --query Arn --output text</code></pre>
+<p>The output looks like <code>arn:aws:sts::&lt;account-id&gt;:assumed-role/AWSReservedSSO_<strong>SandboxDeveloper</strong>_0123abcd…/you@…</code>. Your permission set name is the part in bold: between <code>AWSReservedSSO_</code> and the next <code>_</code>. Write it down; don’t publish it.</p>
+
+<h3>2. Check Day 3 is finished</h3>
+<ul class="checklist">
+  <li><code>main/</code> applied, state in S3, the three test files in the data bucket</li>
+  <li>The lock test done</li>
+  <li>PR 3 merged, or at least open</li>
+</ul>
+
+<h3>3. Branch</h3>
+<pre><code class="language-bash">git switch main
+git pull
+git switch -c feat/chapter-02-reader-role
+git branch --show-current
+cd chapter-02-iam-state/main</code></pre>
+<p>If PR 3 isn’t merged yet, create today’s branch from your Day 3 branch instead.</p>
+
+<div class="warning-box">
+  <span class="box-title">If a guardrail blocks you</span>
+  <p>Your Week 1 smoke test created and deleted an IAM role, so creating roles is allowed. If today’s apply or the assume step fails with <code>AccessDenied</code> and the words “explicit deny”, it’s an SCP: stop, record it as a finding, and message your buddy.</p>
+</div>
+
+<h2 id="tf">Write the IAM Terraform</h2>
+<p>All of this goes in <code>chapter-02-iam-state/main/</code>. Code blocks that start with <code>variable</code>, <code>data</code>, <code>resource</code> or <code>output</code> go in files. I ran the finished set through <code>terraform fmt -check</code> and <code>terraform validate</code> before giving it to you.</p>
+
+<h3><code>variables.tf</code>: add at the end</h3>
+<pre><code class="language-hcl">variable "sso_permission_set_name" {
+  description = "Name of my IAM Identity Center permission set (the part after AWSReservedSSO_ in my role name). Only this role may assume the reader role."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9+=,.@_-]+$", var.sso_permission_set_name))
+    error_message = "Use the permission set name exactly as it appears in the role name, with no spaces."
+  }
+}</code></pre>
+
+<h3><code>terraform.tfvars</code> and <code>terraform.tfvars.example</code></h3>
+<p>In <code>terraform.tfvars</code> (ignored by Git), add a line with your real value, for example:</p>
+<pre><code class="language-hcl">sso_permission_set_name = "SandboxDeveloper"</code></pre>
+<p>In <code>terraform.tfvars.example</code> (committed), add a placeholder:</p>
+<pre><code class="language-hcl">sso_permission_set_name = "YourPermissionSetName"</code></pre>
+
+<h3><code>iam.tf</code>: new file</h3>
+<pre><code class="language-hcl"># ---------- Reader role ----------
+
+# Trust policy: who may assume the reader role.
+# Only principals in this account whose ARN matches my SSO permission set role.
+data "aws_iam_policy_document" "reader_trust" {
+  statement {
+    sid     = "AllowMySsoRoleOnly"
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+    }
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:PrincipalArn"
+      values = [
+        "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/aws-reserved/sso.amazonaws.com/*AWSReservedSSO_${var.sso_permission_set_name}_*",
+      ]
+    }
+  }
+}
+
+resource "aws_iam_role" "reader" {
+  name                 = "${var.name}-reader"
+  description          = "Chapter 2: read-only access to the reports/ prefix of the data bucket."
+  assume_role_policy   = data.aws_iam_policy_document.reader_trust.json
+  max_session_duration = 3600
+}
+
+# Permission policy: what the reader role can do once assumed. Least privilege.
+data "aws_iam_policy_document" "reader_permissions" {
+  statement {
+    sid       = "ListReportsPrefixOnly"
+    effect    = "Allow"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.data.arn]
+
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["reports/", "reports/*"]
+    }
+  }
+
+  statement {
+    sid       = "ReadReports"
+    effect    = "Allow"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.data.arn}/reports/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "reader" {
+  name   = "read-reports"
+  role   = aws_iam_role.reader.id
+  policy = data.aws_iam_policy_document.reader_permissions.json
+}
+
+# ---------- Data bucket policy ----------
+
+# Resource-based policy on the data bucket.
+data "aws_iam_policy_document" "data_bucket" {
+  statement {
+    sid       = "DenyConfidentialToReader"
+    effect    = "Deny"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.data.arn}/reports/confidential/*"]
+
+    principals {
+      type        = "AWS"
+      identifiers = [aws_iam_role.reader.arn]
+    }
+  }
+
+  statement {
+    sid       = "DenyInsecureTransport"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.data.arn, "${aws_s3_bucket.data.arn}/*"]
+
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "data" {
+  bucket = aws_s3_bucket.data.id
+  policy = data.aws_iam_policy_document.data_bucket.json
+
+  depends_on = [aws_s3_bucket_public_access_block.data]
+}</code></pre>
+
+<h3><code>outputs.tf</code>: add at the end</h3>
+<pre><code class="language-hcl">output "reader_role_arn" {
+  description = "ARN of the reader role. Put it in the ca-reader profile in ~/.aws/config."
+  value       = aws_iam_role.reader.arn
+}</code></pre>
+
+<h2 id="apply">Plan, predict, apply</h2>
+<p>Predict first: how many resources will be added, and will anything in the data bucket change?</p>
+<pre><code class="language-bash">terraform fmt
+terraform validate
+terraform plan</code></pre>
+<p>You’re looking for:</p>
+<ul>
+  <li><code>Plan: 3 to add, 0 to change, 0 to destroy.</code> The role, its inline policy, and the bucket policy.</li>
+  <li>Under <code>aws_iam_role.reader</code>, <code>assume_role_policy</code> containing your permission set name in the <code>ArnLike</code> condition. Check the spelling.</li>
+  <li><code>tags_all</code> on the role with <code>Chapter</code>, <code>Owner</code>, <code>Project</code>.</li>
+  <li>Nothing to change or destroy on the existing bucket or objects.</li>
+</ul>
+<pre><code class="language-bash">terraform apply</code></pre>
+<p>Type <code>yes</code>. Expected: <code>Apply complete! Resources: 3 added, 0 changed, 0 destroyed.</code></p>
+
+<h2 id="inspect">Inspect what AWS stored</h2>
+<p>Read the policies back from AWS and compare them with your code:</p>
+<pre><code class="language-bash">ROLE_NAME=$(terraform output -raw reader_role_arn | awk -F/ '{print $NF}')
+DATA_BUCKET=$(terraform output -raw data_bucket_name)
+
+aws iam get-role --role-name "$ROLE_NAME" --query 'Role.AssumeRolePolicyDocument'
+aws iam get-role-policy --role-name "$ROLE_NAME" --policy-name read-reports --query PolicyDocument
+aws s3api get-bucket-policy --bucket "$DATA_BUCKET" --query Policy --output text | python3 -m json.tool</code></pre>
+
+<h2 id="assume">Assume the role</h2>
+<h3>1. Add the <code>ca-reader</code> profile</h3>
+<p>These commands write to <code>~/.aws/config</code> on your laptop, not to the repo, and use the output so you never type the account ID:</p>
+<pre><code class="language-bash">aws configure set role_arn "$(terraform output -raw reader_role_arn)" --profile ca-reader
+aws configure set source_profile &lt;your-profile-name&gt; --profile ca-reader
+aws configure set region eu-west-2 --profile ca-reader</code></pre>
+
+<h3>2. Who am I now?</h3>
+<p>Predict: what will the <code>Arn</code> look like?</p>
+<pre><code class="language-bash">aws sts get-caller-identity --profile ca-reader</code></pre>
+<p>Expected shape (made-up values):</p>
+<pre><code class="language-json">{
+  "UserId": "AROAEXAMPLEREADER1234:botocore-session-1732370000",
+  "Account": "111122223333",
+  "Arn": "arn:aws:sts::111122223333:assumed-role/ellaafonso-reader/botocore-session-1732370000"
+}</code></pre>
+<ul>
+  <li><code>assumed-role/&lt;name&gt;-reader</code>: you’re now using the reader role, not your SSO role.</li>
+  <li><code>botocore-session-…</code>: the session name the CLI picked.</li>
+</ul>
+<p>Save this output, with the account ID replaced by <code>&lt;account-id&gt;</code>, for your evidence. It’s an acceptance criterion.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>If you see…</th><th>It means</th></tr></thead>
+  <tbody>
+    <tr><td><code>AccessDenied</code> … <code>not authorized to perform: sts:AssumeRole</code></td><td>The trust policy doesn’t match your SSO role (check the permission set name spelling), or your permission set doesn’t allow <code>sts:AssumeRole</code></td></tr>
+    <tr><td>The same, with “explicit deny”</td><td>An SCP blocks it: record a finding and message your buddy</td></tr>
+    <tr><td><code>Error loading SSO Token</code></td><td>Your SSO session expired: <code>aws sso login --profile &lt;your-profile-name&gt;</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="experiments">The five experiments</h2>
+<p><strong>Before running anything,</strong> copy this table into your notes and fill in the Prediction column. The brief says getting a prediction wrong is where most of the learning happens, so be honest.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>#</th><th>As the reader role, try to…</th><th>Prediction</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Read <code>reports/q1-summary.txt</code></td><td></td></tr>
+    <tr><td>2</td><td>Read <code>reports/confidential/salaries.txt</code></td><td></td></tr>
+    <tr><td>3</td><td>Read <code>other/readme.txt</code></td><td></td></tr>
+    <tr><td>4</td><td>Upload a new file to <code>reports/</code></td><td></td></tr>
+    <tr><td>5</td><td>List the <code>reports/</code> prefix, then list the whole bucket</td><td></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Run these from <code>main/</code>, with <code>$DATA_BUCKET</code> set (from the inspect step). Every command uses <code>--profile ca-reader</code>.</p>
+
+<h3>Experiment 1: read an allowed report</h3>
+<pre><code class="language-bash">aws s3api get-object --bucket "$DATA_BUCKET" --key reports/q1-summary.txt q1.txt --profile ca-reader
+cat q1.txt
+rm q1.txt</code></pre>
+<p>Expected: <strong>allowed</strong>. The file’s text is printed. Why: no explicit deny applies, the SCPs allow it, and the identity policy allows <code>s3:GetObject</code> on <code>reports/*</code>.</p>
+
+<h3>Experiment 2: read the confidential file</h3>
+<pre><code class="language-bash">aws s3api get-object --bucket "$DATA_BUCKET" --key reports/confidential/salaries.txt c.txt --profile ca-reader</code></pre>
+<p>Expected: <strong>denied, explicitly</strong>. <code>AccessDenied</code>. The message should mention “an explicit deny in a resource-based policy”. Why: the identity policy allows <code>reports/*</code>, which includes this key, but the bucket policy explicitly denies the reader role on <code>reports/confidential/*</code>, and explicit deny always wins.</p>
+
+<h3>Experiment 3: read a file outside <code>reports/</code></h3>
+<pre><code class="language-bash">aws s3api get-object --bucket "$DATA_BUCKET" --key other/readme.txt o.txt --profile ca-reader</code></pre>
+<p>Expected: <strong>denied, implicitly</strong>. <code>AccessDenied</code>, with a message like “because no identity-based policy allows the s3:GetObject action”. Why: there’s no Deny about it at all; nothing allows it, so the default deny applies.</p>
+
+<h3>Experiment 4: try to upload</h3>
+<pre><code class="language-bash">echo "test upload" &gt; upload.txt
+aws s3api put-object --bucket "$DATA_BUCKET" --key reports/new.txt --body upload.txt --profile ca-reader
+rm upload.txt</code></pre>
+<p>Expected: <strong>denied, implicitly</strong>. The role has no <code>s3:PutObject</code> permission. Least privilege: a reader can’t write.</p>
+
+<h3>Experiment 5: list a prefix, then list everything</h3>
+<pre><code class="language-bash">aws s3api list-objects-v2 --bucket "$DATA_BUCKET" --prefix reports/ --profile ca-reader --query 'Contents[].Key'
+aws s3api list-objects-v2 --bucket "$DATA_BUCKET" --profile ca-reader --query 'Contents[].Key'</code></pre>
+<p>Expected: the first is <strong>allowed</strong> and shows <strong>both</strong> <code>reports/q1-summary.txt</code> and <code>reports/confidential/salaries.txt</code>. The second is <strong>denied, implicitly</strong>, because the request has no <code>reports/</code> prefix, so the <code>s3:prefix</code> condition doesn’t match.</p>
+<div class="note-box">
+  <span class="box-title">Notice something in experiment 5</span>
+  <p>The reader can <em>see</em> that <code>reports/confidential/salaries.txt</code> exists, even though it can’t read it. Listing and reading are separate permissions. Write down whether that matters, and how you’d hide the name too. It’s good material for your notes and Friday’s discussion.</p>
+</div>
+
+<h3>Bonus: the same file as yourself</h3>
+<pre><code class="language-bash">aws s3api get-object --bucket "$DATA_BUCKET" --key reports/confidential/salaries.txt c.txt
+cat c.txt
+rm c.txt</code></pre>
+<p>No <code>--profile ca-reader</code>, so this runs as your SSO role. Expected: <strong>allowed</strong>, if your permission set allows S3 reads, because the deny names only the reader role. This proves the deny is targeted, not a blanket block.</p>
+
+<h2 id="experiments-md"><code>IAM-EXPERIMENTS.md</code></h2>
+<p>Create <code>chapter-02-iam-state/IAM-EXPERIMENTS.md</code>. Use this structure, and write the explanations in your own words:</p>
+<pre><code class="language-markdown"># IAM experiments (Chapter 2)
+
+All experiments run as the reader role (`--profile ca-reader`) against the data bucket
+`&lt;name&gt;-data-&lt;account-id&gt;`, unless stated otherwise.
+
+## Who am I?
+`aws sts get-caller-identity --profile ca-reader`:
+[pending: output, account ID redacted]
+
+## The policies involved
+- Trust policy: [pending: one line in my own words]
+- Reader permission policy: [pending]
+- Data bucket policy: [pending]
+
+## Experiment 1: read reports/q1-summary.txt
+- **Prediction:** [pending]
+- **Command:** `aws s3api get-object --bucket "$DATA_BUCKET" --key reports/q1-summary.txt q1.txt --profile ca-reader`
+- **Result:** [pending]
+- **Why:** [pending: which evaluation step decided it, and which policy]
+- **Prediction right?** [pending]
+
+## Experiment 2: read reports/confidential/salaries.txt
+- **Prediction:** [pending]
+- **Command:** [pending]
+- **Result:** [pending: paste the error, account ID redacted]
+- **Why:** [pending: explicit or implicit deny? which policy?]
+- **Prediction right?** [pending]
+
+## Experiment 3: read other/readme.txt
+(same structure)
+
+## Experiment 4: upload to reports/
+(same structure)
+
+## Experiment 5: list reports/, then list the whole bucket
+(same structure)
+
+## Bonus: the confidential file as my SSO role
+(same structure)
+
+## What I learned
+- [pending: the difference between explicit and implicit deny, from the error messages]
+- [pending: which predictions were wrong, and why]
+- [pending: listing vs reading, from experiment 5]</code></pre>
+
+<!-- =========================================================== PART J -->
+<p class="part-label">Part J</p>
+<h2 id="git">Git workflow: PR 4</h2>
+<pre><code class="language-bash">cd "$(git rev-parse --show-toplevel)"
+git status</code></pre>
+<p>You should see <code>main/iam.tf</code> (new), <code>variables.tf</code>, <code>outputs.tf</code> and <code>terraform.tfvars.example</code> (modified) and <code>IAM-EXPERIMENTS.md</code>. You must <strong>not</strong> see <code>terraform.tfvars</code>, <code>backend.hcl</code>, any <code>.txt</code> test downloads, or anything from <code>~/.aws</code>.</p>
+<pre><code class="language-bash">git add chapter-02-iam-state/
+git status
+git commit -m "feat(chapter-02): add reader role, data bucket policy and IAM experiments"
+git push -u origin feat/chapter-02-reader-role</code></pre>
+<h3>In the pull request</h3>
+<ul>
+  <li><strong>Plan summary:</strong> <code>Plan: 3 to add, 0 to change, 0 to destroy.</code></li>
+  <li><strong>How it was tested:</strong> role assumed with <code>get-caller-identity</code>, the five experiments with results, and the policies read back with the CLI.</li>
+  <li>Replace the account ID and permission set name with placeholders everywhere.</li>
+  <li><strong>AI use:</strong> fill in your template’s section honestly.</li>
+</ul>
+
+<!-- =========================================================== PART E -->
+<p class="part-label">Part E</p>
+<h2 id="skillbuilder">Skill Builder</h2>
+<div class="info-box"><p>Skill Builder runs in its own environment and never touches your sandbox budget.</p></div>
+<h3>1. AWS Cloud Practitioner Essentials: Module 9, Security (Preventing Unauthorized Access)</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Lesson of the self-paced course you’ve completed</td></tr>
+    <tr><th>What it teaches</th><td>IAM users, groups, roles, policies, MFA and least privilege</td></tr>
+    <tr><th>Why it’s relevant</th><td>Today you build and test exactly these ideas</td></tr>
+    <tr><th>Duration</th><td>About 20 to 30 minutes for the revisit</td></tr>
+    <tr><th>Independent environment</th><td>Yes</td></tr>
+    <tr><th>How to find it</th><td><span class="prompt-line">AWS Cloud Practitioner Essentials</span>, Module 9, “Preventing Unauthorized Access”</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>2. Introduction to AWS Identity and Access Management (IAM) (optional practice)</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Hands-on lab</td></tr>
+    <tr><th>What it teaches</th><td>Users, groups and policies in a real console, and testing what each can do</td></tr>
+    <tr><th>Independent environment</th><td>Yes: a temporary lab account</td></tr>
+    <tr><th>How to find it</th><td>Search Skill Builder for <span class="prompt-line">Introduction to AWS Identity and Access Management</span>; check it’s included in your subscription</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- =========================================================== PART F -->
+<p class="part-label">Part F</p>
+<h2 id="external">Reading</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Read</th><th>Because</th><th>Focus on</th><th>You can skip</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html">IAM roles</a></td><td>Today’s role</td><td>Trust policies, assuming a role, role chaining</td><td>Service-linked roles</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">Policy evaluation logic</a></td><td>Explains every experiment</td><td>Explicit vs implicit deny, identity and resource policies together</td><td>Cross-account section</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html">AWS global condition context keys</a></td><td>Your trust policy uses one</td><td><code>aws:PrincipalArn</code> and <code>aws:SecureTransport</code></td><td>The rest of the list</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies.html">Amazon S3: Examples of bucket policies</a></td><td>Patterns like yours</td><td>Denying a prefix, requiring HTTPS</td><td>Cross-account and CloudFront examples</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-role.html">AWS CLI: Use an IAM role</a></td><td>Your <code>ca-reader</code> profile</td><td><code>role_arn</code> and <code>source_profile</code></td><td>MFA and external ID</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- =========================================================== PART K -->
+<p class="part-label">Part K</p>
+<h2 id="cost">Cost check</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resource</th><th>Estimated cost</th><th>Duration</th><th>Cost risk</th><th>Cleanup</th></tr></thead>
+  <tbody>
+    <tr><td>IAM role and inline policy</td><td>No charge</td><td>Until the end of the chapter</td><td>None</td><td><code>terraform destroy</code> in <code>main/</code></td></tr>
+    <tr><td>Data bucket policy</td><td>No charge</td><td>Until the end of the chapter</td><td>None</td><td>Removed with the bucket</td></tr>
+    <tr><td>STS AssumeRole calls</td><td>No charge</td><td>Seconds</td><td>None</td><td>Sessions expire within an hour</td></tr>
+    <tr><td>S3 requests in the experiments</td><td>A tiny fraction of a cent</td><td>Today</td><td>Very low</td><td>None needed</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Running total for Chapter 2:</strong> well under $0.01 of your $20 limit. The reader role and bucket policy are removed when you destroy <code>main/</code> at the end of the chapter. Remove the <code>ca-reader</code> profile from <code>~/.aws/config</code> then too.</p>
+
+<!-- =========================================================== PART I -->
+<p class="part-label">Part I</p>
+<h2 id="readme">Daily documentation</h2>
+<h3>Chapter 2 README: Day 4 entry</h3>
+<pre><code class="language-markdown">### Day 4
+
+#### What I Worked On
+The reader role, the data bucket policy and the five IAM experiments.
+
+#### What I Learned
+- [pending: in your own words: how the trust policy and aws:PrincipalArn limit who can assume the role]
+- [pending: why ListBucket uses the bucket ARN and GetObject uses the object ARN]
+- [pending: how the bucket policy's explicit deny beat the identity policy's allow]
+- [pending: explicit vs implicit deny, from the real error messages]
+
+#### What I Built or Configured
+- [pending] Reader role `&lt;name&gt;-reader` with a trust policy limited to my SSO role
+- [pending] Least-privilege inline policy: list reports/ and read reports/*
+- [pending] Data bucket policy denying the reader role reports/confidential/*, and denying non-TLS requests
+- [pending] All policies written with aws_iam_policy_document
+- [pending] ca-reader CLI profile (local only)
+- [pending] IAM-EXPERIMENTS.md
+- [pending] PR 4 opened
+
+#### AWS Services Used
+- [pending] IAM, STS (AssumeRole, caller identity), S3
+
+#### AWS Skill Builder Activities
+- [pending] AWS Cloud Practitioner Essentials: Module 9, Preventing Unauthorized Access (revisit)
+
+#### Problems Encountered
+- [pending]
+
+#### How I Solved Them
+- [pending]
+
+#### Evidence
+- [pending] Plan summary: 3 to add
+- [pending] get-caller-identity as the reader role (account ID redacted)
+- [pending] IAM-EXPERIMENTS.md with predictions, results and explanations
+
+#### What I Want to Improve
+- [pending]
+
+#### Next Session
+Day 5: IAM-NOTES.md and my evaluation diagram, Friday questions, destroy main/
+(keeping the state bucket), and the end-of-chapter reflection.</code></pre>
+
+<h3><code>PROGRESS.md</code></h3>
+<p>Tick these only once they’re really true, and commit on the same branch:</p>
+<ul class="checklist">
+  <li>Reader role created, with a trust policy limited to your SSO role and a least-privilege policy</li>
+  <li>Role assumed from the CLI, with get-caller-identity output recorded</li>
+  <li>IAM-EXPERIMENTS.md covers all five experiments, each explained</li>
+  <li>All policies written with aws_iam_policy_document</li>
+</ul>
+
+<div class="note-box">
+  <span class="box-title">If your brief lists different experiments</span>
+  <p>I’ve designed these five from the brief’s acceptance criteria and the policies it asks for. If the Chapter 2 brief names specific experiments, follow the brief and tell me, and I’ll adjust the commands.</p>
+</div>
+
+<h2 id="done">End of day</h2>
+<ul class="checklist">
+  <li>Signed in; on <code>feat/chapter-02-reader-role</code></li>
+  <li>Permission set name found and added to <code>terraform.tfvars</code> (not committed)</li>
+  <li><code>iam.tf</code> written; <code>Plan: 3 to add</code> checked; applied</li>
+  <li>Policies read back from AWS</li>
+  <li><code>ca-reader</code> profile set up; <code>get-caller-identity</code> recorded</li>
+  <li>Predictions written before every experiment</li>
+  <li>All five experiments (plus the bonus) run and explained</li>
+  <li><code>IAM-EXPERIMENTS.md</code> written</li>
+  <li>PR 4 open, account ID and permission set name redacted</li>
+  <li>README Day 4 entry and <code>PROGRESS.md</code> updated</li>
+</ul>
+
+<div class="remember-box">When you’ve finished, tell me: which of today’s tasks did you complete, what worked, and did you encounter any problems?</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-hcl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var label = document.getElementById('themeLabel');
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    var dark = theme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    label.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('cloud-notes-theme'); } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('cloud-notes-theme', next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

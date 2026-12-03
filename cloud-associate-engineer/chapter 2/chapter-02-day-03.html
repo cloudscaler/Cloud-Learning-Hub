@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 2, Day 3: Remote state with locking | Cloud Associate Training</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+/* ===========================================================
+   COLOUR TOKENS
+   Light theme: the supplied pink and purple palette (exact hex codes).
+   Dark theme: the same variable names are remapped to a darker,
+   steel, slate and teal palette, so every rule below works in both.
+   =========================================================== */
+:root {
+  --hot-pink: #FF69B4;
+  --deep-pink: #FF1493;
+  --plum: #DDA0DD;
+  --medium-purple: #9370DB;
+  --light-purple: #E6E0F8;
+  --very-light-pink: #FFF0F5;
+  --dark-purple: #4B0082;
+
+  --page-bg: var(--very-light-pink);
+  --surface: #FFFFFF;
+  --text: #2E1A47;
+  --muted: #5E4B7A;
+  --code-bg: #2B1B3F;
+  --code-text: #F8E8F4;
+  --shadow: 0 2px 10px rgba(75, 0, 130, 0.08);
+
+  --info: #9370DB;     --info-bg: #F1ECFC;
+  --tip: #2E8B57;      --tip-bg: #EAF7EF;
+  --warn: #D2781E;     --warn-bg: #FFF4E6;
+  --danger: #C2185B;   --danger-bg: #FDE8F0;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --hot-pink: #4FA3D1;
+  --deep-pink: #6CB8E6;
+  --plum: #3A4A5E;
+  --medium-purple: #3FB8A6;
+  --light-purple: #1F2836;
+  --very-light-pink: #141A23;
+  --dark-purple: #C9D4E0;
+
+  --page-bg: #141A23;
+  --surface: #1A222E;
+  --text: #D3DCE6;
+  --muted: #93A1B2;
+  --code-bg: #0E131A;
+  --code-text: #CFE3F0;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+  --info: #4FA3D1;     --info-bg: #17283A;
+  --tip: #3FB8A6;      --tip-bg: #14302D;
+  --warn: #D9A441;     --warn-bg: #2E2616;
+  --danger: #E06464;   --danger-bg: #331A1D;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.8;
+  background: var(--page-bg);
+  color: var(--text);
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--plum);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  font-size: .92em;
+}
+nav.toc p { margin: 0 0 .5rem; font-weight: 700; color: var(--deep-pink); }
+nav.toc ol { margin: 0; padding-left: 1.3rem; }
+nav.toc li { margin: .15rem 0; }
+nav.toc a { color: var(--text); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--deep-pink); text-decoration: underline; }
+
+main {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 2.5rem 3rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+main > * { max-width: 80ch; }
+main > table, main > .table-wrap, main > pre { max-width: 100%; }
+
+/* TYPOGRAPHY */
+h1 {
+  color: var(--deep-pink);
+  text-align: center;
+  font-size: 2.8em;
+  line-height: 1.25;
+  border-bottom: 4px solid var(--hot-pink);
+  padding-bottom: .5rem;
+  margin: 0 auto 1rem;
+  max-width: none;
+}
+.subtitle { text-align: center; color: var(--muted); margin: 0 auto 2rem; max-width: 60ch; }
+h2 {
+  color: var(--medium-purple);
+  font-size: 2em;
+  line-height: 1.3;
+  border-left: 6px solid var(--hot-pink);
+  background: linear-gradient(90deg, var(--light-purple), transparent);
+  padding: .4rem 1rem;
+  margin: 2.5rem 0 1rem;
+  border-radius: 0 8px 8px 0;
+  max-width: none;
+}
+h3 {
+  color: var(--deep-pink);
+  font-size: 1.5em;
+  border-bottom: 2px dashed var(--plum);
+  padding-bottom: .25rem;
+  margin: 2rem 0 .8rem;
+}
+h4 {
+  display: inline-block;
+  color: var(--dark-purple);
+  background: var(--plum);
+  font-size: 1.25em;
+  padding: .15rem .7rem;
+  border-radius: 6px;
+  margin: 1.4rem 0 .5rem;
+}
+:root[data-theme="dark"] h4 { color: #E6EEF6; }
+
+p, li { overflow-wrap: anywhere; }
+a { color: var(--deep-pink); }
+strong { color: var(--dark-purple); }
+:root[data-theme="dark"] strong { color: #E6EEF6; }
+
+.highlight-pink {
+  background: var(--hot-pink);
+  color: #fff;
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.highlight-purple {
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  border: 1px solid var(--medium-purple);
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .highlight-pink { color: #0E131A; }
+
+hr {
+  border: 0;
+  height: 3px;
+  margin: 3rem 0;
+  background: linear-gradient(90deg, transparent, var(--hot-pink), var(--medium-purple), transparent);
+  max-width: none;
+}
+
+/* CODE & TABLES */
+code {
+  font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .92em;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1.1rem 1.3rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+  border-left: 4px solid var(--hot-pink);
+}
+pre code { background: none; color: inherit; padding: 0; }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95em; }
+th, td { border: 1px solid var(--plum); padding: .55rem .75rem; text-align: left; vertical-align: top; }
+th { background: var(--medium-purple); color: #fff; }
+:root[data-theme="dark"] th { color: #0E131A; }
+tr:nth-child(even) td { background: var(--light-purple); }
+
+/* REQUIRED BOX CLASSES */
+.info-box, .tip-box, .warning-box, .danger-box,
+.analogy-box, .example-box, .remember-box, .deliverable-box, .note-box {
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 6px solid;
+}
+.info-box > :first-child, .tip-box > :first-child, .warning-box > :first-child,
+.danger-box > :first-child, .analogy-box > :first-child, .example-box > :first-child,
+.remember-box > :first-child, .deliverable-box > :first-child, .note-box > :first-child { margin-top: 0; }
+.info-box > :last-child, .tip-box > :last-child, .warning-box > :last-child,
+.danger-box > :last-child, .analogy-box > :last-child, .example-box > :last-child,
+.remember-box > :last-child, .deliverable-box > :last-child, .note-box > :last-child { margin-bottom: 0; }
+
+.box-title { display: block; font-weight: 700; margin-bottom: .35rem; }
+
+.info-box       { background: var(--info-bg);   border-color: var(--info); }
+.info-box .box-title { color: var(--info); }
+.tip-box        { background: var(--tip-bg);    border-color: var(--tip); }
+.tip-box .box-title { color: var(--tip); }
+.warning-box    { background: var(--warn-bg);   border-color: var(--warn); }
+.warning-box .box-title { color: var(--warn); }
+.danger-box     { background: var(--danger-bg); border-color: var(--danger); }
+.danger-box .box-title { color: var(--danger); }
+.analogy-box    { background: var(--very-light-pink); border-color: var(--hot-pink); border-style: solid dashed dashed solid; border-width: 1px 1px 1px 6px; }
+:root[data-theme="dark"] .analogy-box { background: #18222F; }
+.analogy-box .box-title { color: var(--deep-pink); }
+.example-box    { background: var(--light-purple); border-color: var(--medium-purple); }
+.example-box .box-title { color: var(--medium-purple); }
+.remember-box   { background: linear-gradient(135deg, var(--light-purple), var(--very-light-pink)); border-color: var(--deep-pink); text-align: center; font-weight: 600; }
+.deliverable-box { background: var(--surface); border: 2px solid var(--medium-purple); border-left-width: 6px; }
+.deliverable-box .box-title { color: var(--medium-purple); }
+.note-box       { background: transparent; border-color: var(--plum); color: var(--muted); font-size: .95em; }
+
+.prompt-line {
+  display: inline-block;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: Consolas, 'Courier New', monospace;
+  padding: .2rem .7rem;
+  border-radius: 6px;
+}
+
+/* THEME TOGGLE */
+.theme-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 14px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--medium-purple);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { border-color: var(--hot-pink); }
+.theme-toggle:focus-visible, a:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 3px; }
+.theme-toggle .swatch {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: linear-gradient(135deg, #1A222E 50%, #4FA3D1 50%);
+  border: 1px solid var(--muted);
+}
+:root[data-theme="dark"] .theme-toggle .swatch { background: linear-gradient(135deg, #FFF0F5 50%, #FF69B4 50%); }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; padding: 4.2rem 1rem 1rem; }
+  nav.toc { position: static; max-height: none; }
+  main { padding: 1.75rem 1.4rem; }
+  h1 { font-size: 2.1em; }
+  h2 { font-size: 1.6em; }
+  h3 { font-size: 1.3em; }
+  h4 { font-size: 1.1em; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.75em; }
+  main { padding: 1.25rem 1rem; }
+  .theme-toggle { padding: .45rem .8rem; font-size: .85em; }
+}
+@media print {
+  .theme-toggle, nav.toc { display: none; }
+  .layout { display: block; }
+  main { box-shadow: none; }
+}
+
+/* DAY NOTES EXTRAS */
+.day-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0 auto 2rem; max-width: none; }
+.day-meta span { border: 1px solid var(--plum); border-radius: 999px; padding: .15rem .8rem; font-size: .9em; color: var(--muted); background: var(--surface); }
+.part-label { color: var(--muted); font-weight: 600; font-size: .95em; margin: 2.5rem 0 -.6rem; }
+
+pre[class*="language-"] .token.comment { color: #9AA8B8; font-style: italic; }
+pre[class*="language-"] .token.string { color: #9FD9A8; }
+pre[class*="language-"] .token.keyword,
+pre[class*="language-"] .token.function { color: var(--hot-pink); }
+pre[class*="language-"] .token.property,
+pre[class*="language-"] .token.key,
+pre[class*="language-"] .token.attr-name { color: #F2C879; }
+pre[class*="language-"] .token.number,
+pre[class*="language-"] .token.boolean { color: #C9A7F5; }
+pre[class*="language-"] .token.operator,
+pre[class*="language-"] .token.punctuation { color: #B9C3CF; }
+pre[class*="language-"] .token.variable { color: #8FD3F4; }
+:root[data-theme="dark"] pre[class*="language-"] .token.keyword,
+:root[data-theme="dark"] pre[class*="language-"] .token.function { color: #6CB8E6; }
+.code-caption { font-size: .88em; color: var(--muted); margin: -.6rem 0 1rem; }
+
+.diagram { overflow-x: auto; margin: 1.25rem 0; max-width: 100%; }
+.diagram svg { min-width: 620px; width: 100%; height: auto; display: block; }
+.diagram .node { fill: var(--light-purple); stroke: var(--medium-purple); stroke-width: 2; }
+.diagram .node-accent { fill: var(--very-light-pink); stroke: var(--hot-pink); stroke-width: 2; }
+.diagram text { fill: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.diagram .arrow { stroke: var(--medium-purple); stroke-width: 2; fill: none; }
+.diagram .arrowhead { fill: var(--medium-purple); }
+:root[data-theme="dark"] .diagram .node-accent { fill: #18222F; }
+
+ul.checklist { list-style: none; padding-left: 0; }
+ul.checklist li { padding-left: 2rem; position: relative; margin: .35rem 0; }
+ul.checklist li::before { content: ""; position: absolute; left: .2rem; top: .45em; width: 1rem; height: 1rem; border: 2px solid var(--medium-purple); border-radius: 4px; }
+
+details.self-check { border: 1px solid var(--plum); border-radius: 8px; padding: .6rem 1rem; margin: .6rem 0; background: var(--surface); }
+details.self-check summary { cursor: pointer; font-weight: 600; color: var(--dark-purple); }
+:root[data-theme="dark"] details.self-check summary { color: #E6EEF6; }
+details.self-check[open] summary { margin-bottom: .4rem; }
+
+.concept { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+  <span class="swatch" aria-hidden="true"></span>
+  <span id="themeLabel">Dark mode</span>
+</button>
+
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mission">Today’s mission</a></li>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#c-backend">The S3 backend</a></li>
+    <li><a href="#c-lock">State locking</a></li>
+    <li><a href="#c-partial">Partial backend configuration</a></li>
+    <li><a href="#c-split">Splitting configurations</a></li>
+    <li><a href="#c-prefix">S3 objects and prefixes</a></li>
+    <li><a href="#c-destroy">force_destroy vs prevent_destroy</a></li>
+    <li><a href="#self-check">Check your understanding</a></li>
+    <li><a href="#preflight">Before you start</a></li>
+    <li><a href="#tf">Write main/</a></li>
+    <li><a href="#init">Init with the backend</a></li>
+    <li><a href="#plan">Plan, predict, apply</a></li>
+    <li><a href="#remote">Prove state is remote</a></li>
+    <li><a href="#lock">See the lock working</a></li>
+    <li><a href="#versions">See state versions</a></li>
+    <li><a href="#git">Git workflow: PR 3</a></li>
+    <li><a href="#skillbuilder">Skill Builder</a></li>
+    <li><a href="#external">Reading</a></li>
+    <li><a href="#cost">Cost check</a></li>
+    <li><a href="#readme">Daily documentation</a></li>
+    <li><a href="#done">End of day</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<h1>Week 2, Day 3</h1>
+<p class="subtitle">Remote state with locking: point a new configuration at your state bucket, prove the state lives there, and watch the lock stop two runs at once.</p>
+<div class="day-meta">
+  <span>Cloud Associate Training</span>
+  <span>Chapter 2: IAM, security and Terraform state</span>
+  <span>Region: eu-west-2 (London)</span>
+  <span>About 4 to 5 hours</span>
+  <span>Sandbox spend: well under $0.01</span>
+</div>
+
+<!-- =========================================================== PART A -->
+<p class="part-label">Part A</p>
+<h2 id="mission">Today’s mission</h2>
+
+<h3>Today’s objective</h3>
+<p>Create <code>chapter-02-iam-state/main/</code>, the configuration that holds everything else this chapter. Give it an S3 backend that stores its state in yesterday’s bucket, with <code>use_lockfile = true</code>. Keep the bucket name (and your account ID) out of Git with a partial backend configuration. Build the data bucket and three test files you’ll use for Day 4’s IAM experiments. Then prove three things: the state is in S3, the lock blocks a second run, and S3 keeps every version of the state.</p>
+
+<h3>Why we’re doing this</h3>
+<p>The acceptance criteria say: “Week 2 configuration uses the S3 backend with locking, and the lock was seen working.” The data bucket and its folders are what the reader role and the bucket policy act on tomorrow, so the experiments have something real to allow and deny.</p>
+
+<h3>What I will understand by the end</h3>
+<ul>
+  <li>How a backend changes where Terraform reads and writes state</li>
+  <li>How S3-native locking works, and what a lock error looks like</li>
+  <li>Why a backend block can’t use variables, and how partial configuration solves it</li>
+  <li>Why the bootstrap and main configurations have separate state</li>
+  <li>S3 keys and prefixes, which Day 4’s policies depend on</li>
+  <li>When to use <code>force_destroy</code> and when to use <code>prevent_destroy</code></li>
+</ul>
+
+<h3>What I will build or configure</h3>
+<ul>
+  <li><code>main/</code> with a backend, provider, data bucket, encryption, Block Public Access and three test objects</li>
+  <li>State for <code>main/</code> stored at <code>chapter-02/main/terraform.tfstate</code> in your state bucket</li>
+</ul>
+
+<h3>What I will add to GitHub</h3>
+<ul>
+  <li><code>chapter-02-iam-state/main/</code>: <code>versions.tf</code>, <code>backend.tf</code>, <code>providers.tf</code>, <code>variables.tf</code>, <code>locals.tf</code>, <code>main.tf</code>, <code>outputs.tf</code>, <code>backend.hcl.example</code>, <code>terraform.tfvars.example</code>, <code>.terraform.lock.hcl</code></li>
+  <li>An updated <code>.gitignore</code> (adds <code>backend.hcl</code>)</li>
+  <li>The README Day 3 entry and a <code>PROGRESS.md</code> tick</li>
+  <li>Pull request 3</li>
+</ul>
+
+<h3>Estimated time</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Activity</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Read Part B study notes</td><td>50 min</td></tr>
+    <tr><td>Reading list: S3 backend, state locking, partial configuration</td><td>40 min</td></tr>
+    <tr><td>Pre-flight checks and branch</td><td>10 min</td></tr>
+    <tr><td>Write <code>main/</code></td><td>40 min</td></tr>
+    <tr><td>Init, plan, apply</td><td>20 min</td></tr>
+    <tr><td>Prove remote state, the lock and versions</td><td>40 min</td></tr>
+    <tr><td>PR 3</td><td>15 min</td></tr>
+    <tr><td>Skill Builder</td><td>30 min</td></tr>
+    <tr><td>README and daily log</td><td>20 min</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>About 4.5 hours</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>AWS budget impact</h3>
+<div class="tip-box">
+  <span class="box-title">Well under $0.01</span>
+  <p>One more small bucket, three test files of a few bytes each, and a few dozen S3 requests. The <a href="#cost">cost check</a> explains it and how it’s cleaned up, before you apply anything.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART B -->
+<p class="part-label">Part B</p>
+<h2 id="big-picture">The big picture: what you’ll build today</h2>
+
+<div class="diagram" role="img" aria-label="Today’s build. Yesterday’s bootstrap folder keeps its state locally and owns the state bucket. Today’s main folder has an S3 backend. When you run terraform, main writes a lock file next to its state in the state bucket, at chapter-02/main/terraform.tfstate.tflock, then writes the state itself at chapter-02/main/terraform.tfstate, with every version kept. main also creates the data bucket, with encryption and Block Public Access, holding three test files: reports/q1-summary.txt, reports/confidential/salaries.txt and other/readme.txt. Day 4 adds the reader role and the bucket policy.">
+<svg viewBox="0 0 820 400" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+  <rect class="node" x="15" y="20" width="230" height="110" rx="10"/>
+  <text x="130" y="48" text-anchor="middle" style="font-weight:700">bootstrap/ (Day 2)</text>
+  <text class="small" x="130" y="74" text-anchor="middle">local terraform.tfstate</text>
+  <text class="small" x="130" y="94" text-anchor="middle">owns the state bucket</text>
+  <text class="small" x="130" y="114" text-anchor="middle">prevent_destroy</text>
+
+  <rect class="node-accent" x="15" y="170" width="230" height="120" rx="10"/>
+  <text x="130" y="198" text-anchor="middle" style="font-weight:700">main/ (today)</text>
+  <text class="small" x="130" y="224" text-anchor="middle">backend "s3" + backend.hcl</text>
+  <text class="small" x="130" y="244" text-anchor="middle">use_lockfile = true</text>
+  <text class="small" x="130" y="264" text-anchor="middle">no local state file</text>
+
+  <rect class="node" x="330" y="20" width="475" height="160" rx="10"/>
+  <text x="567" y="48" text-anchor="middle" style="font-weight:700">State bucket: &lt;name&gt;-tfstate-&lt;account-id&gt;</text>
+  <text class="small" x="350" y="80">chapter-02/main/terraform.tfstate</text>
+  <text class="small" x="370" y="100">version 1, version 2, version 3 … (versioning)</text>
+  <text class="small" x="350" y="130">chapter-02/main/terraform.tfstate.tflock</text>
+  <text class="small" x="370" y="150">exists only while a run is in progress</text>
+
+  <rect class="node-accent" x="330" y="220" width="475" height="165" rx="10"/>
+  <text x="567" y="248" text-anchor="middle" style="font-weight:700">Data bucket: &lt;name&gt;-data-&lt;account-id&gt;</text>
+  <text class="small" x="350" y="276">SSE-S3 encryption, Block Public Access, force_destroy</text>
+  <text class="small" x="350" y="304">reports/q1-summary.txt</text>
+  <text class="small" x="350" y="326">reports/confidential/salaries.txt</text>
+  <text class="small" x="350" y="348">other/readme.txt</text>
+  <text class="small" x="350" y="372">Day 4: reader role and bucket policy act on these prefixes</text>
+
+  <path class="arrow" d="M245,75 L326,75" marker-end="url(#ah23)"/>
+  <text class="small" x="285" y="67" text-anchor="middle">created</text>
+  <path class="arrow" d="M245,200 L300,200 L300,140 L326,140" marker-end="url(#ah23)"/>
+  <text class="small" x="252" y="192" text-anchor="start">lock, then state</text>
+  <path class="arrow" d="M245,270 L326,300" marker-end="url(#ah23)"/>
+  <text class="small" x="282" y="300" text-anchor="middle">creates</text>
+</svg>
+</div>
+<p>Two configurations, two state files, one bucket. <code>bootstrap/</code> creates the state bucket and remembers it locally. <code>main/</code> remembers everything it builds inside that bucket.</p>
+
+<!-- Concept 1 -->
+<h2 id="c-backend">Concept 1: The S3 backend</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A <strong>backend</strong> tells Terraform where to keep its state. The default is <code>local</code> (a file in the folder). The <code>s3</code> backend keeps state as an object in an S3 bucket instead.</p>
+<h4>2. Why does it exist?</h4>
+<p>So state survives a lost laptop, can be shared by a team or a CI pipeline, can be versioned and encrypted, and can be locked.</p>
+<h4>3. How does it work?</h4>
+<pre><code class="language-hcl">terraform {
+  backend "s3" {
+    key          = "chapter-02/main/terraform.tfstate"
+    region       = "eu-west-2"
+    encrypt      = true
+    use_lockfile = true
+  }
+}</code></pre>
+<ul>
+  <li><code>bucket</code> (passed in at <code>init</code>): which bucket.</li>
+  <li><code>key</code>: the object’s path inside the bucket. Each configuration gets its own key, so they never overwrite each other.</li>
+  <li><code>region</code>: the bucket’s Region.</li>
+  <li><code>encrypt = true</code>: asks S3 to encrypt the state object.</li>
+  <li><code>use_lockfile = true</code>: turn on S3-native locking (Concept 2).</li>
+</ul>
+<p>The backend is read during <code>terraform init</code>. After that, every <code>plan</code> and <code>apply</code> reads and writes state in S3 using your SSO credentials.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">Saving to a shared drive instead of your desktop</span><p>The file is the same; where it lives changes who can reach it, and whether it survives your laptop dying.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>The state is just an S3 object, so everything from Day 2 protects it: versioning, encryption, Block Public Access and the TLS-only policy.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Client repositories almost always use a remote backend. The first thing to check when joining a project is where its state lives and who can reach it.</p>
+<h4>7. Practical example</h4>
+<p>After today’s apply, <code>main/</code> has no <code>terraform.tfstate</code> file at all. <code>aws s3 ls</code> on the state bucket shows it instead.</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Reusing the same <code>key</code> for two configurations, so they overwrite each other’s state.</li>
+  <li>Changing the backend and forgetting to rerun <code>terraform init</code>.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">The backend decides where Terraform’s memory lives.</div>
+</div>
+
+<!-- Concept 2 -->
+<h2 id="c-lock">Concept 2: State locking with <code>use_lockfile</code></h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A lock stops two Terraform runs changing the same state at the same time. With <code>use_lockfile = true</code>, Terraform creates a small lock object, <code>&lt;key&gt;.tflock</code>, next to the state in S3 while it works, and deletes it when it finishes.</p>
+<h4>2. Why does it exist?</h4>
+<p>If two people apply at once, both read the same old state, both make changes, and the second write wipes out the first. The state no longer matches reality.</p>
+<h4>3. How does it work?</h4>
+<ol>
+  <li>A run that might write state (<code>plan</code>, <code>apply</code>, <code>destroy</code>) tries to create the <code>.tflock</code> object, using an S3 conditional write that only succeeds if the object doesn’t exist yet.</li>
+  <li>If it succeeds, the run holds the lock. <code>apply</code> keeps it for the whole run, including while it waits for you to type <code>yes</code>.</li>
+  <li>A second run’s conditional write fails, so it stops with <code>Error acquiring the state lock</code> and shows who holds it.</li>
+  <li>When the first run ends, it deletes the lock object.</li>
+</ol>
+<p>Older setups used a DynamoDB table for locking. That option is now deprecated in favour of <code>use_lockfile</code>, which needs Terraform 1.10 or later. You have 1.17.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">The “engaged” sign on a toilet door</span><p>The first person turns the lock and the sign shows “engaged”. The next person sees it and waits, instead of walking in.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>It relies on S3 conditional writes: “create this object only if it doesn’t already exist”. Your SSO role needs permission to put and delete the lock object, which it already has in your sandbox.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>CI pipelines and teammates run Terraform at the same time all the time. Locking is what keeps that safe.</p>
+<h4>7. Practical example</h4>
+<p>Today you’ll hold a lock in one terminal and watch a second terminal get refused.</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Running <code>terraform force-unlock</code> to “fix” a lock error while someone else really is running Terraform. Only use it when you’re sure the run that holds the lock has died.</li>
+  <li>Pressing Ctrl + C repeatedly during an apply, which can leave a lock behind.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">One run at a time: the .tflock file is the “engaged” sign.</div>
+</div>
+
+<!-- Concept 3 -->
+<h2 id="c-partial">Concept 3: Partial backend configuration</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Leaving some backend settings out of the code and passing them in at <code>terraform init</code>, from a file (<code>-backend-config=backend.hcl</code>) or the command line.</p>
+<h4>2. Why does it exist?</h4>
+<p>A backend block is read before variables, locals or data sources exist, so it can’t use <code>var.</code>, <code>local.</code> or <code>data.</code>. Everything in it must be a fixed value. Your bucket name includes your account ID, which you’ve agreed not to publish, so it can’t be written in committed code.</p>
+<h4>3. How does it work?</h4>
+<ul>
+  <li><code>backend.tf</code> (committed): everything except the bucket.</li>
+  <li><code>backend.hcl</code> (ignored by Git): <code>bucket = "&lt;name&gt;-tfstate-&lt;account-id&gt;"</code>.</li>
+  <li><code>backend.hcl.example</code> (committed): the same with a placeholder, so others know what to create.</li>
+  <li><code>terraform init -backend-config=backend.hcl</code> joins them.</li>
+</ul>
+<p>Terraform remembers the result in <code>.terraform/</code>, so you only pass the file again when you rerun <code>init</code>.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">A form with one box filled in privately</span><p>The shared template has every field except your account number, which you write in yourself at the counter.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>It’s the same idea as keeping secrets out of code with Secrets Manager: the code says what is needed, not the private value.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Teams often use one <code>backend.hcl</code> per environment (dev, test, prod) with the same code.</p>
+<h4>7. Practical example</h4>
+<p>You’ll copy <code>backend.hcl.example</code> to <code>backend.hcl</code> and fill it in from your bootstrap output.</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Writing <code>bucket = var.state_bucket</code> in the backend block. Terraform rejects it.</li>
+  <li>Forgetting to add <code>backend.hcl</code> to <code>.gitignore</code>.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Backends can’t read variables, so private values come in at init.</div>
+</div>
+
+<!-- Concept 4 -->
+<h2 id="c-split">Concept 4: Splitting configurations</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Keeping separate Terraform configurations, each with its own state, for things with different lifetimes: <code>bootstrap/</code> (permanent) and <code>main/</code> (destroyed at the end of the chapter).</p>
+<h4>2. Why does it exist?</h4>
+<p>It limits the “blast radius”. A mistake or a <code>destroy</code> in <code>main/</code> can’t touch the state bucket, because <code>main/</code>’s state doesn’t know the bucket exists.</p>
+<h4>3. How does it work?</h4>
+<p>Each folder is its own configuration with its own <code>init</code>. They share nothing except the bucket name you pass in. The state keys give each one its own space: <code>chapter-02/main/terraform.tfstate</code> today, and later chapters can use <code>chapter-03/…</code>.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">Separate fuse boxes</span><p>A fault in the kitchen trips the kitchen’s fuse, not the whole house.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>It mirrors AWS’s own advice to separate workloads into accounts to limit the blast radius.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Real projects split state by environment and by layer (network, data, application).</p>
+<h4>7. Practical example</h4>
+<p><code>terraform state list</code> in <code>main/</code> shows the data bucket and objects, but not the state bucket.</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Putting the state bucket and everything else in one configuration, so one <code>destroy</code> risks everything.</li>
+  <li>Running commands in the wrong folder. Check with <code>pwd</code>.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Different lifetimes, different state.</div>
+</div>
+
+<!-- Concept 5 -->
+<h2 id="c-prefix">Concept 5: S3 objects, keys and prefixes</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>S3 has no real folders. Each object has a <strong>key</strong>, its full name, such as <code>reports/confidential/salaries.txt</code>. The part before the last <code>/</code> is a <strong>prefix</strong>, which the console displays as a folder.</p>
+<h4>2. Why does it exist?</h4>
+<p>Flat storage with prefixes scales to billions of objects, while still letting you group and control them.</p>
+<h4>3. How does it work?</h4>
+<p>Policies use prefixes with wildcards. <code>arn:aws:s3:::bucket/reports/*</code> matches everything under <code>reports/</code>, <strong>including</strong> <code>reports/confidential/</code>. That overlap is the heart of Day 4: the reader role will be allowed <code>reports/*</code>, and the bucket policy will deny <code>reports/confidential/*</code>. In Terraform, <code>aws_s3_object</code> uploads an object with a given key and content.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">Labelled boxes in one big warehouse</span><p>There are no separate rooms. Each box just has a full label, like “Reports, Confidential, Salaries”, and staff can be told “you may open any box labelled Reports…”.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>Prefixes appear in bucket policies, IAM policies, lifecycle rules and replication rules.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>“Give this team read access to one prefix” is a very common request.</p>
+<h4>7. Practical example</h4>
+<p>Before Day 4, predict: if a role can read <code>reports/*</code> and nothing else applies, can it read <code>reports/confidential/salaries.txt</code>? Can it read <code>other/readme.txt</code>?</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Thinking <code>reports/*</code> excludes sub-prefixes. It doesn’t.</li>
+  <li>Putting real or sensitive data in test files. Yours are made up.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">No folders, just keys. A prefix wildcard includes everything below it.</div>
+</div>
+
+<!-- Concept 6 -->
+<h2 id="c-destroy">Concept 6: <code>force_destroy</code> vs <code>prevent_destroy</code></h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<ul>
+  <li><code>prevent_destroy = true</code> (Terraform lifecycle): Terraform refuses to destroy the resource.</li>
+  <li><code>force_destroy = true</code> (bucket argument): when Terraform does destroy the bucket, it deletes every object in it first.</li>
+</ul>
+<h4>2. Why does it exist?</h4>
+<p>S3 won’t delete a bucket that still has objects in it. <code>force_destroy</code> makes cleanup of disposable buckets one command. <code>prevent_destroy</code> protects buckets that must never be lost.</p>
+<h4>3. How does it work?</h4>
+<p>The state bucket has <code>prevent_destroy</code> and no <code>force_destroy</code>. The data bucket has <code>force_destroy</code> and no <code>prevent_destroy</code>, because the brief says <code>main/</code> is destroyed at the end of the chapter.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">A filing cabinet vs a recycling box</span><p>The filing cabinet is bolted to the floor. The recycling box gets emptied and taken away, contents and all.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>It matches the Well-Architected idea of treating long-lived and short-lived resources differently.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Never put <code>force_destroy</code> on a bucket holding real data or state.</p>
+<h4>7. Practical example</h4>
+<p>At the end of the chapter, one <code>terraform destroy</code> in <code>main/</code> removes the data bucket and its test files.</p>
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Copying <code>force_destroy</code> onto a state bucket.</li>
+  <li>Forgetting it on a test bucket, then having to empty it by hand.</li>
+</ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Keep it: prevent_destroy. Bin it: force_destroy.</div>
+</div>
+
+<h2 id="self-check">Check your understanding</h2>
+<details class="self-check"><summary>Why can’t you write <code>bucket = var.state_bucket</code> in the backend block?</summary><p>The backend is configured during <code>init</code>, before variables exist. Backend settings must be fixed values, so private values come in with <code>-backend-config</code>.</p></details>
+<details class="self-check"><summary>Two people run <code>terraform apply</code> in <code>main/</code> at the same moment. What happens?</summary><p>The first creates the <code>.tflock</code> object and runs. The second can’t create it, so it stops with “Error acquiring the state lock” and shows who holds the lock.</p></details>
+<details class="self-check"><summary>You run <code>terraform destroy</code> in <code>main/</code>. Is the state bucket at risk?</summary><p>No. <code>main/</code>’s state only contains the data bucket and its objects. The state bucket belongs to <code>bootstrap/</code>, and it has <code>prevent_destroy</code> too.</p></details>
+<details class="self-check"><summary>Does <code>reports/*</code> match <code>reports/confidential/salaries.txt</code>?</summary><p>Yes. The wildcard covers everything under the prefix, including deeper prefixes. That’s why Day 4 needs an explicit deny for the confidential prefix.</p></details>
+<details class="self-check"><summary>Where is <code>main/</code>’s state after apply, and what’s in <code>main/.terraform/terraform.tfstate</code>?</summary><p>The state is at <code>chapter-02/main/terraform.tfstate</code> in the state bucket. The file in <code>.terraform/</code> only records the backend settings, not your resources, and Git ignores it.</p></details>
+
+<hr>
+
+<!-- =========================================================== PART D -->
+<p class="part-label">Part D</p>
+<h2 id="preflight">Before you start</h2>
+
+<h3>1. Sign in</h3>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;
+export AWS_PROFILE=&lt;your-profile-name&gt;
+aws sts get-caller-identity       # if it fails: aws sso login --profile &lt;your-profile-name&gt;</code></pre>
+
+<h3>2. Check Day 2 is finished</h3>
+<ul class="checklist">
+  <li>The state bucket exists and your five checks passed</li>
+  <li>The bucket’s tags show <code>Chapter</code>, not <code>Week</code> (if not, fix and apply in <code>bootstrap/</code> first)</li>
+  <li>PR 2 is merged, or at least open</li>
+</ul>
+<p>Get the state bucket’s name from the bootstrap, and keep this terminal open:</p>
+<pre><code class="language-bash">cd chapter-02-iam-state/bootstrap
+STATE_BUCKET=$(terraform output -raw state_bucket_name)
+echo "$STATE_BUCKET"
+cd ..</code></pre>
+
+<h3>3. Branch</h3>
+<pre><code class="language-bash">git switch main
+git pull
+git switch -c feat/chapter-02-main-backend
+git branch --show-current</code></pre>
+<p>If PR 2 isn’t merged yet, create today’s branch from your Day 2 branch instead, and say so in PR 3.</p>
+
+<div class="warning-box">
+  <span class="box-title">Read the cost check first</span>
+  <p>Today creates a second bucket and three small objects. Read the <a href="#cost">cost check</a> before you apply.</p>
+</div>
+
+<h2 id="tf">Write main/</h2>
+<p>Create the folder and copy the files that are the same as the bootstrap. Run this from <code>chapter-02-iam-state/</code>:</p>
+<pre><code class="language-bash">mkdir -p main
+cp bootstrap/versions.tf bootstrap/variables.tf bootstrap/providers.tf main/
+cp bootstrap/terraform.tfvars.example bootstrap/terraform.tfvars main/
+cd main
+ls</code></pre>
+<p>Check that the copied <code>variables.tf</code> has the <code>chapter</code> variable, not <code>week</code>. I ran the finished set through <code>terraform init -backend=false</code>, <code>terraform fmt -check</code> and <code>terraform validate</code> before giving it to you.</p>
+
+<h3><code>backend.tf</code>: new file</h3>
+<pre><code class="language-hcl"># Remote state in the bootstrap bucket.
+# The bucket name is passed in at init time from backend.hcl, so the account ID is never committed.
+terraform {
+  backend "s3" {
+    key          = "chapter-02/main/terraform.tfstate"
+    region       = "eu-west-2"
+    encrypt      = true
+    use_lockfile = true
+  }
+}</code></pre>
+
+<h3><code>backend.hcl.example</code> and <code>backend.hcl</code></h3>
+<pre><code class="language-bash">cat &gt; backend.hcl.example &lt;&lt;'EOF'
+# Copy to backend.hcl and put in your state bucket name (terraform output state_bucket_name in bootstrap/).
+# backend.hcl is ignored by Git because the name contains your account ID.
+bucket = "yourname-tfstate-your-account-id"
+EOF
+
+echo "bucket = \"$STATE_BUCKET\"" &gt; backend.hcl
+cat backend.hcl</code></pre>
+<p>The second command writes your real bucket name into <code>backend.hcl</code> using the <code>$STATE_BUCKET</code> you saved earlier. If <code>cat</code> shows <code>bucket = ""</code>, the variable was lost: go back to the bootstrap step.</p>
+
+<h3>Ignore <code>backend.hcl</code> in Git</h3>
+<pre><code class="language-bash">cd "$(git rev-parse --show-toplevel)"
+echo "backend.hcl" &gt;&gt; .gitignore
+git check-ignore -v chapter-02-iam-state/main/backend.hcl
+cd chapter-02-iam-state/main</code></pre>
+<p><code>check-ignore</code> must print the <code>.gitignore</code> line. If it prints nothing, stop and fix it before going on.</p>
+
+<h3><code>locals.tf</code>: new file</h3>
+<pre><code class="language-hcl">locals {
+  # Same tags as the bootstrap, applied through the provider's default_tags.
+  common_tags = {
+    Owner   = var.name
+    Project = var.project
+    Chapter = var.chapter
+  }
+
+  # Bucket names are global, so the account ID makes this one unique.
+  data_bucket_name = "${var.name}-data-${data.aws_caller_identity.current.account_id}"
+}</code></pre>
+
+<h3><code>main.tf</code>: new file</h3>
+<pre><code class="language-hcl"># Who am I? Used to build a globally unique bucket name.
+data "aws_caller_identity" "current" {}
+
+# The data bucket for this chapter's IAM experiments. Destroyed at the end of the chapter.
+resource "aws_s3_bucket" "data" {
+  bucket = local.data_bucket_name
+
+  # Lets terraform destroy empty the bucket first. Fine for test data, never for state.
+  force_destroy = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "data" {
+  bucket = aws_s3_bucket.data.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "data" {
+  bucket = aws_s3_bucket.data.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+# Three small, made-up test files under different prefixes, used in Day 4's experiments.
+resource "aws_s3_object" "report" {
+  bucket       = aws_s3_bucket.data.id
+  key          = "reports/q1-summary.txt"
+  content      = "Test file: quarterly summary. Not real data."
+  content_type = "text/plain"
+}
+
+resource "aws_s3_object" "confidential" {
+  bucket       = aws_s3_bucket.data.id
+  key          = "reports/confidential/salaries.txt"
+  content      = "Test file: pretend confidential data. Not real data."
+  content_type = "text/plain"
+}
+
+resource "aws_s3_object" "other" {
+  bucket       = aws_s3_bucket.data.id
+  key          = "other/readme.txt"
+  content      = "Test file outside the reports prefix. Not real data."
+  content_type = "text/plain"
+}</code></pre>
+
+<h3><code>outputs.tf</code>: new file</h3>
+<pre><code class="language-hcl">output "data_bucket_name" {
+  description = "Name of the data bucket used for the IAM experiments."
+  value       = aws_s3_bucket.data.bucket
+}
+
+output "data_bucket_arn" {
+  description = "ARN of the data bucket."
+  value       = aws_s3_bucket.data.arn
+}
+
+output "test_object_keys" {
+  description = "Keys of the three test objects."
+  value = [
+    aws_s3_object.report.key,
+    aws_s3_object.confidential.key,
+    aws_s3_object.other.key,
+  ]
+}</code></pre>
+
+<h2 id="init">Init with the backend</h2>
+<pre><code class="language-bash">pwd                                   # must end in chapter-02-iam-state/main
+terraform init -backend-config=backend.hcl</code></pre>
+<p>Look for <code>Successfully configured the backend "s3"!</code> and <code>Terraform has been successfully initialized!</code>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>If you see…</th><th>It means</th><th>Do this</th></tr></thead>
+  <tbody>
+    <tr><td><code>No valid credential sources found</code></td><td><code>AWS_PROFILE</code> isn’t set in this terminal</td><td><code>export AWS_PROFILE=…</code>, then init again</td></tr>
+    <tr><td><code>NoSuchBucket</code> or <code>404</code></td><td>The name in <code>backend.hcl</code> is wrong or empty</td><td><code>cat backend.hcl</code> and compare with the bootstrap output</td></tr>
+    <tr><td><code>AccessDenied</code> with “explicit deny”</td><td>A guardrail blocks something</td><td>Stop, record it, message your buddy</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="plan">Plan, predict, apply</h2>
+<p>Write your predictions first: how many resources will be added, and will Terraform print <code>Acquiring state lock</code>?</p>
+<pre><code class="language-bash">terraform fmt
+terraform validate
+terraform plan</code></pre>
+<p>You’re looking for:</p>
+<ul>
+  <li><code>Acquiring state lock. This may take a few moments...</code> near the top: the lock in action.</li>
+  <li><code>Plan: 6 to add, 0 to change, 0 to destroy.</code> The bucket, encryption, Block Public Access and three objects.</li>
+  <li><code>bucket = "&lt;name&gt;-data-&lt;account-id&gt;"</code> and <code>tags_all</code> with <code>Chapter</code>, <code>Owner</code>, <code>Project</code>.</li>
+  <li><code>force_destroy = true</code> on the data bucket.</li>
+</ul>
+<pre><code class="language-bash">terraform apply</code></pre>
+<p>Type <code>yes</code>. Expected: <code>Apply complete! Resources: 6 added, 0 changed, 0 destroyed.</code> and your three outputs.</p>
+
+<h2 id="remote">Prove the state is remote</h2>
+<pre><code class="language-bash">ls -a                                              # no terraform.tfstate here
+aws s3 ls "s3://$STATE_BUCKET" --recursive         # chapter-02/main/terraform.tfstate is there
+terraform state list                               # the 6 resources and 1 data source
+DATA_BUCKET=$(terraform output -raw data_bucket_name)
+aws s3 ls "s3://$DATA_BUCKET" --recursive          # your three test files</code></pre>
+<p>If you see a <code>terraform.tfstate</code> file in <code>main/</code>, the backend isn’t being used: check <code>backend.tf</code> and rerun <code>init</code>.</p>
+
+<h2 id="lock">See the lock working</h2>
+<p>This is the acceptance criterion, so take your time and save the output. You need <strong>two terminals</strong>, both in <code>chapter-02-iam-state/main/</code>, both with <code>AWS_PROFILE</code> set.</p>
+
+<h3>First: give Terraform something to change</h3>
+<p>If nothing has changed, <code>apply</code> says “No changes” and finishes at once, so it never waits and never holds the lock long enough to test. Make one small, safe change first. In <code>outputs.tf</code>, add:</p>
+<pre><code class="language-hcl">output "state_key" {
+  description = "Where this configuration's state lives in the state bucket."
+  value       = "chapter-02/main/terraform.tfstate"
+}</code></pre>
+
+<h3>Terminal 1: take the lock and hold it</h3>
+<pre><code class="language-bash">terraform apply</code></pre>
+<p>It shows “Changes to Outputs” with <code>state_key</code>, then waits at <code>Enter a value:</code>. <strong>Don’t type anything yet.</strong> While it waits, it holds the lock.</p>
+
+<h3>Terminal 2: look at the lock, then try to run</h3>
+<pre><code class="language-bash">export AWS_PROFILE=&lt;your-profile-name&gt;
+cd ~/projects/cloud-associate-training-&lt;firstname&gt;/chapter-02-iam-state/main
+STATE_BUCKET=$(grep bucket backend.hcl | cut -d'"' -f2)
+aws s3 ls "s3://$STATE_BUCKET/chapter-02/main/"    # shows terraform.tfstate AND terraform.tfstate.tflock
+terraform plan</code></pre>
+<p>Predict first. Then you should see something like:</p>
+<pre><code class="language-text">Error: Error acquiring the state lock
+
+Error message: operation error S3: PutObject, https response error StatusCode: 412 ... PreconditionFailed
+Lock Info:
+  ID:        a1b2c3d4-...
+  Path:      &lt;state-bucket&gt;/chapter-02/main/terraform.tfstate
+  Operation: OperationTypeApply
+  Who:       ella@&lt;your-laptop&gt;
+  Version:   1.17.0
+  Created:   2026-11-23 ...</code></pre>
+<p><code>412 PreconditionFailed</code> is the S3 conditional write refusing to create a second lock. <code>Operation: OperationTypeApply</code> and <code>Who</code> show that Terminal 1 holds it.</p>
+
+<h3>Release the lock</h3>
+<p>In <strong>Terminal 1</strong>, type <code>no</code> and press Enter. The apply is cancelled and the lock is released. Then in <strong>Terminal 2</strong>:</p>
+<pre><code class="language-bash">aws s3 ls "s3://$STATE_BUCKET/chapter-02/main/"    # the .tflock file has gone
+terraform plan                                     # works now</code></pre>
+
+<div class="danger-box">
+  <span class="box-title">Don’t use force-unlock for this test</span>
+  <p>The lock is meant to win. If a lock ever gets stuck because a run crashed, <code>terraform force-unlock &lt;ID&gt;</code> removes it, but only when you’re certain nothing else is running.</p>
+</div>
+
+<h2 id="versions">See state versions</h2>
+<p>The <code>state_key</code> output you added for the lock test is still waiting to be applied. Applying it makes Terraform write a new version of the state.</p>
+<pre><code class="language-bash">terraform apply                                    # Changes to Outputs only; type yes
+aws s3api list-object-versions --bucket "$STATE_BUCKET" \
+  --prefix chapter-02/main/terraform.tfstate \
+  --query 'Versions[].{Version:VersionId,Latest:IsLatest,Modified:LastModified}' --output table</code></pre>
+<p>You should now see more than one version of the state, with only the newest marked <code>Latest</code>. That’s Day 2’s versioning protecting today’s state.</p>
+
+<!-- =========================================================== PART J -->
+<p class="part-label">Part J</p>
+<h2 id="git">Git workflow: PR 3</h2>
+<pre><code class="language-bash">cd "$(git rev-parse --show-toplevel)"
+git status</code></pre>
+<p>You should see <code>.gitignore</code> (modified) and <code>chapter-02-iam-state/main/</code> with the <code>.tf</code> files, <code>backend.hcl.example</code>, <code>terraform.tfvars.example</code> and <code>.terraform.lock.hcl</code>. You must <strong>not</strong> see <code>backend.hcl</code>, <code>terraform.tfvars</code>, <code>.terraform/</code> or any <code>.tfstate</code>.</p>
+<pre><code class="language-bash">git add .gitignore chapter-02-iam-state/main/
+git status
+git commit -m "feat(chapter-02): add main configuration with S3 backend, locking and data bucket"
+git push -u origin feat/chapter-02-main-backend</code></pre>
+<h3>In the pull request</h3>
+<ul>
+  <li><strong>Plan summary:</strong> <code>Plan: 6 to add, 0 to change, 0 to destroy.</code></li>
+  <li><strong>How it was tested:</strong> state found in S3 and not locally, the lock error from a second terminal (with the bucket name and account ID redacted), and several state versions listed.</li>
+  <li><strong>Why <code>backend.hcl</code> isn’t committed:</strong> it contains the account ID; <code>backend.hcl.example</code> shows the format.</li>
+  <li><strong>AI use:</strong> fill in your template’s section honestly.</li>
+</ul>
+
+<!-- =========================================================== PART E -->
+<p class="part-label">Part E</p>
+<h2 id="skillbuilder">Skill Builder</h2>
+<div class="info-box"><p>Skill Builder runs in its own environment and never touches your sandbox budget.</p></div>
+<h3>1. AWS Cloud Practitioner Essentials: Module 9, Security (Protecting Data)</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Lesson of the self-paced course you’ve completed</td></tr>
+    <tr><th>What it teaches</th><td>Encryption at rest and in transit, KMS, and protecting data in S3</td></tr>
+    <tr><th>Why it’s relevant</th><td>Your state and data buckets use these controls, and tomorrow adds a bucket policy</td></tr>
+    <tr><th>Duration</th><td>About 20 to 30 minutes for the revisit</td></tr>
+    <tr><th>Independent environment</th><td>Yes</td></tr>
+    <tr><th>How to find it</th><td><span class="prompt-line">AWS Cloud Practitioner Essentials</span>, Module 9, “Protecting Data”</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>2. Your Modules 7 to 13 map (revision)</h3>
+<p>Read the Module 9 and Module 10 cards again, especially IAM, KMS and CloudTrail. They connect directly to Days 3 and 4.</p>
+
+<!-- =========================================================== PART F -->
+<p class="part-label">Part F</p>
+<h2 id="external">Reading</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Read</th><th>Because</th><th>Focus on</th><th>You can skip</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://developer.hashicorp.com/terraform/language/backend/s3">Terraform: Backend type s3</a></td><td>Today’s backend</td><td>Example configuration, <code>use_lockfile</code>, the S3 permissions it needs</td><td>DynamoDB locking and cross-account sections</td></tr>
+    <tr><td><a href="https://developer.hashicorp.com/terraform/language/state/locking">Terraform: State locking</a></td><td>What the lock protects and <code>force-unlock</code></td><td>The whole page; it’s short</td><td>Nothing</td></tr>
+    <tr><td><a href="https://developer.hashicorp.com/terraform/language/backend">Terraform: Backend block configuration</a></td><td>Why backends can’t use variables</td><td>Partial configuration and <code>-backend-config</code></td><td>Other backend types</td></tr>
+    <tr><td><a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_object">Terraform: aws_s3_object</a></td><td>Your test files</td><td><code>key</code>, <code>content</code>, <code>source</code></td><td>Object lock arguments</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-prefixes.html">Amazon S3: Organising objects using prefixes</a></td><td>Day 4’s policies depend on prefixes</td><td>How prefixes and delimiters work</td><td>Performance notes</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- =========================================================== PART K -->
+<p class="part-label">Part K</p>
+<h2 id="cost">Cost check</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resource</th><th>Estimated cost</th><th>Duration</th><th>Cost risk</th><th>Cleanup</th></tr></thead>
+  <tbody>
+    <tr><td>Data bucket</td><td>No charge for the bucket itself</td><td>Until the end of the chapter</td><td>Very low</td><td><code>terraform destroy</code> in <code>main/</code></td></tr>
+    <tr><td>Three test objects (a few bytes each)</td><td>A tiny fraction of a cent</td><td>Until the end of the chapter</td><td>Very low</td><td>Deleted by <code>force_destroy</code></td></tr>
+    <tr><td>State file and its versions</td><td>A few KB each; a tiny fraction of a cent</td><td>Kept with the state bucket</td><td>Very low</td><td>Removed with the state bucket later</td></tr>
+    <tr><td>Lock file</td><td>Created and deleted on each run</td><td>Seconds</td><td>None</td><td>Automatic</td></tr>
+    <tr><td>S3 requests</td><td>Charged per thousand; you’ll make a few dozen</td><td>Today</td><td>Very low</td><td>None needed</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Running total for Chapter 2:</strong> well under $0.01 of your $20 limit. Exact rates are on the <a href="https://aws.amazon.com/s3/pricing/">Amazon S3 pricing page</a>; don’t assume the free tier applies.</p>
+<h3>How <code>main/</code> will be cleaned up</h3>
+<p>Not today: Day 4 needs it. At the end of the chapter, run <code>terraform destroy</code> in <code>main/</code>. <code>force_destroy</code> empties the data bucket, then everything in <code>main/</code> is removed. The state bucket stays, as the brief asks. <code>cleanup-audit.sh</code> should then list only the state bucket.</p>
+
+<!-- =========================================================== PART I -->
+<p class="part-label">Part I</p>
+<h2 id="readme">Daily documentation</h2>
+<h3>Chapter 2 README: Day 3 entry</h3>
+<pre><code class="language-markdown">### Day 3
+
+#### What I Worked On
+The main/ configuration with an S3 backend and state locking, plus the data bucket
+and test files for Day 4.
+
+#### What I Learned
+- [pending: in your own words: what a backend is and why main/ uses S3]
+- [pending: how use_lockfile works, and what the lock error told me]
+- [pending: why a backend block can't use variables, and how backend.hcl solves it]
+- [pending: why bootstrap/ and main/ have separate state]
+- [pending: what a prefix is, and why reports/* includes reports/confidential/]
+
+#### What I Built or Configured
+- [pending] main/ with backend "s3" (key chapter-02/main/terraform.tfstate, use_lockfile)
+- [pending] backend.hcl (ignored) and backend.hcl.example (committed)
+- [pending] Data bucket `&lt;name&gt;-data-&lt;account-id&gt;` with SSE-S3, Block Public Access
+  and force_destroy
+- [pending] Three test objects under reports/, reports/confidential/ and other/
+- [pending] PR 3 opened
+
+#### AWS Services Used
+- [pending] S3, STS (caller identity)
+
+#### AWS Skill Builder Activities
+- [pending] AWS Cloud Practitioner Essentials: Module 9, Protecting Data (revisit)
+
+#### Problems Encountered
+- [pending]
+
+#### How I Solved Them
+- [pending]
+
+#### Evidence
+- [pending] Plan summary: 6 to add
+- [pending] `aws s3 ls` showing the state in S3, and no local state file
+- [pending] The lock error from the second terminal (bucket name and account ID redacted)
+- [pending] The .tflock file present during the lock, and gone afterwards
+- [pending] list-object-versions showing more than one state version
+
+#### What I Want to Improve
+- [pending]
+
+#### Next Session
+Day 4: the reader role, its trust policy and least-privilege policy, the bucket policy
+denying reports/confidential/, and the five IAM experiments.</code></pre>
+<p>Also update the Deliverables table: “S3 backend with locking, lock seen working” → <code>Complete</code>, once you’ve seen the lock error.</p>
+
+<h3><code>PROGRESS.md</code></h3>
+<p>Tick “Week 2 configuration uses the S3 backend with locking, and the lock was seen working” only after the two-terminal test. Commit it on the same branch so it’s part of PR 3.</p>
+
+<h2 id="done">End of day</h2>
+<ul class="checklist">
+  <li>Signed in; on <code>feat/chapter-02-main-backend</code></li>
+  <li><code>main/</code> written; <code>backend.hcl</code> ignored by Git</li>
+  <li><code>init -backend-config=backend.hcl</code> succeeded</li>
+  <li>Predictions written; <code>Plan: 6 to add</code> checked</li>
+  <li>Applied; three test files in the data bucket</li>
+  <li>State found in S3, not in <code>main/</code></li>
+  <li>Lock error seen in a second terminal, then released</li>
+  <li>Several state versions listed</li>
+  <li>PR 3 open, no account ID anywhere</li>
+  <li>README Day 3 entry and <code>PROGRESS.md</code> updated</li>
+</ul>
+
+<div class="remember-box">When you’ve finished, tell me: which of today’s tasks did you complete, what worked, and did you encounter any problems?</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-hcl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var label = document.getElementById('themeLabel');
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    var dark = theme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    label.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('cloud-notes-theme'); } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('cloud-notes-theme', next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

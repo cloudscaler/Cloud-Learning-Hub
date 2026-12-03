@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 1, Day 3: Terraform and S3 | Cloud Associate Training</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+/* ===========================================================
+   COLOUR TOKENS
+   Light theme: the supplied pink and purple palette (exact hex codes).
+   Dark theme: the same variable names are remapped to a darker,
+   steel, slate and teal palette, so every rule below works in both.
+   =========================================================== */
+:root {
+  --hot-pink: #FF69B4;
+  --deep-pink: #FF1493;
+  --plum: #DDA0DD;
+  --medium-purple: #9370DB;
+  --light-purple: #E6E0F8;
+  --very-light-pink: #FFF0F5;
+  --dark-purple: #4B0082;
+
+  --page-bg: var(--very-light-pink);
+  --surface: #FFFFFF;
+  --text: #2E1A47;
+  --muted: #5E4B7A;
+  --code-bg: #2B1B3F;
+  --code-text: #F8E8F4;
+  --shadow: 0 2px 10px rgba(75, 0, 130, 0.08);
+
+  --info: #9370DB;     --info-bg: #F1ECFC;
+  --tip: #2E8B57;      --tip-bg: #EAF7EF;
+  --warn: #D2781E;     --warn-bg: #FFF4E6;
+  --danger: #C2185B;   --danger-bg: #FDE8F0;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --hot-pink: #4FA3D1;
+  --deep-pink: #6CB8E6;
+  --plum: #3A4A5E;
+  --medium-purple: #3FB8A6;
+  --light-purple: #1F2836;
+  --very-light-pink: #141A23;
+  --dark-purple: #C9D4E0;
+
+  --page-bg: #141A23;
+  --surface: #1A222E;
+  --text: #D3DCE6;
+  --muted: #93A1B2;
+  --code-bg: #0E131A;
+  --code-text: #CFE3F0;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+  --info: #4FA3D1;     --info-bg: #17283A;
+  --tip: #3FB8A6;      --tip-bg: #14302D;
+  --warn: #D9A441;     --warn-bg: #2E2616;
+  --danger: #E06464;   --danger-bg: #331A1D;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.8;
+  background: var(--page-bg);
+  color: var(--text);
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--plum);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  font-size: .92em;
+}
+nav.toc p { margin: 0 0 .5rem; font-weight: 700; color: var(--deep-pink); }
+nav.toc ol { margin: 0; padding-left: 1.3rem; }
+nav.toc li { margin: .15rem 0; }
+nav.toc a { color: var(--text); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--deep-pink); text-decoration: underline; }
+
+main {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 2.5rem 3rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+main > * { max-width: 80ch; }
+main > table, main > .table-wrap, main > pre { max-width: 100%; }
+
+/* TYPOGRAPHY */
+h1 {
+  color: var(--deep-pink);
+  text-align: center;
+  font-size: 2.8em;
+  line-height: 1.25;
+  border-bottom: 4px solid var(--hot-pink);
+  padding-bottom: .5rem;
+  margin: 0 auto 1rem;
+  max-width: none;
+}
+.subtitle { text-align: center; color: var(--muted); margin: 0 auto 2rem; max-width: 60ch; }
+h2 {
+  color: var(--medium-purple);
+  font-size: 2em;
+  line-height: 1.3;
+  border-left: 6px solid var(--hot-pink);
+  background: linear-gradient(90deg, var(--light-purple), transparent);
+  padding: .4rem 1rem;
+  margin: 2.5rem 0 1rem;
+  border-radius: 0 8px 8px 0;
+  max-width: none;
+}
+h3 {
+  color: var(--deep-pink);
+  font-size: 1.5em;
+  border-bottom: 2px dashed var(--plum);
+  padding-bottom: .25rem;
+  margin: 2rem 0 .8rem;
+}
+h4 {
+  display: inline-block;
+  color: var(--dark-purple);
+  background: var(--plum);
+  font-size: 1.25em;
+  padding: .15rem .7rem;
+  border-radius: 6px;
+  margin: 1.4rem 0 .5rem;
+}
+:root[data-theme="dark"] h4 { color: #E6EEF6; }
+
+p, li { overflow-wrap: anywhere; }
+a { color: var(--deep-pink); }
+strong { color: var(--dark-purple); }
+:root[data-theme="dark"] strong { color: #E6EEF6; }
+
+.highlight-pink {
+  background: var(--hot-pink);
+  color: #fff;
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.highlight-purple {
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  border: 1px solid var(--medium-purple);
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .highlight-pink { color: #0E131A; }
+
+hr {
+  border: 0;
+  height: 3px;
+  margin: 3rem 0;
+  background: linear-gradient(90deg, transparent, var(--hot-pink), var(--medium-purple), transparent);
+  max-width: none;
+}
+
+/* CODE & TABLES */
+code {
+  font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .92em;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1.1rem 1.3rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+  border-left: 4px solid var(--hot-pink);
+}
+pre code { background: none; color: inherit; padding: 0; }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95em; }
+th, td { border: 1px solid var(--plum); padding: .55rem .75rem; text-align: left; vertical-align: top; }
+th { background: var(--medium-purple); color: #fff; }
+:root[data-theme="dark"] th { color: #0E131A; }
+tr:nth-child(even) td { background: var(--light-purple); }
+
+/* REQUIRED BOX CLASSES */
+.info-box, .tip-box, .warning-box, .danger-box,
+.analogy-box, .example-box, .remember-box, .deliverable-box, .note-box {
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 6px solid;
+}
+.info-box > :first-child, .tip-box > :first-child, .warning-box > :first-child,
+.danger-box > :first-child, .analogy-box > :first-child, .example-box > :first-child,
+.remember-box > :first-child, .deliverable-box > :first-child, .note-box > :first-child { margin-top: 0; }
+.info-box > :last-child, .tip-box > :last-child, .warning-box > :last-child,
+.danger-box > :last-child, .analogy-box > :last-child, .example-box > :last-child,
+.remember-box > :last-child, .deliverable-box > :last-child, .note-box > :last-child { margin-bottom: 0; }
+
+.box-title { display: block; font-weight: 700; margin-bottom: .35rem; }
+
+.info-box       { background: var(--info-bg);   border-color: var(--info); }
+.info-box .box-title { color: var(--info); }
+.tip-box        { background: var(--tip-bg);    border-color: var(--tip); }
+.tip-box .box-title { color: var(--tip); }
+.warning-box    { background: var(--warn-bg);   border-color: var(--warn); }
+.warning-box .box-title { color: var(--warn); }
+.danger-box     { background: var(--danger-bg); border-color: var(--danger); }
+.danger-box .box-title { color: var(--danger); }
+.analogy-box    { background: var(--very-light-pink); border-color: var(--hot-pink); border-style: solid dashed dashed solid; border-width: 1px 1px 1px 6px; }
+:root[data-theme="dark"] .analogy-box { background: #18222F; }
+.analogy-box .box-title { color: var(--deep-pink); }
+.example-box    { background: var(--light-purple); border-color: var(--medium-purple); }
+.example-box .box-title { color: var(--medium-purple); }
+.remember-box   { background: linear-gradient(135deg, var(--light-purple), var(--very-light-pink)); border-color: var(--deep-pink); text-align: center; font-weight: 600; }
+.deliverable-box { background: var(--surface); border: 2px solid var(--medium-purple); border-left-width: 6px; }
+.deliverable-box .box-title { color: var(--medium-purple); }
+.note-box       { background: transparent; border-color: var(--plum); color: var(--muted); font-size: .95em; }
+
+.prompt-line {
+  display: inline-block;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: Consolas, 'Courier New', monospace;
+  padding: .2rem .7rem;
+  border-radius: 6px;
+}
+
+/* THEME TOGGLE */
+.theme-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 14px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--medium-purple);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { border-color: var(--hot-pink); }
+.theme-toggle:focus-visible, a:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 3px; }
+.theme-toggle .swatch {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: linear-gradient(135deg, #1A222E 50%, #4FA3D1 50%);
+  border: 1px solid var(--muted);
+}
+:root[data-theme="dark"] .theme-toggle .swatch { background: linear-gradient(135deg, #FFF0F5 50%, #FF69B4 50%); }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; padding: 4.2rem 1rem 1rem; }
+  nav.toc { position: static; max-height: none; }
+  main { padding: 1.75rem 1.4rem; }
+  h1 { font-size: 2.1em; }
+  h2 { font-size: 1.6em; }
+  h3 { font-size: 1.3em; }
+  h4 { font-size: 1.1em; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.75em; }
+  main { padding: 1.25rem 1rem; }
+  .theme-toggle { padding: .45rem .8rem; font-size: .85em; }
+}
+@media print {
+  .theme-toggle, nav.toc { display: none; }
+  .layout { display: block; }
+  main { box-shadow: none; }
+}
+
+/* DAY NOTES EXTRAS */
+.day-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0 auto 2rem; max-width: none; }
+.day-meta span { border: 1px solid var(--plum); border-radius: 999px; padding: .15rem .8rem; font-size: .9em; color: var(--muted); background: var(--surface); }
+.part-label { color: var(--muted); font-weight: 600; font-size: .95em; margin: 2.5rem 0 -.6rem; }
+
+pre[class*="language-"] .token.comment { color: #9AA8B8; font-style: italic; }
+pre[class*="language-"] .token.string { color: #9FD9A8; }
+pre[class*="language-"] .token.keyword,
+pre[class*="language-"] .token.function { color: var(--hot-pink); }
+pre[class*="language-"] .token.property,
+pre[class*="language-"] .token.key,
+pre[class*="language-"] .token.attr-name { color: #F2C879; }
+pre[class*="language-"] .token.number,
+pre[class*="language-"] .token.boolean { color: #C9A7F5; }
+pre[class*="language-"] .token.operator,
+pre[class*="language-"] .token.punctuation { color: #B9C3CF; }
+pre[class*="language-"] .token.variable { color: #8FD3F4; }
+:root[data-theme="dark"] pre[class*="language-"] .token.keyword,
+:root[data-theme="dark"] pre[class*="language-"] .token.function { color: #6CB8E6; }
+.code-caption { font-size: .88em; color: var(--muted); margin: -.6rem 0 1rem; }
+
+.diagram { overflow-x: auto; margin: 1.25rem 0; max-width: 100%; }
+.diagram svg { min-width: 620px; width: 100%; height: auto; display: block; }
+.diagram .node { fill: var(--light-purple); stroke: var(--medium-purple); stroke-width: 2; }
+.diagram .node-accent { fill: var(--very-light-pink); stroke: var(--hot-pink); stroke-width: 2; }
+.diagram text { fill: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.diagram .arrow { stroke: var(--medium-purple); stroke-width: 2; fill: none; }
+.diagram .arrowhead { fill: var(--medium-purple); }
+:root[data-theme="dark"] .diagram .node-accent { fill: #18222F; }
+
+ul.checklist { list-style: none; padding-left: 0; }
+ul.checklist li { padding-left: 2rem; position: relative; margin: .35rem 0; }
+ul.checklist li::before { content: ""; position: absolute; left: .2rem; top: .45em; width: 1rem; height: 1rem; border: 2px solid var(--medium-purple); border-radius: 4px; }
+
+details.self-check { border: 1px solid var(--plum); border-radius: 8px; padding: .6rem 1rem; margin: .6rem 0; background: var(--surface); }
+details.self-check summary { cursor: pointer; font-weight: 600; color: var(--dark-purple); }
+:root[data-theme="dark"] details.self-check summary { color: #E6EEF6; }
+details.self-check[open] summary { margin-bottom: .4rem; }
+
+.concept { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+  <span class="swatch" aria-hidden="true"></span>
+  <span id="themeLabel">Dark mode</span>
+</button>
+
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mission">Today’s mission</a></li>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#c-blocks">Terraform building blocks</a></li>
+    <li><a href="#c-state">State and what plan compares</a></li>
+    <li><a href="#c-s3">Amazon S3</a></li>
+    <li><a href="#c-versioning">S3 versioning</a></li>
+    <li><a href="#c-encryption">Default encryption</a></li>
+    <li><a href="#c-bpa">Block Public Access</a></li>
+    <li><a href="#c-tags">Tags and default_tags</a></li>
+    <li><a href="#c-global">Regions, AZs, edge locations</a></li>
+    <li><a href="#self-check">Check your understanding</a></li>
+    <li><a href="#preflight">Before you deploy</a></li>
+    <li><a href="#code">Write the Terraform</a></li>
+    <li><a href="#deploy">Init, plan, apply</a></li>
+    <li><a href="#verify">Verify the bucket</a></li>
+    <li><a href="#state-lab">State experiment</a></li>
+    <li><a href="#destroy">Destroy and confirm</a></li>
+    <li><a href="#git">Git workflow: PR 3</a></li>
+    <li><a href="#concepts-md">Draft CONCEPTS.md</a></li>
+    <li><a href="#skillbuilder">Skill Builder</a></li>
+    <li><a href="#external">Reading</a></li>
+    <li><a href="#cost">Cost check</a></li>
+    <li><a href="#readme">Daily documentation</a></li>
+    <li><a href="#done">End of day</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<h1>Week 1, Day 3</h1>
+<p class="subtitle">Your first real infrastructure: writing, planning, applying and destroying a secure S3 bucket with Terraform, and understanding what state actually is.</p>
+<div class="day-meta">
+  <span>Cloud Associate Training</span>
+  <span>Region: eu-west-2 (London)</span>
+  <span>About 5 to 6 hours</span>
+  <span>Sandbox spend: well under $0.01</span>
+</div>
+
+<!-- =========================================================== PART A -->
+<p class="part-label">Part A</p>
+<h2 id="mission">Today’s mission</h2>
+
+<h3>Today’s objective</h3>
+<p>Write Terraform for an S3 bucket with versioning, default encryption and public access blocked. Tag it with <code>Owner</code>, <code>Project</code> and <code>Week</code> using <code>default_tags</code>, and output its name and ARN. Run <code>plan</code> and <code>apply</code>, find the bucket in the console, explore the state file, then destroy it. Finish by drafting <code>CONCEPTS.md</code>.</p>
+
+<h3>Why we’re doing this</h3>
+<p>This is Week 1 core task 5, word for word, and it feeds the acceptance criterion “S3 bucket deployed and destroyed with Terraform, with no state files committed”. The state experiment prepares you for Friday questions 1 and 2. The Skill Builder module and <code>CONCEPTS.md</code> cover task 6 and Friday questions 5 and 6. The brief says to use <strong>local state</strong> for now; remote state is week 2.</p>
+
+<h3>What I will understand by the end</h3>
+<ul>
+  <li>What each block in a Terraform configuration does, and what the lock file is for</li>
+  <li>What the state file contains, what <code>plan</code> compares, and what happens without state</li>
+  <li>How S3 buckets work and how versioning, encryption and Block Public Access protect them</li>
+  <li>How <code>default_tags</code> tags everything automatically</li>
+  <li>Regions, Availability Zones and edge locations, well enough to write about them</li>
+</ul>
+
+<h3>What I will build or configure</h3>
+<ul>
+  <li>A Terraform configuration in <code>week-01-foundations/s3-bucket/</code></li>
+  <li>A real S3 bucket in your sandbox, verified and then destroyed the same session</li>
+</ul>
+
+<h3>What I will add to GitHub</h3>
+<ul>
+  <li>The Terraform files, <code>example.tfvars</code> and <code>.terraform.lock.hcl</code></li>
+  <li><code>week-01-foundations/s3-bucket/README.md</code> with deploy and destroy steps</li>
+  <li>A first draft of <code>week-01-foundations/CONCEPTS.md</code> (can go in this PR or the next)</li>
+  <li>Pull request 3, with the plan summary in the description</li>
+</ul>
+
+<h3>Estimated time</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Activity</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Read Part B study notes</td><td>75 min</td></tr>
+    <tr><td>Skill Builder: global infrastructure</td><td>45 to 60 min</td></tr>
+    <tr><td>Write the Terraform files</td><td>45 min</td></tr>
+    <tr><td>Init, plan, apply and verify</td><td>45 min</td></tr>
+    <tr><td>State experiment</td><td>15 min</td></tr>
+    <tr><td>Destroy and confirm</td><td>10 min</td></tr>
+    <tr><td>Commit and PR 3</td><td>20 min</td></tr>
+    <tr><td>Draft <code>CONCEPTS.md</code></td><td>45 min</td></tr>
+    <tr><td>Daily log</td><td>15 min</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>About 5.5 to 6 hours</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>AWS budget impact</h3>
+<div class="warning-box">
+  <span class="box-title">Potentially chargeable, but tiny</span>
+  <p>Today is the first time you create a real resource. An empty S3 bucket has no minimum charge. You pay for stored data (about $0.024 per GB-month for S3 Standard in London, according to third-party price trackers) and requests (about $0.005 per 1,000 write requests). Terraform makes a few dozen API calls to create and configure the bucket. Expected total: <strong>well under $0.01</strong>, provided you destroy the bucket today. Full breakdown in the <a href="#cost">cost check</a>.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART B -->
+<p class="part-label">Part B</p>
+<h2 id="big-picture">The big picture: the Terraform workflow</h2>
+
+<div class="diagram" role="img" aria-label="Diagram: your .tf files and the state file both feed terraform plan. Plan also reads the real AWS account to refresh what exists. It produces a list of changes. terraform apply carries out those changes in AWS and updates the state file. terraform destroy removes everything listed in state.">
+<svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="node" x="10" y="20" width="200" height="70" rx="10"/>
+  <text x="110" y="50" text-anchor="middle">Your .tf files</text>
+  <text class="small" x="110" y="70" text-anchor="middle">what you WANT</text>
+
+  <rect class="node" x="10" y="130" width="200" height="70" rx="10"/>
+  <text x="110" y="160" text-anchor="middle">terraform.tfstate</text>
+  <text class="small" x="110" y="180" text-anchor="middle">what Terraform BUILT</text>
+
+  <rect class="node-accent" x="10" y="240" width="200" height="70" rx="10"/>
+  <text x="110" y="270" text-anchor="middle">Real AWS account</text>
+  <text class="small" x="110" y="290" text-anchor="middle">what actually EXISTS</text>
+
+  <rect class="node" x="300" y="115" width="200" height="100" rx="10"/>
+  <text x="400" y="150" text-anchor="middle">terraform plan</text>
+  <text class="small" x="400" y="172" text-anchor="middle">refresh, then compare</text>
+  <text class="small" x="400" y="192" text-anchor="middle">“+ add  ~ change  − destroy”</text>
+
+  <rect class="node" x="600" y="115" width="210" height="100" rx="10"/>
+  <text x="705" y="150" text-anchor="middle">terraform apply</text>
+  <text class="small" x="705" y="172" text-anchor="middle">makes the API calls,</text>
+  <text class="small" x="705" y="192" text-anchor="middle">then updates state</text>
+
+  <path class="arrow" d="M210,55 L298,135" marker-end="url(#ah3)"/>
+  <path class="arrow" d="M210,165 L298,165" marker-end="url(#ah3)"/>
+  <path class="arrow" d="M210,275 L298,195" marker-end="url(#ah3)"/>
+  <path class="arrow" d="M500,165 L598,165" marker-end="url(#ah3)"/>
+  <path class="arrow" d="M705,215 L705,290 L214,290" marker-end="url(#ah3)"/>
+  <text class="small" x="480" y="308">creates resources in AWS</text>
+</svg>
+</div>
+
+<p>Hold on to this picture: <span class="highlight-purple">code is what you want</span>, <span class="highlight-pink">state is what Terraform remembers building</span>, and the real account is what actually exists. <code>plan</code> reconciles all three.</p>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 1 -->
+<h2 id="c-blocks">Concept 1: Terraform building blocks</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A Terraform configuration is a folder of <code>.tf</code> files written in HCL (HashiCorp Configuration Language). Terraform reads every <code>.tf</code> file in the folder as one configuration, so splitting into several files is purely for humans.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Each block type answers one question: which tools do I need, how do I connect, what should exist, what can change between runs, and what should be reported back.</p>
+
+<h4>3. How does it work?</h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Block</th><th>Question it answers</th><th>Today’s file</th></tr></thead>
+  <tbody>
+    <tr><td><code>terraform { }</code></td><td>Which Terraform version and which providers (with versions) does this code need?</td><td><code>versions.tf</code></td></tr>
+    <tr><td><code>provider "aws" { }</code></td><td>How do I connect to AWS: which Region, which default tags?</td><td><code>providers.tf</code></td></tr>
+    <tr><td><code>resource "type" "name" { }</code></td><td>What should exist? Each block is one real thing in AWS.</td><td><code>main.tf</code></td></tr>
+    <tr><td><code>variable "name" { }</code></td><td>Which values can be set from outside the code?</td><td><code>variables.tf</code></td></tr>
+    <tr><td><code>output "name" { }</code></td><td>What should Terraform print after apply?</td><td><code>outputs.tf</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>A resource has two labels: the <strong>type</strong> (<code>aws_s3_bucket</code>, set by the provider) and your <strong>local name</strong> (<code>this</code>). Together they form its address: <code>aws_s3_bucket.this</code>. Other resources refer to it by that address, for example <code>aws_s3_bucket.this.id</code>. Terraform sees that reference and knows to create the bucket <em>first</em>. That’s how it works out the order.</p>
+<p>When you run <code>terraform init</code>, Terraform downloads the provider and writes <code>.terraform.lock.hcl</code>, recording the exact provider version and checksums it chose. Committing the lock file means everyone (and the week 7 pipeline) uses the same provider build. The downloaded provider itself goes into <code>.terraform/</code>, which is ignored.</p>
+<p>Version constraints: <code>"~&gt; 6.0"</code> means “6.anything, but not 7”. It allows updates within the major version, which usually means no breaking changes.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Ordering flat-pack furniture</span>
+  <p>The <code>terraform</code> block is the line saying which toolkit version the instructions were written for. The <code>provider</code> is the delivery company and address. Each <code>resource</code> is one item on the order. <code>variables</code> are the choices on the order form (colour, size). <code>outputs</code> are the receipt telling you what arrived. The lock file is the exact batch number of the toolkit, so a second order gets the same one.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>The AWS provider has a separate resource type for each AWS setting. For S3, the bucket itself is <code>aws_s3_bucket</code>, and versioning, encryption and public access each have their own resource that points at the bucket. That design came in with version 4 of the provider and is still how it works in version 6.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Every Terraform repository you ever read uses this layout. Being able to open a folder and say “versions, provider, resources, inputs, outputs” is how you get oriented quickly in client code.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-hcl">resource "aws_s3_bucket_versioning" "this" {
+  bucket = aws_s3_bucket.this.id   # reference = dependency: bucket first, then versioning
+  versioning_configuration {
+    status = "Enabled"
+  }
+}</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Not pinning the provider version, so a future major release breaks your code.</li>
+  <li>Ignoring <code>.terraform.lock.hcl</code> in Git. It <strong>should</strong> be committed.</li>
+  <li>Leaving variables untyped. TFLint’s recommended preset flags it.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Needs, connect, build, inputs, receipt.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 2 -->
+<h2 id="c-state">Concept 2: State, and what plan compares</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>State is a JSON file (<code>terraform.tfstate</code>) where Terraform records every resource it manages: its address in your code, its real ID in AWS, and all of its current attributes.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Your code says “a bucket called <code>aws_s3_bucket.this</code>”. AWS knows about a bucket called <code>ca-week01-20261026…</code>. Something has to link the two. Without that link, Terraform can’t tell whether a bucket in AWS is one it made, or which code block it belongs to.</p>
+
+<h4>3. How does it work?</h4>
+<p>When you run <code>terraform plan</code>:</p>
+<ol>
+  <li><strong>Refresh:</strong> for each resource in state, Terraform asks AWS for its current settings, so it knows what really exists now.</li>
+  <li><strong>Compare:</strong> it compares your <strong>configuration</strong> (what you want) against that <strong>refreshed state</strong> (what exists).</li>
+  <li><strong>Propose:</strong> it lists the differences as actions: <code>+</code> create, <code>~</code> update in place, <code>-/+</code> replace, <code>-</code> destroy.</li>
+</ol>
+<p><code>apply</code> carries out those actions and writes the results back to state. <code>destroy</code> deletes everything recorded in state.</p>
+<div class="info-box">
+  <span class="box-title">State can contain secrets</span>
+  <p>State stores every attribute, and for some resources (databases in week 5, for example) that includes passwords in plain text. That’s why <code>*.tfstate</code> is in your <code>.gitignore</code> and why the programme says never to commit state. Week 2 moves state into an encrypted S3 bucket.</p>
+</div>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">The cloakroom ticket</span>
+  <p>You hand your coat in and get ticket 42. The attendant’s ledger says “ticket 42 = blue coat, hook 17”. The ledger is your state. Lose the ledger and the coats are still on the hooks, but nobody knows which coat belongs to which ticket. If you then ask for “one blue coat, please”, the attendant can’t find yours, so they fetch a new one from stock. Now there are two blue coats, and one belongs to nobody.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Every resource in state stores its AWS ID or ARN. That’s what lets Terraform call the right AWS API to read, update or delete exactly that resource.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Most real Terraform incidents are state problems: lost state, two people applying at once, or someone changing things in the console (drift). Understanding state is what separates “I can run Terraform” from “I can be trusted with Terraform”.</p>
+
+<h4>7. Practical example</h4>
+<p>You’ll prove this in the <a href="#state-lab">state experiment</a>: move the state file aside, run <code>plan</code>, and watch Terraform offer to create a bucket that already exists.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Committing state to Git.</li>
+  <li>Deleting state “to start fresh”, which orphans every real resource.</li>
+  <li>Editing resources in the console, then being surprised when the next plan reverts them.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Plan compares what you want (code) with what exists (refreshed state). State is the cloakroom ledger.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 3 -->
+<h2 id="c-s3">Concept 3: Amazon S3</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Amazon Simple Storage Service (S3) is object storage. You store <strong>objects</strong> (any file plus its metadata) in <strong>buckets</strong>, and retrieve them by <strong>key</strong> (the object’s name, such as <code>reports/2026/october.pdf</code>).</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Running your own storage means buying disks, replacing failed ones and planning capacity. S3 removes all of that: you store as much as you want, pay per GB, and AWS keeps it durable by storing copies across multiple Availability Zones.</p>
+
+<h4>3. How does it work?</h4>
+<ul>
+  <li>A bucket lives in <strong>one Region</strong> (yours: <code>eu-west-2</code>). Data doesn’t leave it unless you configure that.</li>
+  <li>Bucket names are <strong>globally unique</strong> across all AWS customers: 3 to 63 characters, lower case letters, numbers, dots and hyphens. That’s why today’s code uses <code>bucket_prefix</code>, so Terraform adds a unique suffix for you.</li>
+  <li>There are no real folders. <code>reports/2026/</code> is just part of the key; the console displays it like a folder.</li>
+  <li>S3 Standard stores data across at least three Availability Zones, which is why AWS designs it for extremely high durability.</li>
+</ul>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A self-storage warehouse with labelled boxes</span>
+  <p>The bucket is your rented unit, in one specific warehouse (Region). Each box is an object, with a label (key) on it. The unit’s name must be unique across the whole company, not just that warehouse. Behind the scenes the company keeps copies of your boxes in other buildings on the same site, so a fire in one building doesn’t lose them.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>S3 underpins a huge amount of AWS: Terraform remote state (week 2), flow logs (week 3), CloudTrail logs (week 7) and static websites. You’ll create more buckets in this programme than any other resource.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Misconfigured public S3 buckets have caused many well-known data leaks. Clients expect you to build buckets that are private and encrypted by default and to spot ones that aren’t.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash">aws s3 ls                                   # list buckets in the account
+aws s3 cp notes.txt s3://my-bucket/docs/    # upload an object with key docs/notes.txt</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Choosing a common name like <code>test-bucket</code> and getting <code>BucketAlreadyExists</code>.</li>
+  <li>Thinking a “folder” in the console is a real directory.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Bucket in one Region, name unique worldwide, objects found by key.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 4 -->
+<h2 id="c-versioning">Concept 4: S3 versioning</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Versioning keeps every version of every object. Overwriting a file creates a new version; deleting a file adds a <strong>delete marker</strong> instead of erasing it.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>To recover from mistakes: accidental overwrites, accidental deletes, or a bad script. It’s also essential for Terraform state buckets in week 2, so you can roll back a corrupted state file.</p>
+
+<h4>3. How does it work?</h4>
+<p>A bucket is in one of three states: <strong>unversioned</strong> (the default), <strong>enabled</strong>, or <strong>suspended</strong>. Once enabled, it can never return to unversioned, only be suspended. Each version has a version ID; the newest one is what you get by default.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Track changes with full history</span>
+  <p>Like a document with complete version history: every save is kept, and “deleting” the document just puts it in a bin you can restore from.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Every old version is stored and billed. That’s why the stretch task asks you to look at lifecycle rules, which can expire old versions automatically.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Versioning plus lifecycle rules is a standard design for any bucket holding important data.</p>
+
+<h4>7. Practical example</h4>
+<p>Upload <code>hello.txt</code>, change it, upload again: <code>list-object-versions</code> shows two versions. You can try this as optional practice below.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Forgetting that old versions cost money.</li>
+  <li>Expecting <code>terraform destroy</code> to delete a versioned bucket that still contains objects. It will fail unless every version is removed first, which is why today’s code sets <code>force_destroy = true</code> (sandbox only).</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Versioning never forgets, and you pay for its memory.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 5 -->
+<h2 id="c-encryption">Concept 5: Default encryption (SSE-S3)</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Server-side encryption means S3 encrypts each object when it’s written to disk and decrypts it when an authorised user reads it. <strong>SSE-S3</strong> uses keys that S3 manages for you, with the AES-256 algorithm.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>If a physical disk were ever stolen or wrongly disposed of, the data on it would be unreadable. Many regulations also require data to be encrypted “at rest”.</p>
+
+<h4>3. How does it work?</h4>
+<p>Default encryption is a bucket setting: any object uploaded without its own encryption instruction is encrypted with the default. Since January 2023, AWS applies SSE-S3 to all new buckets automatically. The brief still asks you to configure it explicitly, which is good practice: your code then documents the intended setting, and Terraform will notice if anyone changes it.</p>
+<p>Other options exist. <strong>SSE-KMS</strong> uses keys in AWS KMS that you can control and audit; you’ll use it in week 5.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A safe in the storage unit</span>
+  <p>SSE-S3 is the warehouse putting every box in a locked safe, keeping the keys themselves. SSE-KMS (week 5) is you holding a key that also records every time the safe is opened.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>This links to the <strong>shared responsibility model</strong>. AWS is responsible for security <em>of</em> the cloud (the hardware, facilities and the encryption feature itself). You are responsible for security <em>in</em> the cloud (your data and how you configure services). Think about which side choosing and configuring bucket encryption falls on; that is Friday question 5.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Security reviews always check encryption at rest. Being able to say which type and why is expected.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-hcl">rule {
+  apply_server_side_encryption_by_default {
+    sse_algorithm = "AES256"   # AES256 = SSE-S3
+  }
+}</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Thinking encryption at rest controls who can <em>read</em> the data. It doesn’t: anyone with S3 permissions reads it decrypted. Access is controlled by IAM and bucket policies (week 2).</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Encryption protects the disk, permissions protect the door.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 6 -->
+<h2 id="c-bpa">Concept 6: S3 Block Public Access</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Four on/off switches that stop a bucket or its objects from being made public, overriding any policy or permission that tries.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Public buckets created by mistake have exposed huge amounts of private data. Block Public Access is a safety catch that wins even when someone writes a policy granting public access.</p>
+
+<h4>3. How does it work?</h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>block_public_acls</code></td><td>Rejects new requests that try to add public ACLs (old-style per-object permissions).</td></tr>
+    <tr><td><code>ignore_public_acls</code></td><td>Ignores any public ACLs that already exist.</td></tr>
+    <tr><td><code>block_public_policy</code></td><td>Rejects bucket policies that would grant public access.</td></tr>
+    <tr><td><code>restrict_public_buckets</code></td><td>Limits access to AWS services and authorised users even if a public policy exists.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Since April 2023, AWS turns all four on for new buckets by default. As with encryption, setting them in code makes your intent explicit and lets Terraform spot changes.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A deadbolt above the normal lock</span>
+  <p>Even if someone hands out a key (a public policy), the deadbolt (Block Public Access) keeps the door shut until it’s deliberately undone.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>It can also be set at account level. Your landing zone may already do this; the smoke test on Day 4 might hint at it.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>“Is Block Public Access on?” is one of the first questions in any AWS security review.</p>
+
+<h4>7. Practical example</h4>
+<p>See <code>aws_s3_bucket_public_access_block</code> in today’s <code>main.tf</code>.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Turning it off to “make something work” instead of fixing permissions properly.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Four switches, all on, unless you have a written reason.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 7 -->
+<h2 id="c-tags">Concept 7: Tags and <code>default_tags</code></h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Tags are key-value labels on AWS resources, such as <code>Owner = ella.afonso</code>. <code>default_tags</code> is a setting in the Terraform AWS provider that adds the same tags to every resource it creates.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>To answer “who owns this, which project is it for, can I delete it?” across thousands of resources, and to split the bill by project. The programme’s ground rule is that every resource carries at least <code>Owner</code>, <code>Project</code> and <code>Week</code>.</p>
+
+<h4>3. How does it work?</h4>
+<p>You set the tags once in the provider block. Every resource that supports tags gets them automatically. In the plan you’ll see a <code>tags_all</code> attribute: that’s the merged set of default tags plus any tags set on the resource itself.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A name-label stamp</span>
+  <p>Instead of hand-writing your name on every box, you set a stamp that marks each box as it comes off the line.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Tags appear in the console, in Cost Explorer (once activated as cost allocation tags) and can be used in IAM conditions.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Untagged resources are a common reason clients overspend: nobody knows whether they can be deleted.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-hcl">provider "aws" {
+  region = "eu-west-2"
+  default_tags {
+    tags = {
+      Owner   = "ella.afonso"
+      Project = "cloud-associate-training"
+      Week    = "01"
+    }
+  }
+}</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Inconsistent keys (<code>owner</code>, <code>Owner</code>, <code>OWNER</code>). Tags are case-sensitive.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Set it once in the provider, every resource gets stamped.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 8 -->
+<h2 id="c-global">Concept 8: Regions, Availability Zones and edge locations</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<ul>
+  <li>A <strong>Region</strong> is a geographic area containing multiple data centres, such as <code>eu-west-2</code> (London).</li>
+  <li>An <strong>Availability Zone</strong> (AZ) is one or more discrete data centres inside a Region, with independent power, cooling and networking. London has three: <code>eu-west-2a</code>, <code>2b</code> and <code>2c</code>.</li>
+  <li>An <strong>edge location</strong> is a smaller site, in many more cities, used by services like Amazon CloudFront (content delivery) and Route 53 (DNS) to serve users from somewhere close to them.</li>
+</ul>
+
+<h4>2. Why does it exist?</h4>
+<p>Regions let you keep data in a particular country (data sovereignty), get close to users, and isolate failures. AZs let one application survive a data centre failure. Edge locations cut latency for users around the world.</p>
+
+<h4>3. How does it work?</h4>
+<p>AZs in a Region are far enough apart that a fire, flood or power cut is unlikely to hit two at once, but close enough for fast, low-latency links. Regions are fully independent of each other. Most services are regional: a bucket or VPC in London doesn’t exist in Ireland.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A supermarket chain</span>
+  <p>A Region is a city where the chain operates. AZs are separate warehouses on different sides of that city: if one floods, the others keep the shops stocked. Edge locations are the small corner shops in every neighbourhood, holding the most popular items close to customers.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>In week 3 you’ll build subnets across two AZs, and in week 4 an Auto Scaling group that spreads servers across them. That’s Friday question 6.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Choosing a Region (cost, compliance, latency, service availability) and designing across AZs are core architecture decisions and a large part of the Associate exams.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash">aws ec2 describe-availability-zones --region eu-west-2 \
+  --query "AvailabilityZones[].ZoneName" --output text</code></pre>
+<p class="code-caption">Lists London’s AZs. Read-only, no charge. You can try it once your profile is set.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Calling an AZ “a data centre”. It may be several.</li>
+  <li>Confusing edge locations with Regions. You don’t deploy a VPC to an edge location.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Region is the city, AZs are its separate warehouses, edge locations are the corner shops.</div>
+</div>
+
+<hr>
+
+<h2 id="self-check">Check your understanding</h2>
+<details class="self-check">
+  <summary>What two things does <code>terraform plan</code> compare?</summary>
+  <p>Your configuration (desired) and the state after refreshing it from the real account (actual). Try putting this in your own words for Friday.</p>
+</details>
+<details class="self-check">
+  <summary>Why does today’s code use <code>bucket_prefix</code> instead of <code>bucket</code>?</summary>
+  <p>Bucket names must be unique across every AWS account. A prefix lets Terraform add a unique suffix, so you never collide with someone else’s name.</p>
+</details>
+<details class="self-check">
+  <summary>Why is <code>.terraform.lock.hcl</code> committed but <code>.terraform/</code> ignored?</summary>
+  <p>The lock file is a small record of exact provider versions, so everyone gets the same build. <code>.terraform/</code> holds the downloaded provider binaries, which are large and can be re-downloaded with <code>terraform init</code>.</p>
+</details>
+<details class="self-check">
+  <summary>If SSE-S3 and Block Public Access are on by default for new buckets, why set them in Terraform?</summary>
+  <p>It makes your intent explicit and reviewable, meets the brief, and lets Terraform detect and correct drift if someone changes them.</p>
+</details>
+<details class="self-check">
+  <summary>A versioned bucket holds objects. What happens on <code>terraform destroy</code> without <code>force_destroy</code>?</summary>
+  <p>AWS refuses to delete a non-empty bucket, so the destroy fails with a “bucket not empty” error.</p>
+</details>
+
+<hr>
+
+<!-- =========================================================== PART D -->
+<p class="part-label">Part D</p>
+<h2 id="preflight">Before you deploy</h2>
+<ul class="checklist">
+  <li><strong>Permission:</strong> your permission set should allow S3. If not, you’ll get <code>AccessDenied</code> at apply time; note it for your buddy and the smoke test.</li>
+  <li><strong>Account:</strong> <code>aws sts get-caller-identity</code> shows your sandbox.</li>
+  <li><strong>Region:</strong> <code>eu-west-2</code>, set in the code.</li>
+  <li><strong>Allowed by the organisation:</strong> S3 is on the programme’s own service list.</li>
+  <li><strong>Charges:</strong> storage and requests only; empty bucket has no minimum. See the cost check.</li>
+  <li><strong>Recurring charges when idle:</strong> only for stored data. An empty bucket costs nothing while it sits there, but destroy it anyway.</li>
+  <li><strong>Cheaper alternative:</strong> none needed; this is already near-zero.</li>
+  <li><strong>Safe deletion:</strong> <code>terraform destroy</code>, then confirm with <code>head-bucket</code>.</li>
+</ul>
+
+<h3>Branch and folder</h3>
+<p>Run from your repository root:</p>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;
+git switch main
+git pull
+git switch -c feat/week-01-s3-bucket
+mkdir -p week-01-foundations/s3-bucket
+cd week-01-foundations/s3-bucket</code></pre>
+
+<hr>
+
+<h2 id="code">Write the Terraform</h2>
+<p>Create each file in VS Code (<code>code .</code> from the repo root, then create the files inside <code>week-01-foundations/s3-bucket/</code>). Type them rather than copy-pasting if you can; it helps you notice every part.</p>
+
+<h3><code>versions.tf</code></h3>
+<pre><code class="language-hcl">terraform {
+  # Any Terraform from 1.14 onwards (1.16.x is current at the time of writing)
+  required_version = "&gt;= 1.14.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~&gt; 6.0" # any 6.x release, never 7.0
+    }
+  }
+}</code></pre>
+
+<h3><code>providers.tf</code></h3>
+<pre><code class="language-hcl">provider "aws" {
+  region = var.region
+
+  # Credentials come from the AWS_PROFILE environment variable (your SSO profile),
+  # so no account details are hard-coded and the same code works in CI later.
+
+  # Every taggable resource created by this provider gets these tags.
+  default_tags {
+    tags = {
+      Owner   = var.owner
+      Project = var.project
+      Week    = var.week
+    }
+  }
+}</code></pre>
+
+<h3><code>variables.tf</code></h3>
+<pre><code class="language-hcl">variable "region" {
+  description = "AWS Region to deploy into. The programme uses eu-west-2 (London)."
+  type        = string
+  default     = "eu-west-2"
+}
+
+variable "owner" {
+  description = "Who owns these resources. Used for the Owner tag."
+  type        = string
+}
+
+variable "project" {
+  description = "Project name. Used for the Project tag."
+  type        = string
+  default     = "cloud-associate-training"
+}
+
+variable "week" {
+  description = "Programme week. Used for the Week tag."
+  type        = string
+  default     = "01"
+}
+
+variable "bucket_prefix" {
+  description = "Start of the bucket name. Terraform adds a unique suffix. Lower case, max 37 characters."
+  type        = string
+  default     = "ca-week01-"
+}</code></pre>
+
+<h3><code>main.tf</code></h3>
+<pre><code class="language-hcl"># The bucket itself. bucket_prefix lets Terraform generate a globally unique name.
+resource "aws_s3_bucket" "this" {
+  bucket_prefix = var.bucket_prefix
+
+  # SANDBOX ONLY: allows terraform destroy to delete the bucket even if it
+  # still holds objects or old versions. Never use this on a bucket with real data.
+  force_destroy = true
+}
+
+# Keep every version of every object.
+resource "aws_s3_bucket_versioning" "this" {
+  bucket = aws_s3_bucket.this.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+# Encrypt every new object at rest with S3-managed keys (SSE-S3).
+resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
+  bucket = aws_s3_bucket.this.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+# All four Block Public Access switches on.
+resource "aws_s3_bucket_public_access_block" "this" {
+  bucket = aws_s3_bucket.this.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}</code></pre>
+
+<h3><code>outputs.tf</code></h3>
+<pre><code class="language-hcl">output "bucket_name" {
+  description = "The generated name of the bucket."
+  value       = aws_s3_bucket.this.id
+}
+
+output "bucket_arn" {
+  description = "The bucket's Amazon Resource Name."
+  value       = aws_s3_bucket.this.arn
+}</code></pre>
+
+<h3><code>example.tfvars</code> (committed) and <code>terraform.tfvars</code> (not committed)</h3>
+<pre><code class="language-hcl"># example.tfvars: copy to terraform.tfvars and fill in your own value.
+owner = "firstname.lastname"</code></pre>
+<p>Then create your real values file. Your <code>.gitignore</code> excludes <code>*.tfvars</code> but allows <code>example.tfvars</code>, so only the example is committed.</p>
+<pre><code class="language-bash">cp example.tfvars terraform.tfvars
+# edit terraform.tfvars and put your own name, e.g. owner = "ella.afonso"</code></pre>
+<p class="code-caption">Terraform loads <code>terraform.tfvars</code> automatically. The owner name isn’t secret, but this is the pattern you’ll use later for values that are.</p>
+
+<hr>
+
+<h2 id="deploy">Init, plan, apply</h2>
+
+<h3>1. Sign in and check identity</h3>
+<pre><code class="language-bash">export AWS_PROFILE=sandbox
+aws sts get-caller-identity       # if this says the token expired: aws sso login</code></pre>
+
+<h3>2. Initialise</h3>
+<pre><code class="language-bash">terraform init</code></pre>
+<p><strong>Expected:</strong> “Installing hashicorp/aws v6.x.x…”, then “Terraform has been successfully initialized!”. Look at what appeared:</p>
+<pre><code class="language-bash">ls -a     # you should now see .terraform/ and .terraform.lock.hcl</code></pre>
+
+<h3>3. Format, validate, lint</h3>
+<pre><code class="language-bash">terraform fmt          # tidies layout; prints names of any files it changed
+terraform validate     # "Success! The configuration is valid."
+tflint --config "$(git rev-parse --show-toplevel)/.tflint.hcl"</code></pre>
+<p class="code-caption"><code>git rev-parse --show-toplevel</code> prints your repo root, so TFLint finds the shared config wherever you run it. No output from TFLint means no issues.</p>
+
+<h3>4. Plan</h3>
+<pre><code class="language-bash">terraform plan -out=week01.tfplan</code></pre>
+<p><code>-out</code> saves the exact plan, so <code>apply</code> does precisely what you reviewed and nothing else. Saved plans can contain sensitive values; your <code>.gitignore</code> excludes <code>*.tfplan</code>.</p>
+<p><strong>Read the plan carefully.</strong> You should see:</p>
+<ul>
+  <li>Four resources marked <code>+</code> (create): the bucket, versioning, encryption and public access block.</li>
+  <li><code>bucket = (known after apply)</code>: the name doesn’t exist until AWS creates it.</li>
+  <li><code>tags_all</code> on the bucket containing <code>Owner</code>, <code>Project</code> and <code>Week</code>.</li>
+  <li>The summary line: <code>Plan: 4 to add, 0 to change, 0 to destroy.</code> Copy this for your PR.</li>
+</ul>
+
+<h3>5. Apply</h3>
+<pre><code class="language-bash">terraform apply week01.tfplan</code></pre>
+<p>Applying a saved plan doesn’t ask for confirmation, because you already reviewed it. <strong>Expected:</strong> each resource reports “Creation complete”, then <code>Apply complete! Resources: 4 added, 0 changed, 0 destroyed.</code> and your two outputs.</p>
+<pre><code class="language-bash">terraform output     # shows bucket_name and bucket_arn again any time</code></pre>
+
+<div class="warning-box">
+  <span class="box-title">If apply fails with AccessDenied</span>
+  <p>Read the full error and note whether it mentions an <strong>explicit deny</strong> or a <strong>service control policy</strong>. That points to a landing zone guardrail. Copy it exactly for your buddy and for tomorrow’s smoke test. Run <code>terraform destroy</code> to remove anything that was partly created.</p>
+</div>
+
+<hr>
+
+<h2 id="verify">Verify the bucket</h2>
+
+<h3>In the console</h3>
+<ol>
+  <li>Sign in through the access portal and check the Region selector says <strong>Europe (London)</strong>.</li>
+  <li>Search for <strong>S3</strong> and open it.</li>
+  <li>In the list of general purpose buckets, find the one starting <code>ca-week01-</code> and open it.</li>
+  <li><strong>Properties</strong> tab: check <strong>Bucket Versioning</strong> is Enabled, <strong>Default encryption</strong> shows SSE-S3, and the <strong>Tags</strong> section lists Owner, Project and Week.</li>
+  <li><strong>Permissions</strong> tab: check <strong>Block public access</strong> shows all settings on.</li>
+  <li>Look, don’t change. Any console change would be drift.</li>
+</ol>
+<p>If the layout differs, take a screenshot (hide the account ID) and send it rather than guessing.</p>
+
+<h3>From the CLI</h3>
+<pre><code class="language-bash">BUCKET=$(terraform output -raw bucket_name)
+aws s3api get-bucket-versioning   --bucket "$BUCKET"   # "Status": "Enabled"
+aws s3api get-bucket-encryption   --bucket "$BUCKET"   # "SSEAlgorithm": "AES256"
+aws s3api get-public-access-block --bucket "$BUCKET"   # four settings, all true
+aws s3api get-bucket-tagging      --bucket "$BUCKET"   # Owner, Project, Week</code></pre>
+<p>Screenshot the console tabs (redacted) and keep the CLI output for your evidence.</p>
+
+<h3>Optional Practice: see versioning in action</h3>
+<pre><code class="language-bash">echo "version one" &gt; hello.txt
+aws s3 cp hello.txt "s3://$BUCKET/hello.txt"
+echo "version two" &gt; hello.txt
+aws s3 cp hello.txt "s3://$BUCKET/hello.txt"
+aws s3api list-object-versions --bucket "$BUCKET" --query "Versions[].{Key:Key,Id:VersionId,Latest:IsLatest}"
+rm hello.txt</code></pre>
+<p class="code-caption">Two versions of the same key, one marked latest. Cost: two tiny write requests and a few bytes. <code>force_destroy</code> cleans them up at destroy time.</p>
+
+<h3>Explore the state</h3>
+<pre><code class="language-bash">terraform state list                       # the four resource addresses
+terraform state show aws_s3_bucket.this    # every attribute Terraform recorded
+git status                                 # terraform.tfstate must NOT be listed
+git check-ignore -v terraform.tfstate      # shows which .gitignore line hides it</code></pre>
+
+<hr>
+
+<h2 id="state-lab">State experiment: what if state disappears?</h2>
+<p>This is Friday question 2, proved safely. You will <strong>only run plan</strong>, never apply, while the state file is moved.</p>
+<pre><code class="language-bash"># 1. Move the state file out of the way
+mv terraform.tfstate /tmp/week01-state-backup.tfstate
+
+# 2. Ask Terraform what it would do
+terraform plan
+# Expect: "Plan: 4 to add". Terraform has no memory of the bucket,
+# so it wants to create everything again, even though the bucket still exists.
+
+# 3. Put the state back
+mv /tmp/week01-state-backup.tfstate terraform.tfstate
+
+# 4. Plan again
+terraform plan
+# Expect: "No changes. Your infrastructure matches the configuration."</code></pre>
+<div class="danger-box">
+  <span class="box-title">Do not apply in step 2</span>
+  <p>Because the code uses <code>bucket_prefix</code>, applying without state would create a <strong>second</strong> bucket with a new name, and the first would become an orphan that Terraform no longer knows about. With a fixed bucket name, apply would instead fail because the name is already taken. Either way, think about what this tells you about protecting state, and write it in your own words for Friday.</p>
+</div>
+
+<h3>Optional Practice: see drift</h3>
+<p>In the console, on the bucket’s Properties tab, add a tag such as <code>Test = drift</code>. Then run <code>terraform plan</code>: Terraform proposes to remove it, because it isn’t in your code. That’s plan comparing desired with actual. Don’t apply; destroying next removes the bucket anyway.</p>
+
+<hr>
+
+<h2 id="destroy">Destroy and confirm</h2>
+<pre><code class="language-bash">terraform destroy</code></pre>
+<p>Terraform shows a plan with four resources marked <code>-</code> and asks you to type <code>yes</code>. Read it first. <strong>Expected:</strong> <code>Destroy complete! Resources: 4 destroyed.</code></p>
+<p>Confirm the bucket is really gone:</p>
+<pre><code class="language-bash">aws s3api head-bucket --bucket "$BUCKET"
+# Expect an error mentioning 404 / Not Found. That's success.
+terraform state list
+# Expect no output: state is empty.
+rm -f week01.tfplan</code></pre>
+<p>Refresh the S3 console list as well. If the bucket still appears, wait a moment and refresh again.</p>
+
+<hr>
+
+<!-- =========================================================== PART J -->
+<p class="part-label">Part J</p>
+<h2 id="git">Git workflow: PR 3</h2>
+
+<h3>Folder README: <code>week-01-foundations/s3-bucket/README.md</code></h3>
+<pre><code class="language-markdown"># S3 bucket (Week 1)
+
+A private, versioned, encrypted S3 bucket in eu-west-2, deployed with Terraform
+using local state. Built to practise the Terraform workflow; destroyed after use.
+
+## What it creates
+- `aws_s3_bucket`: name generated from the prefix `ca-week01-`
+- `aws_s3_bucket_versioning`: versioning enabled
+- `aws_s3_bucket_server_side_encryption_configuration`: SSE-S3 (AES256)
+- `aws_s3_bucket_public_access_block`: all four settings on
+
+All resources are tagged Owner, Project and Week through the provider's `default_tags`.
+
+## Deploy
+```bash
+export AWS_PROFILE=sandbox
+cp example.tfvars terraform.tfvars   # then set your own owner value
+terraform init
+terraform plan -out=week01.tfplan
+terraform apply week01.tfplan
+```
+
+## Destroy
+```bash
+terraform destroy
+```
+
+## Outputs
+- `bucket_name`
+- `bucket_arn`
+
+## Notes
+`force_destroy = true` is set so the sandbox bucket can be removed even with objects
+in it. It would not be used for a bucket holding real data.</code></pre>
+
+<h3>Commit</h3>
+<p>Run from the repo root:</p>
+<pre><code class="language-bash">cd "$(git rev-parse --show-toplevel)"
+git status</code></pre>
+<p><strong>Check carefully.</strong> You should see the five <code>.tf</code> files, <code>example.tfvars</code>, <code>.terraform.lock.hcl</code> and <code>README.md</code> under <code>week-01-foundations/s3-bucket/</code>. You must <strong>not</strong> see <code>terraform.tfvars</code>, <code>terraform.tfstate</code>, <code>terraform.tfstate.backup</code>, <code>.terraform/</code> or <code>week01.tfplan</code>. If any of those appear, stop and tell me.</p>
+<pre><code class="language-bash">git add week-01-foundations/s3-bucket/
+git status      # double-check what's staged
+git commit -m "feat(week-01): add S3 bucket with versioning, encryption and public access block"</code></pre>
+<p>pre-commit runs <code>terraform_fmt</code>, <code>terraform_validate</code> and <code>terraform_tflint</code> on real code for the first time. If something fails, read the message, fix it, <code>git add</code> again and recommit.</p>
+<pre><code class="language-bash">git push -u origin feat/week-01-s3-bucket</code></pre>
+
+<h3>Open PR 3</h3>
+<p>If PR 2 is merged, the description is pre-filled from your template. Fill in:</p>
+<ul>
+  <li><strong>What changed:</strong> the four resources and outputs.</li>
+  <li><strong>Why:</strong> Week 1 core task 5.</li>
+  <li><strong>How it was tested:</strong> fmt, validate, tflint, plan, apply, console and CLI checks, destroy, head-bucket 404.</li>
+  <li><strong>Terraform plan summary:</strong> <code>Plan: 4 to add, 0 to change, 0 to destroy.</code> and note it has since been destroyed.</li>
+  <li><strong>AI use:</strong> describe honestly.</li>
+</ul>
+<p>Request a review from your peer or buddy.</p>
+
+<hr>
+
+<h2 id="concepts-md">Draft <code>CONCEPTS.md</code></h2>
+<p>Write this <strong>yourself, in your own words</strong>, with these notes closed. The brief limits it to one page. Here is a structure to fill, with questions to guide you, not answers.</p>
+<pre><code class="language-markdown"># Core cloud concepts
+
+## Regions, Availability Zones and edge locations
+&lt;!-- What is each one? How do they relate? Why would you use more than one AZ? --&gt;
+
+## The shared responsibility model
+&lt;!-- What is AWS responsible for? What are you responsible for?
+     Use one example, such as encrypting an S3 bucket. --&gt;
+
+## Main benefits of cloud
+&lt;!-- Pick the advantages you understand best and explain each in one sentence,
+     with a real example. --&gt;
+
+## Main AWS pricing models
+&lt;!-- On-Demand, Savings Plans, Reserved Instances, Spot, and the Free Tier.
+     When would you use each? --&gt;</code></pre>
+<p>The pricing section draws on a later Cloud Practitioner Essentials module about billing and pricing. If you haven’t reached it yet, leave that heading for Day 4 or 5.</p>
+
+<hr>
+
+<!-- =========================================================== PART E -->
+<p class="part-label">Part E</p>
+<h2 id="skillbuilder">Skill Builder</h2>
+<div class="info-box"><p>Skill Builder runs in its own environment and never touches your sandbox budget.</p></div>
+
+<h3>AWS Cloud Practitioner Essentials: global infrastructure module (reading list)</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Module of the self-paced digital course</td></tr>
+    <tr><th>What it teaches</th><td>Regions, Availability Zones, edge locations and how to choose a Region</td></tr>
+    <tr><th>Why it’s relevant today</th><td>Named on your reading list; feeds <code>CONCEPTS.md</code> and Friday question 6</td></tr>
+    <tr><th>Duration</th><td>About 45 to 60 minutes</td></tr>
+    <tr><th>Independent environment</th><td>Yes</td></tr>
+    <tr><th>How to find it</th><td>Open <span class="prompt-line">AWS Cloud Practitioner Essentials</span> and choose the module on global infrastructure</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Optional, if time:</strong> the course’s pricing and support module, for the pricing section of <code>CONCEPTS.md</code>.</p>
+
+<hr>
+
+<!-- =========================================================== PART F -->
+<p class="part-label">Part F</p>
+<h2 id="external">Reading</h2>
+
+<h3>HashiCorp “Get Started on AWS” tutorials (reading list)</h3>
+<p><a href="https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli">developer.hashicorp.com: Get Started on AWS</a> (start at the install page you used on Day 1 and follow the series)</p>
+<p><strong>Read this because</strong> it walks through the same init, plan, apply and destroy cycle with official explanations. <strong>Focus on</strong> the pages about building, changing and destroying infrastructure. <strong>You can skip</strong> the EC2 instance specifics; you’re building S3 instead, and the tutorials’ EC2 example would cost money if run.</p>
+
+<h3>AWS provider documentation (Terraform Registry)</h3>
+<p><a href="https://registry.terraform.io/providers/hashicorp/aws">registry.terraform.io: hashicorp/aws</a></p>
+<p><strong>Read this because</strong> it is the reference for every resource you write. <strong>Focus on</strong> the provider’s “default_tags” section on the main docs page, then search the docs for <code>aws_s3_bucket</code> and its three companion resources. <strong>You can skip</strong> everything else for now.</p>
+
+<h3>Amazon S3 pricing</h3>
+<p><a href="https://aws.amazon.com/s3/pricing/">aws.amazon.com: Amazon S3 pricing</a></p>
+<p><strong>Read this because</strong> it’s the official source for today’s cost check. <strong>Focus on</strong> S3 Standard storage and request prices with the Region set to Europe (London). <strong>You can skip</strong> the other storage classes and features.</p>
+
+<hr>
+
+<!-- =========================================================== PART K -->
+<p class="part-label">Part K</p>
+<h2 id="cost">Cost check</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resource</th><th>Estimated cost</th><th>Duration</th><th>Cost risk</th><th>Cleanup</th></tr></thead>
+  <tbody>
+    <tr><td>S3 bucket (empty)</td><td>No minimum charge for an empty bucket</td><td>Under 1 hour</td><td>Low</td><td><code>terraform destroy</code></td></tr>
+    <tr><td>Bucket configuration API calls (create, versioning, encryption, public access, tags)</td><td>A few dozen requests at about $0.005 per 1,000 writes: fractions of a cent</td><td>Once</td><td>Low</td><td>None</td></tr>
+    <tr><td>Optional versioning test (2 tiny uploads)</td><td>About $0.024 per GB-month for storage; a few bytes is effectively nothing</td><td>Under 1 hour</td><td>Low</td><td>Removed by <code>force_destroy</code></td></tr>
+    <tr><td>Verification and state commands</td><td>Read requests at around $0.0004 per 1,000</td><td>Once</td><td>Low</td><td>None</td></tr>
+    <tr><td>SSE-S3 encryption and Block Public Access</td><td>No additional charge</td><td>N/A</td><td>None</td><td>None</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Assumptions:</strong> S3 Standard in eu-west-2, bucket destroyed the same day, no large uploads, and no free tier assumed. London prices are from third-party price trackers; confirm on the official S3 pricing page above.</p>
+<p>The calculation, roughly:</p>
+\[ \text{Requests cost} \approx \frac{50 \text{ requests}}{1000} \times \$0.005 = \$0.00025 \]
+<p>Running total for Week 1: <strong>under $0.01 of $20</strong>. Billing data lags by up to a day, so you’ll check Cost Explorer later in the week rather than today.</p>
+
+<hr>
+
+<!-- =========================================================== PART I -->
+<p class="part-label">Part I</p>
+<h2 id="readme">Daily documentation</h2>
+
+<h3>Week 1 README: Day 3 entry</h3>
+<pre><code class="language-markdown">### Day 3
+
+#### What I Worked On
+My first Terraform deployment: an S3 bucket with versioning, encryption, public access
+blocked and default tags. Deployed, verified, explored state, destroyed.
+
+#### What I Learned
+- [pending: in your own words: what plan compares]
+- [pending: what happened in the state experiment and what it means]
+- [pending: what versioning, SSE-S3 and Block Public Access each protect against]
+
+#### What I Built or Configured
+- [pending] Terraform in week-01-foundations/s3-bucket/
+- [pending] Bucket deployed (Plan: 4 to add) and destroyed (4 destroyed)
+- [pending] PR 3 opened
+
+#### AWS Services Used
+- [pending] Amazon S3, IAM Identity Center (sign-in)
+
+#### AWS Skill Builder Activities
+- [pending] AWS Cloud Practitioner Essentials: global infrastructure module
+
+#### Problems Encountered
+- [pending]
+
+#### How I Solved Them
+- [pending]
+
+#### Evidence
+- [pending] Plan summary in PR 3
+- [pending] Redacted console screenshots: Properties and Permissions tabs
+- [pending] CLI output for versioning, encryption, public access block and tags
+- [pending] head-bucket 404 after destroy
+
+#### What I Want to Improve
+- [pending]
+
+#### Next Session
+Day 4: write smoke-test.sh, run the create-and-destroy smoke test, record SMOKE-TEST.md.</code></pre>
+
+<h3>PROGRESS.md</h3>
+<p>Once PR 3 is merged and the bucket is confirmed destroyed, tick:</p>
+<pre><code class="language-markdown">- [x] S3 bucket deployed and destroyed with Terraform, with no state files committed.</code></pre>
+<p>Tick it in a later PR, after the merge, so the box is only ticked when it’s really true.</p>
+
+<hr>
+
+<h2 id="done">End of day</h2>
+<ul class="checklist">
+  <li>Five <code>.tf</code> files, <code>example.tfvars</code> and folder README written</li>
+  <li><code>terraform init</code>, <code>fmt</code>, <code>validate</code> and TFLint all clean</li>
+  <li>Plan read: 4 to add, tags visible in <code>tags_all</code></li>
+  <li>Applied; bucket checked in the console and with the CLI</li>
+  <li>State explored; state experiment done with plan only</li>
+  <li>Destroyed; <code>head-bucket</code> returns Not Found; state empty</li>
+  <li>PR 3 open with plan summary, no state or tfvars committed</li>
+  <li>Skill Builder global infrastructure module done</li>
+  <li><code>CONCEPTS.md</code> draft started, in your own words</li>
+  <li>Nothing left running in the sandbox</li>
+</ul>
+
+<div class="remember-box">When you’ve finished, tell me: which of today’s tasks did you complete, what worked, and did you encounter any problems?</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-hcl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var label = document.getElementById('themeLabel');
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    var dark = theme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    label.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('cloud-notes-theme'); } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('cloud-notes-theme', next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 1, Day 2: SSO and the repository standard | Cloud Associate Training</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+/* ===========================================================
+   COLOUR TOKENS
+   Light theme: the supplied pink and purple palette (exact hex codes).
+   Dark theme: the same variable names are remapped to a darker,
+   steel, slate and teal palette, so every rule below works in both.
+   =========================================================== */
+:root {
+  --hot-pink: #FF69B4;
+  --deep-pink: #FF1493;
+  --plum: #DDA0DD;
+  --medium-purple: #9370DB;
+  --light-purple: #E6E0F8;
+  --very-light-pink: #FFF0F5;
+  --dark-purple: #4B0082;
+
+  /* supporting tokens */
+  --page-bg: var(--very-light-pink);
+  --surface: #FFFFFF;
+  --text: #2E1A47;
+  --muted: #5E4B7A;
+  --code-bg: #2B1B3F;
+  --code-text: #F8E8F4;
+  --shadow: 0 2px 10px rgba(75, 0, 130, 0.08);
+
+  /* box accents */
+  --info: #9370DB;     --info-bg: #F1ECFC;
+  --tip: #2E8B57;      --tip-bg: #EAF7EF;
+  --warn: #D2781E;     --warn-bg: #FFF4E6;
+  --danger: #C2185B;   --danger-bg: #FDE8F0;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --hot-pink: #4FA3D1;        /* steel blue */
+  --deep-pink: #6CB8E6;       /* bright steel for headings */
+  --plum: #3A4A5E;            /* slate rule / border */
+  --medium-purple: #3FB8A6;   /* teal */
+  --light-purple: #1F2836;    /* raised gunmetal surface */
+  --very-light-pink: #141A23; /* page */
+  --dark-purple: #C9D4E0;     /* light ink on dark */
+
+  --page-bg: #141A23;
+  --surface: #1A222E;
+  --text: #D3DCE6;
+  --muted: #93A1B2;
+  --code-bg: #0E131A;
+  --code-text: #CFE3F0;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+  --info: #4FA3D1;     --info-bg: #17283A;
+  --tip: #3FB8A6;      --tip-bg: #14302D;
+  --warn: #D9A441;     --warn-bg: #2E2616;
+  --danger: #E06464;   --danger-bg: #331A1D;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.8;
+  background: var(--page-bg);
+  color: var(--text);
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* ===========================================================
+   LAYOUT
+   =========================================================== */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--plum);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  font-size: .92em;
+}
+nav.toc p { margin: 0 0 .5rem; font-weight: 700; color: var(--deep-pink); }
+nav.toc ol { margin: 0; padding-left: 1.3rem; }
+nav.toc li { margin: .15rem 0; }
+nav.toc a { color: var(--text); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--deep-pink); text-decoration: underline; }
+
+main {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 2.5rem 3rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+main > * { max-width: 80ch; }
+main > table, main > .table-wrap, main > pre { max-width: 100%; }
+
+/* ===========================================================
+   TYPOGRAPHY
+   =========================================================== */
+h1 {
+  color: var(--deep-pink);
+  text-align: center;
+  font-size: 2.8em;
+  line-height: 1.25;
+  border-bottom: 4px solid var(--hot-pink);
+  padding-bottom: .5rem;
+  margin: 0 auto 1rem;
+  max-width: none;
+}
+.subtitle { text-align: center; color: var(--muted); margin: 0 auto 2rem; max-width: 60ch; }
+
+h2 {
+  color: var(--medium-purple);
+  font-size: 2em;
+  line-height: 1.3;
+  border-left: 6px solid var(--hot-pink);
+  background: linear-gradient(90deg, var(--light-purple), transparent);
+  padding: .4rem 1rem;
+  margin: 2.5rem 0 1rem;
+  border-radius: 0 8px 8px 0;
+  max-width: none;
+}
+
+h3 {
+  color: var(--deep-pink);
+  font-size: 1.5em;
+  border-bottom: 2px dashed var(--plum);
+  padding-bottom: .25rem;
+  margin: 2rem 0 .8rem;
+}
+
+h4 {
+  display: inline-block;
+  color: var(--dark-purple);
+  background: var(--plum);
+  font-size: 1.25em;
+  padding: .15rem .7rem;
+  border-radius: 6px;
+  margin: 1.4rem 0 .5rem;
+}
+:root[data-theme="dark"] h4 { color: #E6EEF6; }
+
+p, li { overflow-wrap: anywhere; }
+a { color: var(--deep-pink); }
+strong { color: var(--dark-purple); }
+:root[data-theme="dark"] strong { color: #E6EEF6; }
+
+.highlight-pink {
+  background: var(--hot-pink);
+  color: #fff;
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.highlight-purple {
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  border: 1px solid var(--medium-purple);
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .highlight-pink { color: #0E131A; }
+
+hr {
+  border: 0;
+  height: 3px;
+  margin: 3rem 0;
+  background: linear-gradient(90deg, transparent, var(--hot-pink), var(--medium-purple), transparent);
+  max-width: none;
+}
+
+/* ===========================================================
+   CODE & TABLES
+   =========================================================== */
+code {
+  font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .92em;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1.1rem 1.3rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+  border-left: 4px solid var(--hot-pink);
+}
+pre code { background: none; color: inherit; padding: 0; }
+.c-comment { color: #9AA8B8; font-style: italic; }
+.c-key { color: var(--hot-pink); }
+.c-str { color: #9FD9A8; }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95em; }
+th, td { border: 1px solid var(--plum); padding: .55rem .75rem; text-align: left; vertical-align: top; }
+th { background: var(--medium-purple); color: #fff; }
+:root[data-theme="dark"] th { color: #0E131A; }
+tr:nth-child(even) td { background: var(--light-purple); }
+
+/* ===========================================================
+   REQUIRED BOX CLASSES
+   =========================================================== */
+.info-box, .tip-box, .warning-box, .danger-box,
+.analogy-box, .example-box, .remember-box, .deliverable-box, .note-box {
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 6px solid;
+}
+.info-box > :first-child, .tip-box > :first-child, .warning-box > :first-child,
+.danger-box > :first-child, .analogy-box > :first-child, .example-box > :first-child,
+.remember-box > :first-child, .deliverable-box > :first-child, .note-box > :first-child { margin-top: 0; }
+.info-box > :last-child, .tip-box > :last-child, .warning-box > :last-child,
+.danger-box > :last-child, .analogy-box > :last-child, .example-box > :last-child,
+.remember-box > :last-child, .deliverable-box > :last-child, .note-box > :last-child { margin-bottom: 0; }
+
+.box-title { display: block; font-weight: 700; margin-bottom: .35rem; }
+
+.info-box       { background: var(--info-bg);   border-color: var(--info); }
+.info-box .box-title { color: var(--info); }
+.tip-box        { background: var(--tip-bg);    border-color: var(--tip); }
+.tip-box .box-title { color: var(--tip); }
+.warning-box    { background: var(--warn-bg);   border-color: var(--warn); }
+.warning-box .box-title { color: var(--warn); }
+.danger-box     { background: var(--danger-bg); border-color: var(--danger); }
+.danger-box .box-title { color: var(--danger); }
+.analogy-box    { background: var(--very-light-pink); border-color: var(--hot-pink); border-style: solid dashed dashed solid; border-width: 1px 1px 1px 6px; }
+:root[data-theme="dark"] .analogy-box { background: #18222F; }
+.analogy-box .box-title { color: var(--deep-pink); }
+.example-box    { background: var(--light-purple); border-color: var(--medium-purple); }
+.example-box .box-title { color: var(--medium-purple); }
+.remember-box   { background: linear-gradient(135deg, var(--light-purple), var(--very-light-pink)); border-color: var(--deep-pink); text-align: center; font-weight: 600; }
+.deliverable-box { background: var(--surface); border: 2px solid var(--medium-purple); border-left-width: 6px; }
+.deliverable-box .box-title { color: var(--medium-purple); }
+.note-box       { background: transparent; border-color: var(--plum); color: var(--muted); font-size: .95em; }
+
+.prompt-line {
+  display: inline-block;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: Consolas, 'Courier New', monospace;
+  padding: .2rem .7rem;
+  border-radius: 6px;
+}
+
+/* ===========================================================
+   THEME TOGGLE
+   =========================================================== */
+.theme-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 14px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--medium-purple);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { border-color: var(--hot-pink); }
+.theme-toggle:focus-visible, a:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 3px; }
+.theme-toggle .swatch {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: linear-gradient(135deg, #1A222E 50%, #4FA3D1 50%);
+  border: 1px solid var(--muted);
+}
+:root[data-theme="dark"] .theme-toggle .swatch { background: linear-gradient(135deg, #FFF0F5 50%, #FF69B4 50%); }
+
+/* ===========================================================
+   RESPONSIVE
+   =========================================================== */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; padding: 1rem; }
+  nav.toc { position: static; max-height: none; }
+  main { padding: 1.75rem 1.4rem; }
+  h1 { font-size: 2.1em; margin-top: 2.5rem; }
+  h2 { font-size: 1.6em; }
+  h3 { font-size: 1.3em; }
+  h4 { font-size: 1.1em; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.75em; }
+  main { padding: 1.25rem 1rem; }
+  .theme-toggle { padding: .45rem .8rem; font-size: .85em; }
+}
+@media print {
+  .theme-toggle, nav.toc { display: none; }
+  .layout { display: block; }
+  main { box-shadow: none; }
+}
+
+/* ===========================================================
+   DAY NOTES EXTRAS: header meta, OS tabs, syntax tokens,
+   diagrams, checklists, self-check questions
+   =========================================================== */
+.day-meta {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem;
+  margin: 0 auto 2rem; max-width: none;
+}
+.day-meta span {
+  border: 1px solid var(--plum); border-radius: 999px;
+  padding: .15rem .8rem; font-size: .9em; color: var(--muted); background: var(--surface);
+}
+
+.part-label { color: var(--muted); font-weight: 600; font-size: .95em; margin: 2.5rem 0 -.6rem; }
+
+/* OS tabs */
+.os-tabs { margin: 1rem 0 1.5rem; max-width: 100%; }
+.os-tablist { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 2px solid var(--plum); }
+.os-tablist button {
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: transparent; color: var(--muted);
+  border: 2px solid transparent; border-bottom: none;
+  border-radius: 8px 8px 0 0; padding: .45rem 1rem; cursor: pointer; margin-bottom: -2px;
+}
+.os-tablist button[aria-selected="true"] {
+  background: var(--surface); color: var(--deep-pink);
+  border-color: var(--plum); border-bottom: 2px solid var(--surface);
+}
+.os-tablist button:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 2px; }
+.os-panel { padding: 1rem .2rem 0; }
+.os-panel[hidden] { display: none; }
+
+/* Prism token colours driven by theme variables */
+pre[class*="language-"] .token.comment { color: #9AA8B8; font-style: italic; }
+pre[class*="language-"] .token.string { color: #9FD9A8; }
+pre[class*="language-"] .token.keyword,
+pre[class*="language-"] .token.function { color: var(--hot-pink); }
+pre[class*="language-"] .token.property,
+pre[class*="language-"] .token.key,
+pre[class*="language-"] .token.attr-name { color: #F2C879; }
+pre[class*="language-"] .token.number,
+pre[class*="language-"] .token.boolean { color: #C9A7F5; }
+pre[class*="language-"] .token.operator,
+pre[class*="language-"] .token.punctuation { color: #B9C3CF; }
+pre[class*="language-"] .token.variable { color: #8FD3F4; }
+:root[data-theme="dark"] pre[class*="language-"] .token.keyword,
+:root[data-theme="dark"] pre[class*="language-"] .token.function { color: #6CB8E6; }
+
+.code-caption { font-size: .88em; color: var(--muted); margin: -.6rem 0 1rem; }
+
+/* Diagram */
+.diagram { overflow-x: auto; margin: 1.25rem 0; max-width: 100%; }
+.diagram svg { min-width: 620px; width: 100%; height: auto; display: block; }
+.diagram .node { fill: var(--light-purple); stroke: var(--medium-purple); stroke-width: 2; }
+.diagram .node-accent { fill: var(--very-light-pink); stroke: var(--hot-pink); stroke-width: 2; }
+.diagram text { fill: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.diagram .arrow { stroke: var(--medium-purple); stroke-width: 2; fill: none; }
+.diagram .arrowhead { fill: var(--medium-purple); }
+:root[data-theme="dark"] .diagram .node-accent { fill: #18222F; }
+
+/* Checklists */
+ul.checklist { list-style: none; padding-left: 0; }
+ul.checklist li { padding-left: 2rem; position: relative; margin: .35rem 0; }
+ul.checklist li::before {
+  content: ""; position: absolute; left: .2rem; top: .45em;
+  width: 1rem; height: 1rem; border: 2px solid var(--medium-purple); border-radius: 4px;
+}
+
+/* Self-check */
+details.self-check {
+  border: 1px solid var(--plum); border-radius: 8px; padding: .6rem 1rem; margin: .6rem 0;
+  background: var(--surface);
+}
+details.self-check summary { cursor: pointer; font-weight: 600; color: var(--dark-purple); }
+:root[data-theme="dark"] details.self-check summary { color: #E6EEF6; }
+details.self-check[open] summary { margin-bottom: .4rem; }
+
+.status-pending { color: var(--warn); font-weight: 700; }
+
+.concept { margin-bottom: 1rem; }
+
+@media (max-width: 960px) { .layout { padding-top: 4.2rem; } }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+  <span class="swatch" aria-hidden="true"></span>
+  <span id="themeLabel">Dark mode</span>
+</button>
+
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mission">Today’s mission</a></li>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#c-idc">IAM Identity Center</a></li>
+    <li><a href="#c-temp">Temporary credentials and STS</a></li>
+    <li><a href="#c-profiles">CLI profiles and config</a></li>
+    <li><a href="#c-protection">Branch protection and review</a></li>
+    <li><a href="#c-hooks">pre-commit config in depth</a></li>
+    <li><a href="#self-check">Check your understanding</a></li>
+    <li><a href="#sso">Set up your SSO profile</a></li>
+    <li><a href="#identity">Who am I? get-caller-identity</a></li>
+    <li><a href="#expiry">Session expiry experiment</a></li>
+    <li><a href="#standard">Repository standard files</a></li>
+    <li><a href="#hooks-test">Prove the hooks run</a></li>
+    <li><a href="#git">Git workflow: PR 2</a></li>
+    <li><a href="#github">GitHub settings</a></li>
+    <li><a href="#skillbuilder">Skill Builder</a></li>
+    <li><a href="#external">Reading</a></li>
+    <li><a href="#cost">Cost check</a></li>
+    <li><a href="#readme">Daily documentation</a></li>
+    <li><a href="#done">End of day</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<h1>Week 1, Day 2</h1>
+<p class="subtitle">Signing in to AWS from the command line with SSO, understanding which identity you are using, and bringing your repository up to the team standard.</p>
+<div class="day-meta">
+  <span>Cloud Associate Training</span>
+  <span>Region: eu-west-2 (London)</span>
+  <span>About 5 to 6 hours</span>
+  <span>Sandbox spend: none expected</span>
+</div>
+
+<!-- =========================================================== PART A -->
+<p class="part-label">Part A</p>
+<h2 id="mission">Today’s mission</h2>
+
+<h3>Today’s objective</h3>
+<p>Connect the AWS CLI to your sandbox with an SSO profile, prove which identity you are using, and see what happens when your session expires. Then finish the repository standard: <code>PROGRESS.md</code>, a pull request template, working pre-commit hooks with TFLint, collaborators and branch protection on <code>main</code>.</p>
+
+<h3>Why we’re doing this</h3>
+<p>This covers Week 1 core task 2 (configure SSO, confirm it with <code>aws sts get-caller-identity</code>, note the account, role and session expiry in your README) and the rest of core task 3 (the repository standard). Two acceptance criteria depend on today: “SSO profile works and get-caller-identity output is explained in the README” and “Repository meets the standard, including branch protection and pre-commit hooks that run”. It also prepares you for Friday question 3: <em>which identity is your CLI using, and where do those credentials come from?</em></p>
+
+<h3>What I will understand by the end</h3>
+<ul>
+  <li>How IAM Identity Center, permission sets and the access portal fit together</li>
+  <li>Why you get <strong>temporary</strong> credentials, and the two layers of expiry</li>
+  <li>What every line of <code>~/.aws/config</code> means</li>
+  <li>How to read <code>get-caller-identity</code> output, including the assumed-role ARN</li>
+  <li>Why branch protection matters even when you work alone (Friday question 4)</li>
+  <li>How pre-commit hooks and TFLint are configured, not just installed</li>
+</ul>
+
+<h3>What I will build or configure</h3>
+<ul>
+  <li>An SSO profile for your sandbox in <code>~/.aws/config</code></li>
+  <li>Pre-commit hooks installed in your repository, with TFLint plugins initialised</li>
+  <li>Your buddy and one peer added as collaborators</li>
+  <li>Branch protection on <code>main</code>: pull requests only, one approval required</li>
+</ul>
+
+<h3>What I will add to GitHub</h3>
+<ul>
+  <li><code>PROGRESS.md</code>, <code>.pre-commit-config.yaml</code>, <code>.tflint.hcl</code>, <code>.github/pull_request_template.md</code></li>
+  <li><code>week-01-foundations/README.md</code> with your daily log</li>
+  <li>An <strong>Access</strong> section in the main README</li>
+  <li>Pull request 2, and pull request 1 merged once approved</li>
+</ul>
+
+<h3>Estimated time</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Activity</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Read Part B study notes</td><td>60 min</td></tr>
+    <tr><td>SSO profile setup and identity check</td><td>45 min</td></tr>
+    <tr><td>Session expiry experiment</td><td>15 min</td></tr>
+    <tr><td>Write the repository standard files</td><td>60 min</td></tr>
+    <tr><td>Install hooks and prove they run</td><td>30 min</td></tr>
+    <tr><td>GitHub collaborators and branch protection</td><td>20 min</td></tr>
+    <tr><td>PR 2, and merging PR 1 if approved</td><td>20 min</td></tr>
+    <tr><td>Skill Builder: security module</td><td>45 to 60 min</td></tr>
+    <tr><td>Daily log</td><td>15 min</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>About 5 to 6 hours</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>AWS budget impact</h3>
+<div class="tip-box">
+  <span class="box-title">No additional sandbox spend expected</span>
+  <p>Signing in and running <code>aws sts get-caller-identity</code> create nothing in your account. AWS STS itself is offered at no additional charge. Everything else today happens on your laptop and on GitHub.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART B -->
+<p class="part-label">Part B</p>
+<h2 id="big-picture">The big picture: how you get into your sandbox</h2>
+
+<p>Yesterday you signed in through a browser. Today the command line does the same thing. Here is the chain of trust from you to your sandbox.</p>
+
+<div class="diagram" role="img" aria-label="Diagram: you sign in to the AWS access portal with your work identity. IAM Identity Center gives the CLI an SSO access token, cached on disk. The CLI exchanges that token for short-lived role credentials for your permission set in the sandbox account. Those role credentials sign each API call to eu-west-2.">
+<svg viewBox="0 0 820 320" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="node" x="10" y="30" width="170" height="80" rx="10"/>
+  <text x="95" y="62" text-anchor="middle">You</text>
+  <text class="small" x="95" y="84" text-anchor="middle">work identity + MFA</text>
+
+  <rect class="node" x="240" y="30" width="230" height="80" rx="10"/>
+  <text x="355" y="62" text-anchor="middle">IAM Identity Center</text>
+  <text class="small" x="355" y="84" text-anchor="middle">the organisation’s front door</text>
+
+  <rect class="node" x="530" y="30" width="280" height="80" rx="10"/>
+  <text x="670" y="62" text-anchor="middle">SSO access token</text>
+  <text class="small" x="670" y="84" text-anchor="middle">cached in ~/.aws/sso/cache (layer 1)</text>
+
+  <rect class="node" x="530" y="200" width="280" height="80" rx="10"/>
+  <text x="670" y="232" text-anchor="middle">Role credentials</text>
+  <text class="small" x="670" y="254" text-anchor="middle">short-lived, auto-refreshed (layer 2)</text>
+
+  <rect class="node-accent" x="10" y="200" width="460" height="80" rx="10"/>
+  <text x="240" y="232" text-anchor="middle">Sandbox account, your permission set’s role</text>
+  <text class="small" x="240" y="254" text-anchor="middle">every CLI and Terraform call to eu-west-2 is signed with layer 2</text>
+
+  <path class="arrow" d="M180,70 L238,70" marker-end="url(#ah2)"/>
+  <text class="small" x="210" y="130" text-anchor="middle">aws sso login</text>
+  <path class="arrow" d="M470,70 L528,70" marker-end="url(#ah2)"/>
+  <path class="arrow" d="M670,110 L670,198" marker-end="url(#ah2)"/>
+  <text class="small" x="680" y="160">exchanged for</text>
+  <path class="arrow" d="M530,240 L472,240" marker-end="url(#ah2)"/>
+</svg>
+</div>
+
+<p>Two things expire, at different times. The <span class="highlight-purple">SSO access token</span> (layer 1) lasts as long as your organisation’s session setting allows. The <span class="highlight-pink">role credentials</span> (layer 2) are much shorter-lived, but the CLI quietly renews them as long as layer 1 is still valid. When layer 1 runs out, you sign in again with <code>aws sso login</code>.</p>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: Identity Center -->
+<h2 id="c-idc">Concept 1: IAM Identity Center (formerly AWS SSO)</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>IAM Identity Center is the AWS service that lets people sign in once with their work identity and then use the AWS accounts and roles they have been given. Its user-facing page is the <strong>AWS access portal</strong> you used yesterday.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>The old way was to create an IAM user in every account, each with its own password and long-lived access keys. With dozens of accounts and hundreds of people, that becomes thousands of credentials that never expire, get copied into files and leak. Identity Center replaces all of that with one sign-in and short-lived credentials. That is why the programme says: no IAM users, no long-lived access keys, SSO only.</p>
+
+<h4>3. How does it work?</h4>
+<ul>
+  <li>Your organisation connects Identity Center to its <strong>identity source</strong> (for example its company directory). You sign in with your normal work identity.</li>
+  <li>Administrators create <strong>permission sets</strong>: named bundles of permissions such as “SandboxDeveloper”.</li>
+  <li>They <strong>assign</strong> you a permission set in a specific account (your sandbox).</li>
+  <li>Inside that account, Identity Center creates an IAM <strong>role</strong> for the permission set. Its name starts with <code>AWSReservedSSO_</code>. When you sign in, you temporarily <strong>become</strong> that role.</li>
+</ul>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Hotel reception and key cards</span>
+  <p>You show your ID at reception once (sign in to Identity Center). Reception checks the booking (your assignments) and gives you a key card (temporary credentials) that opens only your room and the gym (your permission set in your sandbox account). The card stops working at checkout time. Nobody hands you a permanent master key, and if you lose the card it soon becomes useless.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>The permission set decides what you can do in your sandbox. The landing zone’s guardrails (service control policies) sit above it and can block actions even your permission set allows. That is what your Day 4 smoke test is designed to discover.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Almost every organisation with multiple AWS accounts uses Identity Center or a similar federated sign-in. Clients will ask you how their engineers should access accounts, and the answer is nearly always this pattern.</p>
+
+<h4>7. Practical example</h4>
+<p>An engineer has <code>ReadOnly</code> in production and <code>Developer</code> in development. Same sign-in, two different roles, two different sets of permissions. Nobody needs separate passwords.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li><strong>Confusing the SSO Region with your working Region.</strong> Identity Center lives in one Region (wherever your organisation set it up). Your work happens in <code>eu-west-2</code>. They can be different, and <code>aws configure sso</code> asks for both.</li>
+  <li><strong>Copying the “access keys” from the portal into files.</strong> They are temporary, but still credentials. Use the profile instead.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Sign in once at reception, get a key card for your room, and it expires at checkout.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: temp creds -->
+<h2 id="c-temp">Concept 2: Temporary credentials, STS and get-caller-identity</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>AWS Security Token Service (STS) hands out short-lived credentials: an access key ID, a secret key and a <strong>session token</strong>, all with an expiry time. <code>aws sts get-caller-identity</code> is a harmless STS call that answers one question: “who does AWS think I am right now?”</p>
+
+<h4>2. Why does it exist?</h4>
+<p>A key that expires in an hour is far less dangerous if leaked than one that works forever. And when something says <code>AccessDenied</code>, the first thing to check is whether you are who you think you are.</p>
+
+<h4>3. How does it work?</h4>
+<p>The output has three fields. Here is an example with made-up values:</p>
+<pre><code class="language-json">{
+  "UserId": "AROAEXAMPLEID123456:sam.taylor@example.com",
+  "Account": "111122223333",
+  "Arn": "arn:aws:sts::111122223333:assumed-role/AWSReservedSSO_SandboxDeveloper_0123456789abcdef/sam.taylor@example.com"
+}</code></pre>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Field</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td><code>UserId</code></td><td>The role’s unique ID (starts <code>AROA</code> for roles), then a colon, then the <strong>session name</strong> (usually your sign-in name).</td></tr>
+    <tr><td><code>Account</code></td><td>The 12-digit account ID you are working in. Check it is your sandbox.</td></tr>
+    <tr><td><code>Arn</code></td><td>The full identity. Read it piece by piece below.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Reading the ARN: <code>arn:aws:sts</code> means “an identity issued by STS”. <code>assumed-role</code> means you are <em>using a role</em>, not an IAM user. <code>AWSReservedSSO_SandboxDeveloper_…</code> is the role Identity Center created for your permission set (the part in the middle is the permission set name). The last part is your session name.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Reading your own visitor badge</span>
+  <p><code>get-caller-identity</code> is looking at the badge clipped to your shirt. It says which building you’re in (account), which role you were given (“Contractor, Floor 3”), and your name. It doesn’t say which doors open; it just confirms who you are.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Every API call is checked against the identity in that ARN. If Terraform fails with <code>AccessDenied</code>, you compare the ARN with what you expected before looking at anything else.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>It’s the first debugging command in cloud engineering. The brief asks you to explain this output in your README, and Friday’s question 3 asks where the credentials come from.</p>
+
+<h4>7. Practical example</h4>
+<p>You run Terraform and it creates nothing, or fails strangely. <code>get-caller-identity</code> shows a different account ID. You had the wrong <code>AWS_PROFILE</code> set. Problem found in ten seconds.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Assuming <code>get-caller-identity</code> succeeding means you have permission to do something. It works even with no permissions at all.</li>
+  <li>Pasting the real output, with account ID, into a public place. Redact it unless your buddy says it’s fine.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Before you debug permissions, read your badge.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: profiles -->
+<h2 id="c-profiles">Concept 3: CLI profiles and the config file</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A <strong>profile</strong> is a named set of settings in <code>~/.aws/config</code> that tells the CLI (and Terraform) how to get credentials and which Region to use. You pick a profile with <code>--profile sandbox</code> or by setting <code>AWS_PROFILE=sandbox</code>.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Engineers often work with several accounts. Profiles let you switch cleanly instead of editing credentials each time.</p>
+
+<h4>3. How does it work?</h4>
+<p>After today’s setup your file will look like this (values made up):</p>
+<pre><code class="language-ini">[profile sandbox]
+sso_session = cloud-associate
+sso_account_id = 111122223333
+sso_role_name = SandboxDeveloper
+region = eu-west-2
+output = json
+
+[sso-session cloud-associate]
+sso_start_url = https://example.awsapps.com/start
+sso_region = eu-west-1
+sso_registration_scopes = sso:account:access</code></pre>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Setting</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>[profile sandbox]</code></td><td>The name you’ll type after <code>--profile</code>.</td></tr>
+    <tr><td><code>sso_session</code></td><td>Points to the sign-in session block below. Several profiles can share one session.</td></tr>
+    <tr><td><code>sso_account_id</code> / <code>sso_role_name</code></td><td>Which account and permission set to get credentials for.</td></tr>
+    <tr><td><code>region</code></td><td>Where commands are sent. Must be <code>eu-west-2</code>.</td></tr>
+    <tr><td><code>sso_start_url</code></td><td>Your access portal address.</td></tr>
+    <tr><td><code>sso_region</code></td><td>Where Identity Center lives. Not necessarily <code>eu-west-2</code>.</td></tr>
+    <tr><td><code>sso_registration_scopes</code></td><td>What the CLI asks permission for: <code>sso:account:access</code> lets it list your accounts and roles.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Notice there are <strong>no secrets</strong> in this file. The token is stored separately in <code>~/.aws/sso/cache/</code> and the role credentials are fetched when needed.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Contacts on your phone</span>
+  <p>A profile is a contact card: name, which number to dial, which country code. It doesn’t contain the conversation, just how to reach someone. Choosing <code>--profile sandbox</code> is tapping the right contact.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>On Day 3 your Terraform provider will say <code>profile = "sandbox"</code> (or you’ll set <code>AWS_PROFILE</code>), and the AWS provider reads this exact file.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>You’ll have many profiles over time: sandbox, a shared team account, client accounts. Clear naming prevents the classic mistake of running something in the wrong account.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash"># Set it once for this terminal session instead of typing --profile every time
+export AWS_PROFILE=sandbox
+aws sts get-caller-identity</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Committing <code>~/.aws/config</code> or anything from <code>~/.aws/sso/cache/</code>. They live in your home folder, outside the repo, and must stay there.</li>
+  <li>Forgetting that <code>AWS_PROFILE</code> only lasts for the current terminal window.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">The config file says how to reach AWS. The cache holds the pass. Neither goes in Git.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: branch protection -->
+<h2 id="c-protection">Concept 4: Branch protection and code review</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Branch protection is a set of GitHub rules on a branch, usually <code>main</code>. Yours will say: nobody pushes directly, every change arrives through a pull request, and at least one other person must approve it.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>In infrastructure work, <code>main</code> often <em>is</em> what gets deployed. One unreviewed change can delete a database. Protection makes review impossible to skip, even by accident, even by the repo owner.</p>
+
+<h4>3. How does it work?</h4>
+<ul>
+  <li>A rule targets a branch name (<code>main</code>).</li>
+  <li>“Require a pull request before merging” blocks direct pushes; Git will refuse with an error mentioning a protected branch.</li>
+  <li>“Required approvals: 1” means someone <strong>other than the author</strong> with write access must approve.</li>
+  <li>“Do not allow bypassing” applies the rules to admins too. Without it, you as owner could skip them.</li>
+  <li>By default, protection also blocks force pushes and branch deletion.</li>
+</ul>
+<div class="warning-box">
+  <span class="box-title">Plan limit to check</span>
+  <p>GitHub offers protected branches in public repositories on GitHub Free, and in private repositories only on GitHub Pro, Team or Enterprise. If your repo is private on a free personal account, the settings may not be available. Tell your buddy; an organisation-owned repo usually solves it.</p>
+</div>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Two-person rule for the bank vault</span>
+  <p>Some bank vaults need two keys turned by two different people. Even the manager can’t open it alone. It isn’t about distrust; it’s about catching mistakes and making every opening deliberate.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>In week 7, a pipeline will run <code>terraform plan</code> on every pull request. Combined with protection, nothing reaches <code>main</code> without a human reading the plan.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Friday question 4 asks why protection is useful even when you work alone. Some answers to think about: it stops you pushing to <code>main</code> by mistake late in the day, it forces you to describe every change, it creates a reviewable history, and it builds the habit you’ll need in the team repository from week 5.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash">git push origin main
+# remote: error: GH006: Protected branch update failed for refs/heads/main.</code></pre>
+<p class="code-caption">What you’ll see if you try to push straight to a protected <code>main</code>. Good: that means it’s working.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Requiring approvals but having no collaborators, so nobody can approve.</li>
+  <li>Leaving admin bypass on, so the rule doesn’t apply to you.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Two keys for the vault, even if the vault is yours.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: hooks config -->
+<h2 id="c-hooks">Concept 5: pre-commit configuration in depth</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>The <code>.pre-commit-config.yaml</code> file lists which hook collections (repositories) to use, which exact version of each, and which hooks from each to run.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Committing the config means everyone who clones the repo gets the same checks, at the same versions.</p>
+
+<h4>3. How does it work?</h4>
+<pre><code class="language-yaml">repos:
+  - repo: https://github.com/antonbabenko/pre-commit-terraform  # where hooks come from
+    rev: v1.108.1                                               # exact pinned version
+    hooks:
+      - id: terraform_fmt                                       # which hook to run</code></pre>
+<ul>
+  <li><code>repo</code> is a Git repository containing hook definitions.</li>
+  <li><code>rev</code> pins a tag. Pinning means a new release can’t change your checks without you choosing to update (<code>pre-commit autoupdate</code>).</li>
+  <li><code>args</code> pass options to a hook. For TFLint you point it at your <code>.tflint.hcl</code> using the placeholder <code>__GIT_WORKING_DIR__</code>, which the hook replaces with your repository’s root folder.</li>
+  <li>The first time hooks run, pre-commit downloads and caches them, so the first run is slow.</li>
+</ul>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A recipe with exact brands</span>
+  <p>“Use flour” gives different cakes in different kitchens. “Use this brand, this type, 200 g” gives the same cake everywhere. Pinning <code>rev</code> is naming the exact brand.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>The <code>detect-aws-credentials</code> hook scans staged files for AWS secret keys before they can be committed. It’s a safety net for the rule “never commit secrets”.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Client repositories nearly always have a pre-commit config. Reading one tells you a lot about a team’s standards.</p>
+
+<h4>7. Practical example</h4>
+<p>You save a <code>.tf</code> file with messy spacing, commit, and <code>terraform_fmt</code> fixes it and stops the commit. You re-add and commit. You’ll see this for real in the <a href="#hooks-test">hooks test</a>.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Using <code>rev: main</code> or no version. Always pin a tag.</li>
+  <li>Not running <code>tflint --init</code>, so the TFLint hook fails to find plugins.</li>
+  <li>Forgetting the hooks only run on <em>staged</em> files. Use <code>pre-commit run --all-files</code> to check everything.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Where from, which version, which checks.</div>
+</div>
+
+<hr>
+
+<h2 id="self-check">Check your understanding</h2>
+<details class="self-check">
+  <summary>Your SSO Region is eu-west-1 but your profile says region = eu-west-2. Is that a mistake?</summary>
+  <p>No. <code>sso_region</code> is where Identity Center lives; <code>region</code> is where your commands go. They are independent.</p>
+</details>
+<details class="self-check">
+  <summary>What word in the ARN tells you you’re using a role, not an IAM user?</summary>
+  <p><code>assumed-role</code>. An IAM user’s ARN would contain <code>:user/</code>.</p>
+</details>
+<details class="self-check">
+  <summary>You ran a command an hour ago and it worked. Now it says your token has expired. What happened, and what do you do?</summary>
+  <p>Your SSO session (layer 1) ran out, so the CLI can no longer renew role credentials. Run <code>aws sso login --profile sandbox</code>.</p>
+</details>
+<details class="self-check">
+  <summary>Why add “Do not allow bypassing the above settings” when you own the repo?</summary>
+  <p>Otherwise the rules don’t apply to admins, and you are the admin. You could still push directly to <code>main</code>.</p>
+</details>
+<details class="self-check">
+  <summary>Why does <code>detect-aws-credentials</code> need <code>--allow-missing-credentials</code>?</summary>
+  <p>The hook compares files against credentials it finds on your machine (such as <code>~/.aws/credentials</code>). With SSO you don’t have that file, so without the flag it would fail every time.</p>
+</details>
+
+<hr>
+
+<!-- =========================================================== PART D -->
+<p class="part-label">Part D</p>
+<h2 id="sso">Set up your SSO profile</h2>
+
+<h3>Before you start</h3>
+<ul class="checklist">
+  <li>Permission: you already have a role in the sandbox (you saw it yesterday).</li>
+  <li>Account: you’ll confirm it’s the sandbox with <code>get-caller-identity</code>.</li>
+  <li>Region: the profile’s default will be <code>eu-west-2</code>.</li>
+  <li>Charges: none. Nothing is created.</li>
+  <li>Cleanup: none needed. <code>aws sso logout</code> clears cached tokens.</li>
+</ul>
+
+<h3>Step 1: Find your start URL and SSO Region</h3>
+<ol>
+  <li>Sign in to the AWS access portal.</li>
+  <li>Find your sandbox account and next to your role choose <strong>Access keys</strong>.</li>
+  <li>In the dialog, choose the tab for your operating system, then look at the <strong>IAM Identity Center credentials</strong> method. It shows your <strong>SSO start URL</strong> and <strong>SSO Region</strong>. Note both.</li>
+  <li>Close the dialog. Ignore the access keys shown in the other method.</li>
+</ol>
+<p>If this looks different, send me a screenshot with any IDs hidden.</p>
+
+<h3>Step 2: Run the wizard</h3>
+<p>Run from anywhere in your terminal (inside Ubuntu if you use WSL):</p>
+<pre><code class="language-bash">aws configure sso</code></pre>
+<p>Answer the prompts like this:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prompt</th><th>What to type</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td><code>SSO session name (Recommended)</code></td><td><code>cloud-associate</code></td><td>A label for this sign-in, reusable by other profiles later.</td></tr>
+    <tr><td><code>SSO start URL</code></td><td>Your portal URL from step 1</td><td>Where to sign in.</td></tr>
+    <tr><td><code>SSO region</code></td><td>The SSO Region from step 1</td><td>Where Identity Center lives.</td></tr>
+    <tr><td><code>SSO registration scopes</code></td><td>Press Enter, or type <code>sso:account:access</code></td><td>Lets the CLI list your accounts and roles.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>A browser window opens for you to sign in and approve access. The approval screen names a client starting with <code>botocore-client-</code>; that’s the CLI. Approve it.</p>
+<div class="info-box">
+  <span class="box-title">If the browser doesn’t open (common on WSL)</span>
+  <p>The CLI prints a URL starting with <code>https://oidc.</code>. Copy it into your browser on the same computer. If sign-in still fails, cancel with <kbd>Ctrl</kbd>+<kbd>C</kbd> and run <code>aws configure sso --use-device-code</code> instead, which gives you a URL and a short code to enter.</p>
+</div>
+<p>Back in the terminal, the CLI lists your account and role. If you only have one of each, it selects them automatically. Then:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prompt</th><th>What to type</th></tr></thead>
+  <tbody>
+    <tr><td><code>Default client Region</code></td><td><code>eu-west-2</code></td></tr>
+    <tr><td><code>CLI default output format</code></td><td><code>json</code></td></tr>
+    <tr><td><code>Profile name</code></td><td><code>sandbox</code> (or a name your buddy suggests; use it consistently)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Step 3: Look at what was written</h3>
+<pre><code class="language-bash">cat ~/.aws/config</code></pre>
+<p>Compare it with the example in <a href="#c-profiles">Concept 3</a>. Check <code>region = eu-west-2</code> is there. Do not copy this file into your repository.</p>
+
+<hr>
+
+<h2 id="identity">Who am I? get-caller-identity</h2>
+<pre><code class="language-bash">aws sts get-caller-identity --profile sandbox</code></pre>
+<p><strong>Expected:</strong> JSON with <code>UserId</code>, <code>Account</code> and <code>Arn</code>, like the example in Concept 2. Check:</p>
+<ul class="checklist">
+  <li><code>Account</code> matches your sandbox (compare with the portal).</li>
+  <li><code>Arn</code> contains <code>assumed-role/AWSReservedSSO_</code> followed by your permission set name.</li>
+  <li>The end of the ARN is your sign-in name.</li>
+</ul>
+<p>Write down, in your own words, what each part means. That becomes your README explanation.</p>
+
+<div class="warning-box">
+  <span class="box-title">Common errors</span>
+  <ul>
+    <li><code>The config profile (sandbox) could not be found</code>: typo in the profile name. Check <code>cat ~/.aws/config</code>.</li>
+    <li><code>Error loading SSO Token</code> or token expired: run <code>aws sso login --profile sandbox</code>.</li>
+    <li>Anything mentioning <code>AccessDenied</code> on this call is unusual. Send the full error to your buddy.</li>
+  </ul>
+</div>
+
+<h2 id="expiry">Session expiry experiment</h2>
+<p>The brief asks you to note what happens when your session expires. Rather than waiting hours, simulate it:</p>
+<pre><code class="language-bash"># 1. Sign out: deletes your cached SSO token
+aws sso logout
+
+# 2. Try again: this should now FAIL
+aws sts get-caller-identity --profile sandbox
+
+# 3. Sign back in
+aws sso login --profile sandbox
+
+# 4. Works again
+aws sts get-caller-identity --profile sandbox</code></pre>
+<p>Copy the exact error message from step 2 into your notes. That is what “expired” looks like.</p>
+<p>Then find out how long your session lasts. Look at the newest file’s <code>expiresAt</code> value:</p>
+<pre><code class="language-bash">ls -lt ~/.aws/sso/cache/
+grep -h expiresAt ~/.aws/sso/cache/*.json</code></pre>
+<p class="code-caption">Only look at <code>expiresAt</code>. These files contain tokens, so never share or commit them. The time is in UTC; add one hour during British Summer Time.</p>
+<p>Your organisation sets the session length, so ask your buddy if you want to confirm the official value.</p>
+
+<hr>
+
+<h2 id="standard">Repository standard files</h2>
+
+<p>First, check PR 1. If it’s been approved, merge it on GitHub, then update your local <code>main</code>:</p>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;
+git switch main
+git pull                                     # bring merged changes down
+git branch -d docs/week-01-readme-and-gitignore   # tidy the finished branch</code></pre>
+<p>If PR 1 isn’t approved yet, branch from <code>main</code> anyway, but leave <code>README.md</code> out of PR 2 (PR 1 already changes it, and editing it in both would cause a merge conflict). Add the Access section in a small follow-up PR once PR 1 is merged.</p>
+<pre><code class="language-bash">git switch main
+git switch -c chore/week-01-repo-standard</code></pre>
+
+<h3>File 1: <code>.pre-commit-config.yaml</code> (repo root)</h3>
+<pre><code class="language-yaml"># pre-commit hooks for this repository.
+# Install once per clone:  pre-commit install
+# Run on everything:        pre-commit run --all-files
+repos:
+  # General hygiene checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: detect-aws-credentials
+        args: ["--allow-missing-credentials"]   # we use SSO, so there is no credentials file
+
+  # Terraform checks required by the programme
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.108.1
+    hooks:
+      - id: terraform_fmt
+      - id: terraform_validate
+      - id: terraform_tflint
+        args:
+          - --args=--config=__GIT_WORKING_DIR__/.tflint.hcl</code></pre>
+<p><strong>Why these hooks:</strong> the programme requires <code>terraform fmt</code>, <code>terraform validate</code> and <code>tflint</code>. The hygiene hooks are small extras that catch secrets and messy files. Both versions are pinned to releases that have been out for months. If <code>pre-commit</code> reports either tag doesn’t exist, run <code>pre-commit autoupdate</code> and it will pin the latest.</p>
+
+<h3>File 2: <code>.tflint.hcl</code> (repo root)</h3>
+<pre><code class="language-hcl"># TFLint configuration. Download plugins with: tflint --init
+config {
+  # Also lint local modules called from your configuration
+  call_module_type = "local"
+}
+
+# Built-in Terraform language rules, using the recommended set
+plugin "terraform" {
+  enabled = true
+  preset  = "recommended"
+}
+
+# AWS-specific rules (invalid instance types, deprecated settings and more)
+plugin "aws" {
+  enabled = true
+  version = "0.48.0"
+  source  = "github.com/terraform-linters/tflint-ruleset-aws"
+}</code></pre>
+
+<h3>File 3: <code>.github/pull_request_template.md</code></h3>
+<p>The programme requires sections for what changed, why, how it was tested and AI use. A plan summary section is added because the programme asks you to paste the plan output into each PR.</p>
+<pre><code class="language-markdown">## What changed
+&lt;!-- A short list of the changes in this PR. --&gt;
+
+## Why
+&lt;!-- Which brief task or acceptance criterion this addresses. --&gt;
+
+## How it was tested
+&lt;!-- Commands you ran: pre-commit, terraform plan/apply, checks in the console. --&gt;
+
+## Terraform plan summary
+&lt;!-- Paste the "Plan: X to add, Y to change, Z to destroy" line and anything notable.
+     Write N/A if no Terraform changed. --&gt;
+
+## AI use
+&lt;!-- Did you use an AI tool for this change? If yes: what for, and what you checked and changed.
+     Write "None" if not. --&gt;
+
+## Checklist
+- [ ] pre-commit hooks pass
+- [ ] No secrets, state files or real tfvars committed
+- [ ] Resources tagged with Owner, Project and Week
+- [ ] PROGRESS.md updated if an acceptance criterion is now met</code></pre>
+<p class="code-caption">GitHub only uses the template once it is on <code>main</code>, so this PR’s own description must be written by hand. From PR 3 onwards it fills in automatically.</p>
+
+<h3>File 4: <code>PROGRESS.md</code> (repo root)</h3>
+<p>The acceptance criteria are copied word for word from the brief, as it asks. Tick each one only when it is genuinely done.</p>
+<pre><code class="language-markdown"># Progress
+
+Acceptance criteria for each week, ticked as I complete them.
+
+## Week 1: Tooling and foundations
+
+- [ ] All tools installed, versions recorded in the README.
+- [ ] SSO profile works and get-caller-identity output is explained in the README.
+- [ ] Repository meets the standard, including branch protection and pre-commit hooks that run.
+- [ ] At least two merged pull requests, each reviewed by someone else.
+- [ ] smoke-test.sh and SMOKE-TEST.md committed, every failure investigated and reported.
+- [ ] S3 bucket deployed and destroyed with Terraform, with no state files committed.
+- [ ] CONCEPTS.md written in your own words.
+- [ ] Cloud Practitioner exam booked.
+- [ ] Nothing left running in your sandbox.
+
+### Stretch (optional)
+
+- [ ] GitHub Actions workflow running terraform fmt -check, terraform validate and tflint on every PR.
+- [ ] Terraform version pinned with a version manager such as tfenv.
+- [ ] Lifecycle rules added to the bucket, with an explanation of the savings.
+
+## Week 2: IAM, security and Terraform state
+
+Brief to follow.</code></pre>
+
+<h3>File 5: <code>week-01-foundations/README.md</code></h3>
+<p>The week’s summary and daily log. The template is in <a href="#readme">Daily documentation</a> below. Create the folder:</p>
+<pre><code class="language-bash">mkdir -p week-01-foundations .github</code></pre>
+
+<h3>File 6: update the main <code>README.md</code></h3>
+<p>Add the <strong>Access</strong> section from <a href="#readme">Daily documentation</a>, only if PR 1 is already merged (see above).</p>
+
+<hr>
+
+<h2 id="hooks-test">Prove the hooks run</h2>
+
+<h3>Install the hooks and TFLint plugins</h3>
+<p>pre-commit refuses to run while its own config file is unstaged, so stage the two config files first. Run from the repository root:</p>
+<pre><code class="language-bash">git add .pre-commit-config.yaml .tflint.hcl</code></pre>
+<pre><code class="language-bash">pre-commit install      # wires pre-commit into .git/hooks/pre-commit
+tflint --init           # downloads the AWS plugin listed in .tflint.hcl</code></pre>
+<p><strong>Expected:</strong> <code>pre-commit installed at .git/hooks/pre-commit</code>, and TFLint reporting that it installed the <code>aws</code> plugin.</p>
+<div class="info-box">
+  <p>If <code>tflint --init</code> fails with a GitHub rate-limit message, wait a few minutes and try again. It downloads from GitHub’s public API, which limits anonymous requests.</p>
+</div>
+
+<h3>Run everything once</h3>
+<pre><code class="language-bash">pre-commit run --all-files</code></pre>
+<p><strong>Expected:</strong> the first run downloads the hooks (slow). The hygiene hooks show <code>Passed</code> (or <code>Fixed</code>, in which case re-add the file). The Terraform hooks show <code>(no files to check)Skipped</code>, because there’s no Terraform in the repo yet. That’s correct, but it doesn’t prove they work.</p>
+
+<h3>Deliberate test with throwaway Terraform</h3>
+<p>Create a scratch file with bad formatting, then try to commit it. You will <strong>not</strong> keep this file.</p>
+<pre><code class="language-bash">mkdir -p scratch
+cat &gt; scratch/test.tf &lt;&lt;'EOF'
+variable    "greeting"    {
+default="hello"
+}
+
+output "greeting" {
+    value = var.greeting
+}
+EOF
+
+git add scratch/test.tf
+git commit -m "test: check hooks"</code></pre>
+<p><strong>What to expect:</strong></p>
+<ul>
+  <li><code>Terraform fmt</code> fails with “files were modified by this hook”. Open the file: the spacing is now tidy.</li>
+  <li><code>Terraform validate</code> should pass, since the code is valid. If it reports the directory isn’t initialised, run <code>terraform -chdir=scratch init</code> and try again.</li>
+  <li><code>TFLint</code> will probably fail with warnings, such as the variable having no <code>type</code> or there being no <code>required_version</code>. Read each message: that’s the recommended preset at work.</li>
+  <li>The commit does <strong>not</strong> happen. That’s the proof the hooks run.</li>
+</ul>
+<p class="code-caption">If the commit somehow does go through, undo it with <code>git reset HEAD~1</code> before continuing.</p>
+<p>Take a screenshot of the hook output for your evidence, then clean up:</p>
+<pre><code class="language-bash">git restore --staged scratch/test.tf   # un-stage it
+rm -rf scratch                         # delete it, including any .terraform folder
+git status                             # scratch/ should no longer appear</code></pre>
+
+<hr>
+
+<!-- =========================================================== PART J -->
+<p class="part-label">Part J</p>
+<h2 id="git">Git workflow: PR 2</h2>
+<pre><code class="language-bash">git switch chore/week-01-repo-standard
+git status
+git add .pre-commit-config.yaml .tflint.hcl .github/pull_request_template.md \
+        PROGRESS.md week-01-foundations/README.md
+# add README.md too, but only if PR 1 is already merged
+git commit -m "chore(week-01): add repo standard: pre-commit, tflint, PR template, PROGRESS.md"</code></pre>
+<p>This time the hooks run on your commit. If a hygiene hook fixes something (for example adds a missing final newline), run the same <code>git add</code> and <code>git commit</code> again.</p>
+<pre><code class="language-bash">git push -u origin chore/week-01-repo-standard</code></pre>
+<p>Open the pull request on GitHub and write the description by hand using the template’s headings. Under <strong>How it was tested</strong>, mention the hooks test. Request a review once your collaborators have accepted their invitations (next section).</p>
+
+<div class="tip-box">
+  <span class="box-title">Commit message style</span>
+  <p>The programme’s examples use the format <code>type: description</code>, such as <code>feat: add private subnets across two AZs</code>. Common types: <code>feat</code> (new capability), <code>fix</code>, <code>docs</code>, <code>chore</code> (housekeeping and tooling), <code>test</code>. The <code>(week-01)</code> part is an optional scope.</p>
+</div>
+
+<hr>
+
+<h2 id="github">GitHub settings</h2>
+
+<h3>Add collaborators</h3>
+<ol>
+  <li>On your repo, open <strong>Settings</strong>.</li>
+  <li>Open <strong>Collaborators</strong> (personal repo) or <strong>Collaborators and teams</strong> (organisation repo).</li>
+  <li>Choose <strong>Add people</strong>, find your buddy, and give them <strong>Write</strong> access (or higher if your buddy asks). Repeat for one peer.</li>
+  <li>They must accept the invitation before they can approve pull requests.</li>
+</ol>
+
+<h3>Protect <code>main</code></h3>
+<ol>
+  <li>In <strong>Settings</strong>, open <strong>Branches</strong>.</li>
+  <li>Choose to add a <strong>classic branch protection rule</strong>.</li>
+  <li><strong>Branch name pattern:</strong> <code>main</code></li>
+  <li>Tick <strong>Require a pull request before merging</strong>, then set <strong>Require approvals</strong> to <strong>1</strong>.</li>
+  <li>Tick <strong>Do not allow bypassing the above settings</strong>.</li>
+  <li>Leave force pushes and deletions blocked (the default).</li>
+  <li>Save the rule.</li>
+</ol>
+<p>GitHub also offers <strong>rulesets</strong> (Settings → Rules → Rulesets), a newer way to do the same thing. Either meets the standard. If your organisation already applies rulesets, or the screens differ from these steps, send me a screenshot rather than guessing.</p>
+
+<h3>Verify protection works</h3>
+<p>Do this only after PR 2 is committed and pushed, so there is nothing unsaved.</p>
+<pre><code class="language-bash">git status                       # must say "nothing to commit, working tree clean"
+git switch main
+git commit --allow-empty --no-verify -m "test: direct push should be blocked"
+git push origin main</code></pre>
+<p class="code-caption"><code>--no-verify</code> skips the local hooks for this one test commit, because <code>main</code> doesn’t have the pre-commit config yet. Don’t use it for real work.</p>
+<p><strong>Expected:</strong> the push is rejected with a message about a protected branch. Then undo the local test commit so <code>main</code> matches GitHub again:</p>
+<pre><code class="language-bash">git reset --hard origin/main   # throws away the empty test commit</code></pre>
+<div class="warning-box"><p><code>git reset --hard</code> discards uncommitted changes in your working folder. Run it only on <code>main</code> with nothing unsaved, exactly as above. Then switch back with <code>git switch chore/week-01-repo-standard</code>.</p></div>
+
+<hr>
+
+<!-- =========================================================== PART E -->
+<p class="part-label">Part E</p>
+<h2 id="skillbuilder">Skill Builder</h2>
+<div class="info-box"><p>Skill Builder runs in its own environment and never touches your sandbox budget.</p></div>
+
+<h3>AWS Cloud Practitioner Essentials: the security module</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Module of the self-paced digital course you started yesterday</td></tr>
+    <tr><th>What it teaches</th><td>The shared responsibility model, IAM (users, groups, roles, policies), MFA and AWS Organizations</td></tr>
+    <tr><th>Why it’s relevant today</th><td>Gives the theory behind your SSO role and permission set. The shared responsibility model is also required in <code>CONCEPTS.md</code> and is Friday question 5.</td></tr>
+    <tr><th>Duration</th><td>About 45 to 60 minutes</td></tr>
+    <tr><th>Independent environment</th><td>Yes</td></tr>
+    <tr><th>How to find it</th><td>Open <span class="prompt-line">AWS Cloud Practitioner Essentials</span> in Skill Builder and choose the module about security</td></tr>
+  </tbody>
+</table>
+</div>
+<p>As you watch, ask yourself: is the role I used today an IAM user or a role? Who manages it? Write your answer in one sentence for <code>CONCEPTS.md</code>.</p>
+
+<hr>
+
+<!-- =========================================================== PART F -->
+<p class="part-label">Part F</p>
+<h2 id="external">Reading</h2>
+
+<h3>Configuring IAM Identity Center authentication with the AWS CLI (reading list)</h3>
+<p><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html">docs.aws.amazon.com: Configuring IAM Identity Center authentication with the AWS CLI</a></p>
+<p><strong>Read this because</strong> it’s the official source for today’s setup. <strong>Focus on</strong> the wizard section, the generated configuration file, and “Sign in to an IAM Identity Center session”. <strong>You can skip</strong> the legacy configuration and the dual-stack examples.</p>
+
+<h3>About protected branches (GitHub, reading list)</h3>
+<p><a href="https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">docs.github.com: About protected branches</a></p>
+<p><strong>Read this because</strong> it explains each protection option. <strong>Focus on</strong> “Require pull request reviews before merging” and “Do not allow bypassing the above settings”. <strong>You can skip</strong> merge queues, signed commits and deployments.</p>
+
+<h3>pre-commit-terraform (reading list)</h3>
+<p><a href="https://github.com/antonbabenko/pre-commit-terraform">github.com: antonbabenko/pre-commit-terraform</a></p>
+<p><strong>Read this because</strong> it documents every hook you use. <strong>Focus on</strong> the <code>terraform_tflint</code> and <code>terraform_validate</code> sections. <strong>You can skip</strong> Docker usage and the hooks you aren’t using (Checkov, Infracost and others).</p>
+
+<hr>
+
+<!-- =========================================================== PART K -->
+<p class="part-label">Part K</p>
+<h2 id="cost">Cost check</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resource</th><th>Estimated cost</th><th>Duration</th><th>Cost risk</th><th>Cleanup</th></tr></thead>
+  <tbody>
+    <tr><td>SSO sign-in and profile</td><td>No AWS charge</td><td>N/A</td><td>None</td><td><code>aws sso logout</code> if you want</td></tr>
+    <tr><td><code>sts get-caller-identity</code></td><td>No additional charge (STS)</td><td>Seconds</td><td>None</td><td>None needed</td></tr>
+    <tr><td>Pre-commit, TFLint, GitHub settings</td><td>No AWS charge</td><td>N/A</td><td>None</td><td>Delete <code>scratch/</code> as shown</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Running total for Week 1: <strong>$0 of $20</strong>.</p>
+
+<hr>
+
+<!-- =========================================================== PART I -->
+<p class="part-label">Part I</p>
+<h2 id="readme">Daily documentation</h2>
+
+<h3>Main README: new Access section</h3>
+<p>Add this after “About this repo”. The explanations are a starting point; rewrite them in your own words, because your buddy will ask you to explain them on Friday.</p>
+<pre><code class="language-markdown">## Access
+
+I sign in to my sandbox with AWS IAM Identity Center (SSO). There are no IAM users
+or access keys in this setup.
+
+| Setting | Value |
+|---|---|
+| CLI profile | `sandbox` |
+| Account | My Cloud Associate sandbox (ID not published) |
+| Role (permission set) | `&lt;permission set name&gt;` |
+| Working region | `eu-west-2` (London) |
+
+### Checking which identity I'm using
+
+`aws sts get-caller-identity --profile sandbox` returns three things:
+
+- **Account**: the 12-digit account ID. I check it matches my sandbox.
+- **Arn**: `arn:aws:sts::&lt;account&gt;:assumed-role/AWSReservedSSO_&lt;permission set&gt;_&lt;id&gt;/&lt;my sign-in&gt;`.
+  `assumed-role` means I'm using a temporary role, not an IAM user. The
+  `AWSReservedSSO_` role is created by Identity Center for my permission set.
+- **UserId**: the role's unique ID plus my session name.
+
+The credentials come from IAM Identity Center: `aws sso login` gives the CLI an SSO
+token, cached in `~/.aws/sso/cache/`, and the CLI swaps that token for short-lived role
+credentials whenever it needs them.
+
+### When my session expires
+
+[pending: paste the exact error you saw in the expiry experiment]
+
+The fix is `aws sso login --profile sandbox`. While my SSO session is valid, the CLI
+renews role credentials automatically; once the SSO session ends, I have to sign in again.
+My session lasts about [pending: hours] before I need to sign in again.</code></pre>
+
+<h3>Week 1 README (<code>week-01-foundations/README.md</code>)</h3>
+<pre><code class="language-markdown"># Week 1: Tooling and foundations
+
+## Objectives
+- Install and configure the daily toolchain
+- Sign in to AWS with SSO from the command line
+- Explain the Terraform workflow and state
+- Set up a repository the way a team would
+- Explain core cloud concepts
+
+## AWS services covered
+IAM Identity Center, STS, S3 (more to come in the smoke test)
+
+## Deliverables
+| Deliverable | Status |
+|---|---|
+| Tools installed, versions in README | [pending] |
+| SSO profile and identity explained | [pending] |
+| Repository standard | [pending] |
+| Two reviewed, merged PRs | [pending] |
+| Smoke test script and results | Not started |
+| S3 bucket deployed and destroyed | Not started |
+| CONCEPTS.md | Not started |
+| Exam booked | [pending] |
+
+## Daily log
+
+### Day 1
+[Day 1 entry from yesterday, updated once confirmed]
+
+### Day 2
+
+#### What I Worked On
+SSO profile for the CLI, identity checks, and the repository standard.
+
+#### What I Learned
+- [pending: in your own words: how Identity Center, permission sets and roles connect]
+- [pending: the two layers of expiry]
+- [pending: why branch protection matters even when working alone]
+
+#### What I Built or Configured
+- [pending] SSO profile `sandbox` in eu-west-2
+- [pending] pre-commit hooks and TFLint plugins installed
+- [pending] Collaborators added, branch protection on main
+- [pending] PR 2 opened
+
+#### AWS Services Used
+- [pending] IAM Identity Center, STS (read-only identity check)
+
+#### AWS Skill Builder Activities
+- [pending] AWS Cloud Practitioner Essentials: security module
+
+#### Problems Encountered
+- [pending]
+
+#### How I Solved Them
+- [pending]
+
+#### Evidence
+- [pending] Redacted get-caller-identity explanation in the main README
+- [pending] Screenshot of hooks blocking the scratch commit
+- [pending] Screenshot of the rejected direct push to main
+
+#### What I Want to Improve
+- [pending]
+
+#### Next Session
+Day 3: write, plan, apply and destroy the S3 bucket with Terraform; draft CONCEPTS.md.
+
+## Challenges and solutions
+[Filled in through the week]
+
+## Reflection
+[End of week]</code></pre>
+
+<div class="danger-box">
+  <span class="box-title">Evidence screenshots</span>
+  <p>Before committing any screenshot, hide account IDs, email addresses and portal URLs, unless your buddy confirms they’re fine to share.</p>
+</div>
+
+<hr>
+
+<h2 id="done">End of day</h2>
+<ul class="checklist">
+  <li>SSO profile works: <code>aws sts get-caller-identity --profile sandbox</code> shows your sandbox</li>
+  <li>You can explain every part of the ARN</li>
+  <li>Expiry experiment done, error message saved</li>
+  <li><code>.pre-commit-config.yaml</code>, <code>.tflint.hcl</code>, PR template and <code>PROGRESS.md</code> written</li>
+  <li><code>pre-commit install</code> and <code>tflint --init</code> run; scratch test blocked a commit; scratch deleted</li>
+  <li>Buddy and a peer invited as collaborators</li>
+  <li>Branch protection on <code>main</code>, direct push rejected</li>
+  <li>PR 2 open, review requested; PR 1 merged if approved</li>
+  <li>Skill Builder security module done, one-sentence notes written</li>
+  <li>Nothing created in the sandbox</li>
+</ul>
+
+<div class="remember-box">When you’ve finished, tell me: which of today’s tasks did you complete, what worked, and did you encounter any problems?</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-hcl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-ini.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+
+  /* Theme toggle (shared across all study notes) */
+  var btn = document.getElementById('themeToggle');
+  var label = document.getElementById('themeLabel');
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    var dark = theme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    label.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('cloud-notes-theme'); } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('cloud-notes-theme', next); } catch (e) {}
+  });
+
+  /* OS tabs: choosing one OS switches every tab group on the page */
+  var groups = Array.prototype.slice.call(document.querySelectorAll('[data-os-tabs]'));
+  function selectOS(os) {
+    groups.forEach(function (g) {
+      g.querySelectorAll('[role="tab"]').forEach(function (t) {
+        var on = t.getAttribute('data-os') === os;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('tabindex', on ? '0' : '-1');
+      });
+      g.querySelectorAll('[role="tabpanel"]').forEach(function (p) {
+        p.hidden = p.getAttribute('data-os') !== os;
+      });
+    });
+    try { localStorage.setItem('cloud-notes-os', os); } catch (e) {}
+  }
+  groups.forEach(function (g) {
+    var tabs = Array.prototype.slice.call(g.querySelectorAll('[role="tab"]'));
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { selectOS(t.getAttribute('data-os')); });
+      t.addEventListener('keydown', function (e) {
+        var j = null;
+        if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+        if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+        if (j !== null) { e.preventDefault(); selectOS(tabs[j].getAttribute('data-os')); tabs[j].focus(); }
+      });
+    });
+  });
+  var savedOS = null;
+  try { savedOS = localStorage.getItem('cloud-notes-os'); } catch (e) {}
+  selectOS(savedOS || 'wsl');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 2, Day 1: IAM foundations | Cloud Associate Training</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+/* ===========================================================
+   COLOUR TOKENS
+   Light theme: the supplied pink and purple palette (exact hex codes).
+   Dark theme: the same variable names are remapped to a darker,
+   steel, slate and teal palette, so every rule below works in both.
+   =========================================================== */
+:root {
+  --hot-pink: #FF69B4;
+  --deep-pink: #FF1493;
+  --plum: #DDA0DD;
+  --medium-purple: #9370DB;
+  --light-purple: #E6E0F8;
+  --very-light-pink: #FFF0F5;
+  --dark-purple: #4B0082;
+
+  --page-bg: var(--very-light-pink);
+  --surface: #FFFFFF;
+  --text: #2E1A47;
+  --muted: #5E4B7A;
+  --code-bg: #2B1B3F;
+  --code-text: #F8E8F4;
+  --shadow: 0 2px 10px rgba(75, 0, 130, 0.08);
+
+  --info: #9370DB;     --info-bg: #F1ECFC;
+  --tip: #2E8B57;      --tip-bg: #EAF7EF;
+  --warn: #D2781E;     --warn-bg: #FFF4E6;
+  --danger: #C2185B;   --danger-bg: #FDE8F0;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --hot-pink: #4FA3D1;
+  --deep-pink: #6CB8E6;
+  --plum: #3A4A5E;
+  --medium-purple: #3FB8A6;
+  --light-purple: #1F2836;
+  --very-light-pink: #141A23;
+  --dark-purple: #C9D4E0;
+
+  --page-bg: #141A23;
+  --surface: #1A222E;
+  --text: #D3DCE6;
+  --muted: #93A1B2;
+  --code-bg: #0E131A;
+  --code-text: #CFE3F0;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+  --info: #4FA3D1;     --info-bg: #17283A;
+  --tip: #3FB8A6;      --tip-bg: #14302D;
+  --warn: #D9A441;     --warn-bg: #2E2616;
+  --danger: #E06464;   --danger-bg: #331A1D;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.8;
+  background: var(--page-bg);
+  color: var(--text);
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--plum);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  font-size: .92em;
+}
+nav.toc p { margin: 0 0 .5rem; font-weight: 700; color: var(--deep-pink); }
+nav.toc ol { margin: 0; padding-left: 1.3rem; }
+nav.toc li { margin: .15rem 0; }
+nav.toc a { color: var(--text); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--deep-pink); text-decoration: underline; }
+
+main {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 2.5rem 3rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+main > * { max-width: 80ch; }
+main > table, main > .table-wrap, main > pre { max-width: 100%; }
+
+/* TYPOGRAPHY */
+h1 {
+  color: var(--deep-pink);
+  text-align: center;
+  font-size: 2.8em;
+  line-height: 1.25;
+  border-bottom: 4px solid var(--hot-pink);
+  padding-bottom: .5rem;
+  margin: 0 auto 1rem;
+  max-width: none;
+}
+.subtitle { text-align: center; color: var(--muted); margin: 0 auto 2rem; max-width: 60ch; }
+h2 {
+  color: var(--medium-purple);
+  font-size: 2em;
+  line-height: 1.3;
+  border-left: 6px solid var(--hot-pink);
+  background: linear-gradient(90deg, var(--light-purple), transparent);
+  padding: .4rem 1rem;
+  margin: 2.5rem 0 1rem;
+  border-radius: 0 8px 8px 0;
+  max-width: none;
+}
+h3 {
+  color: var(--deep-pink);
+  font-size: 1.5em;
+  border-bottom: 2px dashed var(--plum);
+  padding-bottom: .25rem;
+  margin: 2rem 0 .8rem;
+}
+h4 {
+  display: inline-block;
+  color: var(--dark-purple);
+  background: var(--plum);
+  font-size: 1.25em;
+  padding: .15rem .7rem;
+  border-radius: 6px;
+  margin: 1.4rem 0 .5rem;
+}
+:root[data-theme="dark"] h4 { color: #E6EEF6; }
+
+p, li { overflow-wrap: anywhere; }
+a { color: var(--deep-pink); }
+strong { color: var(--dark-purple); }
+:root[data-theme="dark"] strong { color: #E6EEF6; }
+
+.highlight-pink {
+  background: var(--hot-pink);
+  color: #fff;
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.highlight-purple {
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  border: 1px solid var(--medium-purple);
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .highlight-pink { color: #0E131A; }
+
+hr {
+  border: 0;
+  height: 3px;
+  margin: 3rem 0;
+  background: linear-gradient(90deg, transparent, var(--hot-pink), var(--medium-purple), transparent);
+  max-width: none;
+}
+
+/* CODE & TABLES */
+code {
+  font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .92em;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1.1rem 1.3rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+  border-left: 4px solid var(--hot-pink);
+}
+pre code { background: none; color: inherit; padding: 0; }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95em; }
+th, td { border: 1px solid var(--plum); padding: .55rem .75rem; text-align: left; vertical-align: top; }
+th { background: var(--medium-purple); color: #fff; }
+:root[data-theme="dark"] th { color: #0E131A; }
+tr:nth-child(even) td { background: var(--light-purple); }
+
+/* REQUIRED BOX CLASSES */
+.info-box, .tip-box, .warning-box, .danger-box,
+.analogy-box, .example-box, .remember-box, .deliverable-box, .note-box {
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 6px solid;
+}
+.info-box > :first-child, .tip-box > :first-child, .warning-box > :first-child,
+.danger-box > :first-child, .analogy-box > :first-child, .example-box > :first-child,
+.remember-box > :first-child, .deliverable-box > :first-child, .note-box > :first-child { margin-top: 0; }
+.info-box > :last-child, .tip-box > :last-child, .warning-box > :last-child,
+.danger-box > :last-child, .analogy-box > :last-child, .example-box > :last-child,
+.remember-box > :last-child, .deliverable-box > :last-child, .note-box > :last-child { margin-bottom: 0; }
+
+.box-title { display: block; font-weight: 700; margin-bottom: .35rem; }
+
+.info-box       { background: var(--info-bg);   border-color: var(--info); }
+.info-box .box-title { color: var(--info); }
+.tip-box        { background: var(--tip-bg);    border-color: var(--tip); }
+.tip-box .box-title { color: var(--tip); }
+.warning-box    { background: var(--warn-bg);   border-color: var(--warn); }
+.warning-box .box-title { color: var(--warn); }
+.danger-box     { background: var(--danger-bg); border-color: var(--danger); }
+.danger-box .box-title { color: var(--danger); }
+.analogy-box    { background: var(--very-light-pink); border-color: var(--hot-pink); border-style: solid dashed dashed solid; border-width: 1px 1px 1px 6px; }
+:root[data-theme="dark"] .analogy-box { background: #18222F; }
+.analogy-box .box-title { color: var(--deep-pink); }
+.example-box    { background: var(--light-purple); border-color: var(--medium-purple); }
+.example-box .box-title { color: var(--medium-purple); }
+.remember-box   { background: linear-gradient(135deg, var(--light-purple), var(--very-light-pink)); border-color: var(--deep-pink); text-align: center; font-weight: 600; }
+.deliverable-box { background: var(--surface); border: 2px solid var(--medium-purple); border-left-width: 6px; }
+.deliverable-box .box-title { color: var(--medium-purple); }
+.note-box       { background: transparent; border-color: var(--plum); color: var(--muted); font-size: .95em; }
+
+.prompt-line {
+  display: inline-block;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: Consolas, 'Courier New', monospace;
+  padding: .2rem .7rem;
+  border-radius: 6px;
+}
+
+/* THEME TOGGLE */
+.theme-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 14px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--medium-purple);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { border-color: var(--hot-pink); }
+.theme-toggle:focus-visible, a:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 3px; }
+.theme-toggle .swatch {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: linear-gradient(135deg, #1A222E 50%, #4FA3D1 50%);
+  border: 1px solid var(--muted);
+}
+:root[data-theme="dark"] .theme-toggle .swatch { background: linear-gradient(135deg, #FFF0F5 50%, #FF69B4 50%); }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; padding: 4.2rem 1rem 1rem; }
+  nav.toc { position: static; max-height: none; }
+  main { padding: 1.75rem 1.4rem; }
+  h1 { font-size: 2.1em; }
+  h2 { font-size: 1.6em; }
+  h3 { font-size: 1.3em; }
+  h4 { font-size: 1.1em; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.75em; }
+  main { padding: 1.25rem 1rem; }
+  .theme-toggle { padding: .45rem .8rem; font-size: .85em; }
+}
+@media print {
+  .theme-toggle, nav.toc { display: none; }
+  .layout { display: block; }
+  main { box-shadow: none; }
+}
+
+/* DAY NOTES EXTRAS */
+.day-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0 auto 2rem; max-width: none; }
+.day-meta span { border: 1px solid var(--plum); border-radius: 999px; padding: .15rem .8rem; font-size: .9em; color: var(--muted); background: var(--surface); }
+.part-label { color: var(--muted); font-weight: 600; font-size: .95em; margin: 2.5rem 0 -.6rem; }
+
+pre[class*="language-"] .token.comment { color: #9AA8B8; font-style: italic; }
+pre[class*="language-"] .token.string { color: #9FD9A8; }
+pre[class*="language-"] .token.keyword,
+pre[class*="language-"] .token.function { color: var(--hot-pink); }
+pre[class*="language-"] .token.property,
+pre[class*="language-"] .token.key,
+pre[class*="language-"] .token.attr-name { color: #F2C879; }
+pre[class*="language-"] .token.number,
+pre[class*="language-"] .token.boolean { color: #C9A7F5; }
+pre[class*="language-"] .token.operator,
+pre[class*="language-"] .token.punctuation { color: #B9C3CF; }
+pre[class*="language-"] .token.variable { color: #8FD3F4; }
+:root[data-theme="dark"] pre[class*="language-"] .token.keyword,
+:root[data-theme="dark"] pre[class*="language-"] .token.function { color: #6CB8E6; }
+.code-caption { font-size: .88em; color: var(--muted); margin: -.6rem 0 1rem; }
+
+.diagram { overflow-x: auto; margin: 1.25rem 0; max-width: 100%; }
+.diagram svg { min-width: 620px; width: 100%; height: auto; display: block; }
+.diagram .node { fill: var(--light-purple); stroke: var(--medium-purple); stroke-width: 2; }
+.diagram .node-accent { fill: var(--very-light-pink); stroke: var(--hot-pink); stroke-width: 2; }
+.diagram text { fill: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.diagram .arrow { stroke: var(--medium-purple); stroke-width: 2; fill: none; }
+.diagram .arrowhead { fill: var(--medium-purple); }
+:root[data-theme="dark"] .diagram .node-accent { fill: #18222F; }
+
+ul.checklist { list-style: none; padding-left: 0; }
+ul.checklist li { padding-left: 2rem; position: relative; margin: .35rem 0; }
+ul.checklist li::before { content: ""; position: absolute; left: .2rem; top: .45em; width: 1rem; height: 1rem; border: 2px solid var(--medium-purple); border-radius: 4px; }
+
+details.self-check { border: 1px solid var(--plum); border-radius: 8px; padding: .6rem 1rem; margin: .6rem 0; background: var(--surface); }
+details.self-check summary { cursor: pointer; font-weight: 600; color: var(--dark-purple); }
+:root[data-theme="dark"] details.self-check summary { color: #E6EEF6; }
+details.self-check[open] summary { margin-bottom: .4rem; }
+
+.concept { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+  <span class="swatch" aria-hidden="true"></span>
+  <span id="themeLabel">Dark mode</span>
+</button>
+
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mission">Today’s mission</a></li>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#c-iam">IAM and principals</a></li>
+    <li><a href="#c-doc">Anatomy of a policy</a></li>
+    <li><a href="#c-types">Identity vs resource policies</a></li>
+    <li><a href="#c-roles">Roles and trust policies</a></li>
+    <li><a href="#c-eval">Policy evaluation logic</a></li>
+    <li><a href="#c-vars">Variables and validation</a></li>
+    <li><a href="#c-locals">Locals and outputs</a></li>
+    <li><a href="#self-check">Check your understanding</a></li>
+    <li><a href="#preflight">Before you start</a></li>
+    <li><a href="#progress">PROGRESS.md</a></li>
+    <li><a href="#skeleton">Week 2 folder and README</a></li>
+    <li><a href="#tf">Terraform skeleton</a></li>
+    <li><a href="#validate">Test your validation</a></li>
+    <li><a href="#git">Git workflow: PR 1</a></li>
+    <li><a href="#skillbuilder">Skill Builder</a></li>
+    <li><a href="#external">Reading</a></li>
+    <li><a href="#cost">Cost check</a></li>
+    <li><a href="#readme">Daily documentation</a></li>
+    <li><a href="#done">End of day</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<h1>Week 2, Day 1</h1>
+<p class="subtitle">IAM foundations: who can do what, how AWS decides, and setting up a tidy Terraform configuration for the week.</p>
+<div class="day-meta">
+  <span>Cloud Associate Training</span>
+  <span>Region: eu-west-2 (London)</span>
+  <span>About 4 to 5 hours</span>
+  <span>Sandbox spend: none expected</span>
+</div>
+
+<!-- =========================================================== PART A -->
+<p class="part-label">Part A</p>
+<h2 id="mission">Today’s mission</h2>
+
+<h3>Today’s objective</h3>
+<p>Learn the IAM building blocks and how AWS evaluates every request. Make <code>PROGRESS.md</code> tickable for Weeks 1 and 2, agree your naming with your buddy, and set up the Week 2 folder. Start the Terraform for the week with typed, described, validated variables and a <code>locals</code> block, and prove the validation works.</p>
+
+<h3>Why we’re doing this</h3>
+<p>The brief’s first learning objectives are to explain the IAM building blocks and walk through how AWS evaluates a request; it says policy evaluation logic is “the heart of this chapter”. Its housekeeping tasks (Part A) cover <code>PROGRESS.md</code>, and Part E asks for variables with validation and names built from locals. Building the variables first means every resource you add this week is tidy from the start. Today also prepares Friday questions 1, 2 and 6.</p>
+
+<h3>What I will understand by the end</h3>
+<ul>
+  <li>Principals, and the difference between authentication and authorisation</li>
+  <li>Every part of a policy document</li>
+  <li>Identity-based, resource-based and trust policies, and how they differ</li>
+  <li>How AWS decides allow or deny, step by step</li>
+  <li>Terraform input variables, validation, locals and outputs</li>
+</ul>
+
+<h3>What I will build or configure</h3>
+<ul>
+  <li>Tickable <code>PROGRESS.md</code></li>
+  <li>The <code>week-02-iam-state/</code> folder with its README</li>
+  <li>The start of <code>bootstrap/</code>: versions, variables, locals and a preview output</li>
+</ul>
+
+<h3>What I will add to GitHub</h3>
+<ul>
+  <li><code>PROGRESS.md</code></li>
+  <li><code>week-02-iam-state/README.md</code></li>
+  <li><code>week-02-iam-state/bootstrap/</code>: <code>versions.tf</code>, <code>variables.tf</code>, <code>locals.tf</code>, <code>outputs.tf</code>, <code>terraform.tfvars.example</code>, <code>.terraform.lock.hcl</code></li>
+  <li>Pull request 1</li>
+</ul>
+
+<h3>Estimated time</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Activity</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Read Part B study notes (slowly, especially evaluation logic)</td><td>75 min</td></tr>
+    <tr><td>Reading list: IAM docs and policy evaluation logic</td><td>60 min</td></tr>
+    <tr><td>Check Week 1 results, message your buddy</td><td>15 min</td></tr>
+    <tr><td><code>PROGRESS.md</code>, folder and README</td><td>30 min</td></tr>
+    <tr><td>Terraform skeleton and validation tests</td><td>45 min</td></tr>
+    <tr><td>PR 1</td><td>15 min</td></tr>
+    <tr><td>Skill Builder: security module (revisit)</td><td>30 min</td></tr>
+    <tr><td>Daily log</td><td>15 min</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>About 4.5 to 5 hours</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>AWS budget impact</h3>
+<div class="tip-box">
+  <span class="box-title">No additional sandbox spend expected</span>
+  <p>Today’s Terraform has no resources yet, so <code>terraform plan</code> doesn’t even contact AWS. Everything else is reading, local files and GitHub.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART B -->
+<p class="part-label">Part B</p>
+<h2 id="big-picture">The big picture: what you’ll build this week</h2>
+
+<div class="diagram" role="img" aria-label="Week 2 overview. You, signed in through your SSO role, run Terraform. The bootstrap configuration, with local state, creates a permanent state bucket. The main configuration stores its state in that bucket with a lock file, and creates a data bucket and a reader role. Your SSO role assumes the reader role, which can list the data bucket and read objects under reports, while a bucket policy explicitly denies it reports/confidential.">
+<svg viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ah21" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="node" x="10" y="130" width="170" height="80" rx="10"/>
+  <text x="95" y="162" text-anchor="middle">You (SSO role)</text>
+  <text class="small" x="95" y="184" text-anchor="middle">run Terraform</text>
+
+  <rect class="node" x="240" y="20" width="230" height="80" rx="10"/>
+  <text x="355" y="52" text-anchor="middle">bootstrap/ (Day 2)</text>
+  <text class="small" x="355" y="74" text-anchor="middle">local state on your laptop</text>
+
+  <rect class="node-accent" x="560" y="20" width="250" height="80" rx="10"/>
+  <text x="685" y="52" text-anchor="middle">State bucket (permanent)</text>
+  <text class="small" x="685" y="74" text-anchor="middle">versioned, encrypted, TLS only</text>
+
+  <rect class="node" x="240" y="140" width="230" height="80" rx="10"/>
+  <text x="355" y="172" text-anchor="middle">main/ (Days 3 to 4)</text>
+  <text class="small" x="355" y="194" text-anchor="middle">state stored in the state bucket</text>
+
+  <rect class="node-accent" x="560" y="140" width="250" height="80" rx="10"/>
+  <text x="685" y="168" text-anchor="middle">Data bucket</text>
+  <text class="small" x="685" y="188" text-anchor="middle">reports/, reports/confidential/</text>
+  <text class="small" x="685" y="206" text-anchor="middle">other/, bucket policy deny</text>
+
+  <rect class="node" x="560" y="250" width="250" height="80" rx="10"/>
+  <text x="685" y="282" text-anchor="middle">Reader role</text>
+  <text class="small" x="685" y="304" text-anchor="middle">only your SSO role can assume it</text>
+
+  <path class="arrow" d="M180,155 L238,70" marker-end="url(#ah21)"/>
+  <path class="arrow" d="M180,175 L238,180" marker-end="url(#ah21)"/>
+  <path class="arrow" d="M470,60 L558,60" marker-end="url(#ah21)"/>
+  <text class="small" x="480" y="52">creates</text>
+  <path class="arrow" d="M470,165 L600,102" marker-end="url(#ah21)"/>
+  <text class="small" x="478" y="132">state + lock file</text>
+  <path class="arrow" d="M470,190 L558,190" marker-end="url(#ah21)"/>
+  <path class="arrow" d="M470,205 L558,280" marker-end="url(#ah21)"/>
+  <path class="arrow" d="M685,250 L685,222" marker-end="url(#ah21)"/>
+  <path class="arrow" d="M95,210 L95,300 L558,300" marker-end="url(#ah21)"/>
+  <text class="small" x="230" y="292">sts assume-role (Day 4)</text>
+</svg>
+</div>
+
+<p>Today is about the theory underneath all of it. By Day 4 you’ll prove each idea with a real request, so understanding the evaluation logic now makes those experiments meaningful.</p>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 1 -->
+<h2 id="c-iam">Concept 1: IAM and principals</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>AWS Identity and Access Management (IAM) controls <strong>who</strong> can do <strong>what</strong> to <strong>which</strong> resources. A <strong>principal</strong> is the “who”: anything that can make a request to AWS.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Without it, anyone with access to an account could do anything. IAM makes every request prove who it’s from and checks whether that’s allowed. IAM itself has no charge.</p>
+
+<h4>3. How does it work?</h4>
+<p>Every request goes through two checks:</p>
+<ul>
+  <li><strong>Authentication:</strong> who are you? Proved with credentials (a password, keys, or temporary credentials like your SSO session).</li>
+  <li><strong>Authorisation:</strong> are you allowed to do this? Decided by policies.</li>
+</ul>
+<p>The main kinds of principal:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Principal</th><th>What it is</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Root user</td><td>The account owner; unrestricted</td><td>Used only for a few account tasks</td></tr>
+    <tr><td>IAM user</td><td>A long-term identity with its own credentials</td><td>Not allowed in this programme</td></tr>
+    <tr><td>IAM role (session)</td><td>An identity you <em>assume</em> temporarily</td><td>Your <code>AWSReservedSSO_</code> role; this week’s reader role</td></tr>
+    <tr><td>AWS service</td><td>A service acting on your behalf</td><td><code>lambda.amazonaws.com</code> in your Week 1 smoke test role</td></tr>
+    <tr><td>Federated user</td><td>Someone signed in through an outside identity provider</td><td>Your work identity, through Identity Center</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Airport security</span>
+  <p>Showing your passport is authentication: it proves who you are. Your boarding pass is authorisation: it says which flight you may board. A valid passport with no boarding pass still doesn’t get you on the plane.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Your <code>get-caller-identity</code> output from Week 1 is the authentication half: it shows the principal AWS sees. This week is about the authorisation half.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>“Who is making this call, and what policy lets them?” is the first question in almost every access problem you’ll debug.</p>
+
+<h4>7. Practical example</h4>
+<p>Your SSO role is the principal when you run Terraform. On Day 4 you’ll switch to a different principal, the reader role, and see your permissions change completely.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Assuming that signing in successfully means you can do things. That’s authentication only.</li>
+  <li>Thinking a role is a person. A role is a set of permissions anyone (or anything) trusted can temporarily become.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Passport proves who you are; boarding pass says where you can go.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 2 -->
+<h2 id="c-doc">Concept 2: Anatomy of a policy</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A policy is a JSON document of one or more <strong>statements</strong>. Each statement says: this <strong>effect</strong> applies to these <strong>actions</strong> on these <strong>resources</strong>, optionally only under these <strong>conditions</strong>.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>It gives AWS a precise, machine-readable rule it can check on every request.</p>
+
+<h4>3. How does it work?</h4>
+<pre><code class="language-json">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadReports",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/reports/*",
+      "Condition": {
+        "Bool": { "aws:SecureTransport": "true" }
+      }
+    }
+  ]
+}</code></pre>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Element</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>Version</code></td><td>The policy language version. Always <code>2012-10-17</code>; it isn’t today’s date.</td></tr>
+    <tr><td><code>Sid</code></td><td>Optional name for the statement, for humans.</td></tr>
+    <tr><td><code>Effect</code></td><td><code>Allow</code> or <code>Deny</code>.</td></tr>
+    <tr><td><code>Action</code></td><td>Which API actions, as <code>service:Action</code>. Wildcards allowed, e.g. <code>s3:Get*</code>.</td></tr>
+    <tr><td><code>Resource</code></td><td>Which resources, by ARN. <code>bucket</code> and <code>bucket/*</code> are different: the first is the bucket, the second its objects.</td></tr>
+    <tr><td><code>Principal</code></td><td>Who the statement applies to. Only in resource-based and trust policies (not identity-based ones).</td></tr>
+    <tr><td><code>Condition</code></td><td>Extra rules, such as “only over TLS” or “only if the caller’s ARN matches a pattern”.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>This week you won’t write JSON by hand. The brief requires the <code>aws_iam_policy_document</code> Terraform data source, which builds this JSON for you, with the same parts as HCL blocks. Reading the JSON is still essential, because that’s what you’ll see in the console and in error messages.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A permission slip</span>
+  <p>“<em>Allow</em> (effect) <em>Sam</em> (principal) to <em>borrow</em> (action) <em>books from the reference shelf</em> (resource), <em>during opening hours only</em> (condition).” Every part narrows down exactly what’s permitted.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Every action you saw in Week 1 errors, such as <code>cloudtrail:LookupEvents</code>, is something a policy statement allows or denies.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Reading policies quickly is a daily skill: reviewing PRs, debugging access, and checking client accounts for overly broad permissions.</p>
+
+<h4>7. Practical example</h4>
+<p>To let someone list a bucket and read its objects you need <strong>two</strong> resources: <code>s3:ListBucket</code> on <code>arn:aws:s3:::bucket</code>, and <code>s3:GetObject</code> on <code>arn:aws:s3:::bucket/*</code>. Mixing these up is the classic S3 policy mistake, and you’ll meet it on Day 4.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Using <code>"Action": "*"</code> and <code>"Resource": "*"</code> “to get it working”. That’s the opposite of least privilege.</li>
+  <li>Putting <code>Principal</code> in an identity-based policy, where it isn’t allowed.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Effect, Action, Resource, and sometimes Principal and Condition: who may do what, to what, when.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 3 -->
+<h2 id="c-types">Concept 3: Identity-based vs resource-based policies</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<ul>
+  <li><strong>Identity-based policy:</strong> attached to a principal (user, group or role). It says what <em>that identity</em> can do.</li>
+  <li><strong>Resource-based policy:</strong> attached to a resource (such as an S3 bucket policy). It says <em>who</em> can do what to <em>that resource</em>, so it must name a <code>Principal</code>.</li>
+</ul>
+
+<h4>2. Why does it exist?</h4>
+<p>Sometimes it’s natural to describe permissions from the person’s side (“this role can read reports”), sometimes from the resource’s side (“nobody may read this folder without TLS”, or “this other account may write here”). Resource-based policies also make cross-account access possible.</p>
+
+<h4>3. How does it work?</h4>
+<p>Both are permission policies, and AWS considers them together. Within the <strong>same account</strong>, the IAM documentation puts it this way: if either the identity-based policy or the resource-based policy allows the request and the other doesn’t, the request is still allowed. An explicit deny in either one overrides any allow.</p>
+<p>Not every service supports resource-based policies. S3, SQS, SNS, KMS and Lambda do; many others don’t.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Your staff badge and a room’s door sign</span>
+  <p>Your badge lists the rooms you may enter (identity-based). A sign on one room’s door lists who may come in, or says “No entry for visitors” (resource-based). If either one lets you in, and nothing says “no entry” to you, you can go in. A “no entry” sign beats any badge.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>This week the reader role gets an identity-based policy (what it may read), and the data bucket gets a resource-based bucket policy (what it must never read). Your experiments test how the two combine.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>“Is the block in the identity policy or the bucket policy?” is a very common debugging question, especially for S3 and KMS.</p>
+
+<h4>7. Practical example</h4>
+<p>Your state bucket will have a bucket policy that denies any request not using TLS, for <em>every</em> principal. That kind of rule is much easier to put on the resource once than on every identity.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Forgetting the bucket policy exists when an identity policy “should” allow something.</li>
+  <li>Assuming every service supports resource-based policies.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Identity policies travel with the person; resource policies are pinned to the door.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 4 -->
+<h2 id="c-roles">Concept 4: IAM roles and trust policies</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>An IAM role is an identity with permissions but <strong>no long-term credentials</strong>. A principal <em>assumes</em> it and gets temporary credentials. Every role has two kinds of policy:</p>
+<ul>
+  <li>A <strong>trust policy</strong>: <em>who</em> may assume the role. It’s a resource-based policy on the role itself.</li>
+  <li><strong>Permission policies</strong>: <em>what</em> the role can do once assumed (identity-based).</li>
+</ul>
+
+<h4>2. Why does it exist?</h4>
+<p>Roles avoid long-lived keys, which leak. They also let you switch to a <em>smaller</em> set of permissions for a specific task, which is least privilege in practice.</p>
+
+<h4>3. How does it work?</h4>
+<ol>
+  <li>A principal calls <code>sts:AssumeRole</code> with the role’s ARN.</li>
+  <li>AWS checks the role’s trust policy. Unlike most resources, a role’s trust policy <strong>must explicitly allow</strong> the caller.</li>
+  <li>STS returns temporary credentials: an access key ID, a secret key and a session token, with an expiry time.</li>
+  <li>Requests made with those credentials use the role’s permission policies only. Your original permissions don’t carry over.</li>
+</ol>
+<p>Trust policies can have conditions too. On Day 4 you’ll limit yours so only your own SSO role can assume it, using the <code>aws:PrincipalArn</code> condition key.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A hi-vis vest at a building site</span>
+  <p>The site office keeps a “visitor inspector” vest. The sign-out sheet (trust policy) says who may borrow it. While you’re wearing it, you can go where inspectors go and nowhere else (permission policy), even if your own job lets you go further. It has to be returned at the end of the shift (expiry).</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>You already use a role every day: your <code>AWSReservedSSO_</code> role. Its trust policy trusts IAM Identity Center. This week you build a role from scratch and assume it yourself.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Roles are everywhere: EC2 instances, Lambda functions, CI pipelines (week 7) and cross-account access all use them. Friday question 6 asks why roles beat IAM users with access keys.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-json">{
+  "Effect": "Allow",
+  "Principal": { "Service": "lambda.amazonaws.com" },
+  "Action": "sts:AssumeRole"
+}</code></pre>
+<p class="code-caption">The trust statement your Week 1 smoke test role used: only the Lambda service may assume it.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Attaching permissions but forgetting the trust policy, so nobody can assume the role.</li>
+  <li>A trust policy that trusts the whole account with no condition, which is broader than needed.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Trust policy: who can put the vest on. Permission policy: where the vest lets you go.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 5 -->
+<h2 id="c-eval">Concept 5: Policy evaluation logic</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>The fixed set of steps AWS follows to turn every applicable policy into one answer: allow or deny.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>A single request can be covered by an SCP, a bucket policy, an identity policy and more. AWS needs a predictable rule for combining them.</p>
+
+<h4>3. How does it work?</h4>
+<p>Start from <strong>deny by default</strong>. Then, for a request within one account:</p>
+
+<div class="diagram" role="img" aria-label="Policy evaluation flow for a request within one account. Step 1: is there an explicit deny in any applicable policy? If yes, deny. Step 2: do the organisation's guardrails (resource control policies and service control policies) allow it? If not, deny. Step 3: does a resource-based policy allow it? If yes, allow. Step 4: does an identity-based policy allow it? If not, implicit deny. Step 5: do any permissions boundary and session policy also allow it? If yes, allow; otherwise deny.">
+<svg viewBox="0 0 820 470" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ah22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="node" x="200" y="10" width="300" height="44" rx="22"/>
+  <text x="350" y="37" text-anchor="middle">Request arrives (default: deny)</text>
+
+  <rect class="node" x="200" y="80" width="300" height="56" rx="8"/>
+  <text x="350" y="104" text-anchor="middle">1. Explicit Deny anywhere?</text>
+  <text class="small" x="350" y="124" text-anchor="middle">any policy type</text>
+
+  <rect class="node" x="200" y="160" width="300" height="56" rx="8"/>
+  <text x="350" y="184" text-anchor="middle">2. Organisation guardrails allow it?</text>
+  <text class="small" x="350" y="204" text-anchor="middle">RCPs and SCPs</text>
+
+  <rect class="node" x="200" y="240" width="300" height="56" rx="8"/>
+  <text x="350" y="264" text-anchor="middle">3. Resource-based policy allows it?</text>
+  <text class="small" x="350" y="284" text-anchor="middle">e.g. a bucket policy</text>
+
+  <rect class="node" x="200" y="320" width="300" height="56" rx="8"/>
+  <text x="350" y="344" text-anchor="middle">4. Identity-based policy allows it?</text>
+  <text class="small" x="350" y="364" text-anchor="middle">the principal’s own policies</text>
+
+  <rect class="node" x="200" y="400" width="300" height="56" rx="8"/>
+  <text x="350" y="424" text-anchor="middle">5. Boundary and session policy allow it?</text>
+  <text class="small" x="350" y="444" text-anchor="middle">if any apply</text>
+
+  <rect class="node-accent" x="600" y="80" width="200" height="56" rx="8"/>
+  <text x="700" y="113" text-anchor="middle">DENY (explicit)</text>
+  <rect class="node-accent" x="600" y="160" width="200" height="56" rx="8"/>
+  <text x="700" y="193" text-anchor="middle">DENY</text>
+  <rect class="node-accent" x="20" y="240" width="140" height="56" rx="8"/>
+  <text x="90" y="273" text-anchor="middle">ALLOW</text>
+  <rect class="node-accent" x="600" y="320" width="200" height="56" rx="8"/>
+  <text x="700" y="353" text-anchor="middle">DENY (implicit)</text>
+  <rect class="node-accent" x="20" y="400" width="140" height="56" rx="8"/>
+  <text x="90" y="433" text-anchor="middle">ALLOW</text>
+
+  <path class="arrow" d="M350,54 L350,78" marker-end="url(#ah22)"/>
+  <path class="arrow" d="M350,136 L350,158" marker-end="url(#ah22)"/>
+  <text class="small" x="358" y="152">no</text>
+  <path class="arrow" d="M350,216 L350,238" marker-end="url(#ah22)"/>
+  <text class="small" x="358" y="232">yes</text>
+  <path class="arrow" d="M350,296 L350,318" marker-end="url(#ah22)"/>
+  <text class="small" x="358" y="312">no</text>
+  <path class="arrow" d="M350,376 L350,398" marker-end="url(#ah22)"/>
+  <text class="small" x="358" y="392">yes</text>
+
+  <path class="arrow" d="M500,108 L598,108" marker-end="url(#ah22)"/>
+  <text class="small" x="530" y="100">yes</text>
+  <path class="arrow" d="M500,188 L598,188" marker-end="url(#ah22)"/>
+  <text class="small" x="530" y="180">no</text>
+  <path class="arrow" d="M200,268 L162,268" marker-end="url(#ah22)"/>
+  <text class="small" x="170" y="260">yes</text>
+  <path class="arrow" d="M500,348 L598,348" marker-end="url(#ah22)"/>
+  <text class="small" x="530" y="340">no</text>
+  <path class="arrow" d="M200,428 L162,428" marker-end="url(#ah22)"/>
+  <text class="small" x="170" y="420">yes</text>
+</svg>
+</div>
+<p class="code-caption">Simplified from the IAM User Guide’s enforcement logic for a single account. Step 5’s “no” also leads to deny.</p>
+
+<p>Three rules to hold on to:</p>
+<ol>
+  <li><strong>An explicit deny always wins.</strong> It’s checked first, in every policy type.</li>
+  <li><strong>Guardrails cap everything.</strong> If an SCP doesn’t allow an action, no identity or bucket policy can grant it. That’s your Week 1 CloudTrail finding.</li>
+  <li><strong>Silence means no.</strong> If nothing allows a request, it’s an <strong>implicit deny</strong>. You don’t need a Deny statement to block something; you only need the absence of an Allow.</li>
+</ol>
+<p>Explicit and implicit denies look different in errors, as you saw in Week 1: “<code>with an explicit deny in a … policy</code>” versus “<code>because no … policy allows</code>”.</p>
+<div class="info-box">
+  <span class="box-title">A detail for later</span>
+  <p>The full IAM documentation has extra rules for cross-account requests and for exactly which ARN a resource policy names. You don’t need them this week; the five steps above explain every experiment you’ll run on Day 4.</p>
+</div>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Getting into a concert</span>
+  <ol>
+    <li>Are you on the banned list? Then no, whatever ticket you hold (explicit deny).</li>
+    <li>Is the venue licensed for this event at all? If not, nobody gets in (SCPs).</li>
+    <li>Is your name on the guest list at the door? Then you’re in (resource-based allow).</li>
+    <li>Otherwise, do you have a ticket? No ticket and not on the list means no entry (identity allow or implicit deny).</li>
+    <li>Does your ticket cover this area? (boundaries and session limits).</li>
+  </ol>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>This is the exact logic behind every allow and deny in your account, including your Day 4 experiments.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Friday question 1 asks you to walk through this. In real work, it’s how you pin down which policy to change, instead of guessing.</p>
+
+<h4>7. Practical example</h4>
+<p>On Day 4 the reader role will be allowed to read <code>reports/*</code> by its identity policy, but the bucket policy will explicitly deny <code>reports/confidential/*</code>. Before Day 4, use the five steps to <strong>predict</strong> what happens for a confidential file. Write your prediction down; the brief says getting a prediction wrong is where most of the learning happens.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Thinking an Allow can override a Deny. It never can.</li>
+  <li>Adding Deny statements for everything not allowed. Implicit deny already does that.</li>
+  <li>Forgetting SCPs exist when something “should” work.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Deny wins, guardrails cap, someone must say yes, and silence means no.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 6 -->
+<h2 id="c-vars">Concept 6: Terraform input variables and validation</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Input variables are a configuration’s parameters. <strong>Validation</strong> blocks reject bad values before Terraform does anything.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>So the same code works for different people and settings, and so mistakes (a capital letter in a bucket name, the wrong Region) fail immediately with a clear message, instead of halfway through an apply.</p>
+
+<h4>3. How does it work?</h4>
+<pre><code class="language-hcl">variable "name" {
+  description = "My first name, lower case letters only."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z]+$", var.name))
+    error_message = "The name must be lower case letters only."
+  }
+}</code></pre>
+<ul>
+  <li><code>description</code> and <code>type</code>: the brief requires both. TFLint’s recommended rules flag variables without a type.</li>
+  <li><code>default</code>: optional. Without one, the value must come from somewhere else.</li>
+  <li><code>validation</code>: <code>condition</code> must be true, otherwise Terraform stops and shows <code>error_message</code>.</li>
+  <li><code>regex("^[a-z]+$", var.name)</code>: the pattern means “from start (<code>^</code>) to end (<code>$</code>), one or more (<code>+</code>) characters from a to z”. <code>regex</code> errors if it doesn’t match, and <code>can()</code> turns that error into <code>false</code>.</li>
+</ul>
+<p>Values are set, in rising order of priority, by: the default, a <code>terraform.tfvars</code> file, <code>-var-file</code>, and <code>-var</code> on the command line.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A web form that checks your postcode</span>
+  <p>A form that won’t submit until the postcode looks like a postcode saves a parcel going to the wrong place. Validation is that check, for your infrastructure.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>S3 bucket names must be lower case. Validating the name you build them from catches the problem before AWS rejects it.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Reusable Terraform modules (week 3) depend on clear, validated inputs. Good variables are what make code safe for others to use.</p>
+
+<h4>7. Practical example</h4>
+<p>See the <a href="#validate">validation test</a> below: <code>Ella</code> fails, <code>ella</code> passes.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Forgetting <code>can()</code>, so Terraform shows a confusing regex error instead of your message.</li>
+  <li>Committing <code>terraform.tfvars</code> with real values. Commit <code>terraform.tfvars.example</code> instead, as the brief asks.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Describe it, type it, check it, before it touches AWS.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 7 -->
+<h2 id="c-locals">Concept 7: Locals and outputs</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<ul>
+  <li><strong>Locals</strong> are named values worked out inside the configuration, such as resource names built from variables.</li>
+  <li><strong>Outputs</strong> are values Terraform reports after a run, and that other tools or configurations can read.</li>
+</ul>
+
+<h4>2. Why does it exist?</h4>
+<p>Without locals, the same naming pattern gets copied into every resource and drifts. With them, the pattern lives in one place. Outputs save you hunting through the console for names and ARNs.</p>
+
+<h4>3. How does it work?</h4>
+<pre><code class="language-hcl">locals {
+  common_tags = {
+    Owner   = var.name
+    Project = var.project
+    Week    = var.week
+  }
+  state_bucket_prefix = "${var.name}-tfstate"
+}</code></pre>
+<p>You refer to them as <code>local.common_tags</code> (singular <code>local.</code>, even though the block is <code>locals</code>). <code>"${...}"</code> inserts a value into a string. Unlike variables, locals can’t be set from outside.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A house style guide</span>
+  <p>Variables are the details someone fills in (your name). Locals are the house style that turns them into a consistent format (how every label is written). Outputs are the finished labels handed back to you.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Tomorrow <code>local.common_tags</code> goes into the provider’s <code>default_tags</code>, so every resource is tagged consistently, and the bucket name is built from <code>local.state_bucket_prefix</code> plus your account ID.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Consistent naming and tagging are what make large accounts manageable and billable by project.</p>
+
+<h4>7. Practical example</h4>
+<p><code>terraform console</code> lets you type <code>local.common_tags</code> and see the result instantly, without planning or applying.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Writing <code>locals.common_tags</code> instead of <code>local.common_tags</code>.</li>
+  <li>Declaring locals or variables that nothing uses. TFLint flags them as unused.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Variables come in, locals are worked out, outputs go out.</div>
+</div>
+
+<hr>
+
+<h2 id="self-check">Check your understanding</h2>
+<details class="self-check">
+  <summary>Signing in with SSO worked. Does that mean you can create a bucket?</summary>
+  <p>Not necessarily. Signing in is authentication. Creating a bucket also needs authorisation: guardrails and policies must allow <code>s3:CreateBucket</code>.</p>
+</details>
+<details class="self-check">
+  <summary>Which policy type can contain a <code>Principal</code> element, and which can’t?</summary>
+  <p>Resource-based policies (including role trust policies) must name a principal. Identity-based policies can’t, because they’re already attached to one.</p>
+</details>
+<details class="self-check">
+  <summary>An identity policy allows <code>s3:GetObject</code> and nothing denies it. A bucket policy doesn’t mention the principal. Allowed or denied, in the same account?</summary>
+  <p>Allowed. Within one account, one allow from either policy type is enough, as long as there’s no explicit deny and the guardrails allow it.</p>
+</details>
+<details class="self-check">
+  <summary>No policy mentions <code>s3:DeleteObject</code> at all. What happens if the role tries it?</summary>
+  <p>Denied: an implicit deny, because nothing allows it.</p>
+</details>
+<details class="self-check">
+  <summary>Will <code>ella-afonso</code> pass the name validation?</summary>
+  <p>No. The pattern only allows a to z, so the hyphen fails.</p>
+</details>
+
+<hr>
+
+<!-- =========================================================== PART D -->
+<p class="part-label">Part D</p>
+<h2 id="preflight">Before you start</h2>
+
+<h3>1. Check your Week 1 IAM and S3 results</h3>
+<p>The brief says: if any IAM or S3 checks failed in your Week 1 smoke test, talk to your buddy before you start. Open <code>week-01-foundations/SMOKE-TEST.md</code> and look at these rows:</p>
+<ul class="checklist">
+  <li>Read-only: IAM (<code>iam list-roles</code>) and S3 (<code>s3api list-buckets</code>)</li>
+  <li>Create and destroy: <code>aws_s3_bucket</code> and <code>aws_iam_role</code></li>
+</ul>
+<p>If all four passed, you’re clear. Your CloudTrail finding doesn’t block this week.</p>
+
+<h3>2. Message your buddy about naming</h3>
+<pre><code class="language-markdown">Hi [buddy], quick one before I start Week 2. The brief asks to rename my Week 1
+folder to chapter-01-foundations/ and switch to a Chapter tag. My repo, scripts and
+READMEs are all built on week-based names, so I'd like to keep week-01-foundations/,
+use week-02-iam-state/ for this week, and keep the Week tag (Week = "02").
+Is that OK for the acceptance criteria?</code></pre>
+
+<h3>3. Sign in and branch</h3>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;
+export AWS_PROFILE=&lt;your-profile-name&gt;
+aws sts get-caller-identity       # aws sso login if expired
+git switch main
+git pull
+git switch -c feat/week-02-setup</code></pre>
+
+<hr>
+
+<h2 id="progress"><code>PROGRESS.md</code></h2>
+<p>The brief asks for tickable <code>- [ ]</code> checklists for both weeks. Your Week 1 section should already look like this from Week 1 Day 2; check each box honestly against what’s done. Add the Week 2 section below it. Its first item is adapted from the brief’s folder-rename criterion to match your naming decision.</p>
+<pre><code class="language-markdown"># Progress
+
+Acceptance criteria for each week, ticked as I complete them.
+
+## Week 1: Tooling and foundations
+
+- [x] All tools installed, versions recorded in the README.
+- [x] SSO profile works and get-caller-identity output is explained in the README.
+- [x] Repository meets the standard, including branch protection and pre-commit hooks that run.
+- [x] At least two merged pull requests, each reviewed by someone else.
+- [x] smoke-test.sh and SMOKE-TEST.md committed, every failure investigated and reported.
+- [x] S3 bucket deployed and destroyed with Terraform, with no state files committed.
+- [x] CONCEPTS.md written in your own words.
+- [ ] Cloud Practitioner exam booked.
+- [x] Nothing left running in your sandbox.
+
+## Week 2: IAM, security and Terraform state
+
+- [ ] Naming agreed with my buddy: week-based folders and Week tag kept (in place of the chapter-01-foundations/ rename)
+- [ ] PROGRESS.md has tickable checklists for Weeks 1 and 2
+- [ ] State bucket created with versioning, encryption, blocked public access, a TLS-only bucket policy and prevent_destroy
+- [ ] Week 2 configuration uses the S3 backend with locking, and the lock was seen working
+- [ ] Reader role created, with a trust policy limited to your SSO role and a least-privilege policy
+- [ ] Role assumed from the CLI, with get-caller-identity output recorded
+- [ ] IAM-EXPERIMENTS.md covers all five experiments, each explained
+- [ ] All policies written with aws_iam_policy_document
+- [ ] Variables with descriptions, types and validation, plus locals and outputs. No real .tfvars or state committed
+- [ ] IAM-NOTES.md and your diagram committed
+- [ ] Work merged through reviewed pull requests
+- [ ] main/ destroyed, state bucket kept</code></pre>
+<p class="code-caption">Only tick a Week 1 box if it’s really done. The exam box stays empty until you book next week.</p>
+
+<hr>
+
+<h2 id="skeleton">Week 2 folder and README</h2>
+<pre><code class="language-bash">mkdir -p week-02-iam-state/bootstrap</code></pre>
+<p>Create <code>week-02-iam-state/README.md</code>, following the same pattern as your Week 1 README:</p>
+<pre><code class="language-markdown"># Week 2: IAM, security and Terraform state
+
+## Objectives
+- Explain the main IAM building blocks: principals, roles, identity-based,
+  resource-based and trust policies
+- Walk through how AWS evaluates a request
+- Write least-privilege policies with aws_iam_policy_document
+- Secure an S3 bucket with a bucket policy, encryption, versioning and blocked public access
+- Store Terraform state remotely in S3 with locking
+- Use variables, validation, locals and outputs
+
+## AWS services covered
+IAM, STS, S3
+
+## Folder contents
+| Folder / file | What it is |
+|---|---|
+| `bootstrap/` | The permanent state bucket, applied with local state |
+| `main/` | Everything else this week, using the state bucket as its backend |
+| `IAM-EXPERIMENTS.md` | Five allow/deny experiments with explanations |
+| `IAM-NOTES.md` | Policy types in my own words, and my evaluation diagram |
+
+## Why the bootstrap can't store its own state in its bucket
+[Day 2]
+
+## Deliverables
+| Deliverable | Status |
+|---|---|
+| PROGRESS.md tickable for Weeks 1 and 2 | [pending] |
+| State bucket (bootstrap) | Not started |
+| S3 backend with locking, lock seen working | Not started |
+| Reader role, assumed from the CLI | Not started |
+| IAM-EXPERIMENTS.md | Not started |
+| IAM-NOTES.md and diagram | Not started |
+| main/ destroyed, state bucket kept | Not started |
+
+## Daily log
+
+### Day 1
+[see Daily documentation]
+
+## Challenges and solutions
+| Challenge | What I did |
+|---|---|
+
+## Reflection
+[End of week]</code></pre>
+
+<hr>
+
+<h2 id="tf">Terraform skeleton: <code>bootstrap/</code></h2>
+<p>Today you write the parts that don’t create anything: versions, variables, locals and a temporary output. Tomorrow you add the provider and the bucket. Work in <code>week-02-iam-state/bootstrap/</code>.</p>
+
+<h3><code>versions.tf</code></h3>
+<p>Same as Week 1:</p>
+<pre><code class="language-bash">cp week-01-foundations/s3-bucket/versions.tf week-02-iam-state/bootstrap/</code></pre>
+<p class="code-caption">Run from the repo root. It pins Terraform <code>&gt;= 1.14.0</code> and the AWS provider <code>~&gt; 6.0</code>. Remote state with <code>use_lockfile</code> needs Terraform 1.10 or later, and you have 1.17.</p>
+
+<h3><code>variables.tf</code></h3>
+<pre><code class="language-hcl">variable "name" {
+  description = "My first name, lower case letters only. Used in resource names and the Owner tag."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z]+$", var.name))
+    error_message = "The name must be lower case letters only (a to z): no capitals, numbers, spaces, dots or hyphens."
+  }
+}
+
+variable "project" {
+  description = "Project name. Used for the Project tag."
+  type        = string
+  default     = "cloud-associate-training"
+}
+
+variable "region" {
+  description = "AWS Region to deploy into. The programme uses eu-west-2 (London)."
+  type        = string
+  default     = "eu-west-2"
+
+  validation {
+    condition     = var.region == "eu-west-2"
+    error_message = "This programme deploys to eu-west-2 (London) only."
+  }
+}
+
+variable "week" {
+  description = "Programme week. Used for the Week tag."
+  type        = string
+  default     = "02"
+}</code></pre>
+<p class="code-caption">The brief asks for variables for name, project and region, each with a description and type, and validation that the name is lower case letters only. The region check is an extra safeguard.</p>
+
+<h3><code>locals.tf</code></h3>
+<pre><code class="language-hcl">locals {
+  # Tags for every resource. On Day 2 these go into the provider's default_tags.
+  common_tags = {
+    Owner   = var.name
+    Project = var.project
+    Week    = var.week
+  }
+
+  # Resource names are built here, in one place, from the variables.
+  # Day 2 adds the account ID to make the bucket name globally unique.
+  state_bucket_prefix = "${var.name}-tfstate"
+}</code></pre>
+
+<h3><code>outputs.tf</code> (temporary)</h3>
+<pre><code class="language-hcl"># Temporary output for Day 1: lets you check the variables and locals with terraform plan.
+# Day 2 replaces it with the real bucket outputs.
+output "naming_preview" {
+  description = "What the tags and names will look like."
+  value = {
+    region              = var.region
+    tags                = local.common_tags
+    state_bucket_prefix = local.state_bucket_prefix
+  }
+}</code></pre>
+
+<h3><code>terraform.tfvars.example</code> and your real values</h3>
+<pre><code class="language-hcl"># Copy this file to terraform.tfvars and put in your own value.
+# terraform.tfvars is ignored by Git; this example file is committed.
+name = "yourname"</code></pre>
+<pre><code class="language-bash">cd week-02-iam-state/bootstrap
+cp terraform.tfvars.example terraform.tfvars   # then set your own name, e.g. name = "ella"</code></pre>
+<div class="info-box">
+  <span class="box-title">Why the example file is safe to commit</span>
+  <p>Your <code>.gitignore</code> ignores <code>*.tfvars</code>. <code>terraform.tfvars.example</code> ends in <code>.example</code>, so it doesn’t match and gets committed, while <code>terraform.tfvars</code> stays ignored. That’s exactly what the brief asks for. Note the name is now just lower case letters (e.g. <code>ella</code>), not <code>ella.afonso</code> as in Week 1, because of the validation rule.</p>
+</div>
+
+<hr>
+
+<h2 id="validate">Test your validation</h2>
+<pre><code class="language-bash">terraform init
+terraform fmt
+terraform validate
+terraform plan</code></pre>
+<p><strong>Expected:</strong> the plan shows <strong>no resources</strong>, only “Changes to Outputs” with your name, tags and <code>state_bucket_prefix</code> (e.g. <code>ella-tfstate</code>). With no resources, Terraform doesn’t need to contact AWS.</p>
+<p>Look at your locals directly:</p>
+<pre><code class="language-bash">terraform console
+&gt; local.common_tags
+&gt; local.state_bucket_prefix
+&gt; exit</code></pre>
+
+<h3>Predict, then try</h3>
+<p>For each value, decide pass or fail <strong>before</strong> running it:</p>
+<pre><code class="language-bash">terraform plan -var='name=ella'
+terraform plan -var='name=Ella'
+terraform plan -var='name=ella1'
+terraform plan -var='name=ella-afonso'
+terraform plan -var='name='
+terraform plan -var='region=eu-west-1'</code></pre>
+<p>A failure looks like this:</p>
+<pre><code>Error: Invalid value for variable
+
+  on variables.tf line 1:
+   1: variable "name" {
+    ├────────────────
+    │ var.name is "Ella"
+
+The name must be lower case letters only (a to z): no capitals, numbers,
+spaces, dots or hyphens.</code></pre>
+<p>I ran this skeleton through <code>terraform validate</code> and these tests before giving it to you. Note which of your predictions were wrong; it’s good practice for Day 4.</p>
+<p><strong>Don’t apply today.</strong> There’s nothing to create yet, and applying would only write a local state file holding the outputs.</p>
+
+<hr>
+
+<!-- =========================================================== PART J -->
+<p class="part-label">Part J</p>
+<h2 id="git">Git workflow: PR 1</h2>
+<pre><code class="language-bash">cd "$(git rev-parse --show-toplevel)"
+git status</code></pre>
+<p>You should see <code>PROGRESS.md</code>, <code>week-02-iam-state/README.md</code>, and in <code>bootstrap/</code>: four <code>.tf</code> files, <code>terraform.tfvars.example</code> and <code>.terraform.lock.hcl</code>. You must <strong>not</strong> see <code>terraform.tfvars</code> or <code>.terraform/</code>.</p>
+<pre><code class="language-bash">git add PROGRESS.md week-02-iam-state/
+git status
+git commit -m "feat(week-02): add PROGRESS checklists and Week 2 skeleton with validated variables"
+git push -u origin feat/week-02-setup</code></pre>
+<p>In the PR: plan summary “No resources: outputs only”, and mention the validation tests under “How it was tested”. Request a review.</p>
+<div class="tip-box">
+  <span class="box-title">If TFLint complains</span>
+  <p>Every variable and local is used by the output, so the unused-declaration rule should pass. If TFLint flags the AWS provider as declared but unused, that disappears tomorrow when you add the provider and bucket. Note it in the PR rather than deleting <code>versions.tf</code>.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART E -->
+<p class="part-label">Part E</p>
+<h2 id="skillbuilder">Skill Builder</h2>
+<div class="info-box"><p>Skill Builder runs in its own environment and never touches your sandbox budget.</p></div>
+
+<h3>1. AWS Cloud Practitioner Essentials: security module (reading list)</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Module of the self-paced course</td></tr>
+    <tr><th>What it teaches</th><td>Shared responsibility, IAM users, groups, roles and policies, MFA, AWS Organizations and SCPs</td></tr>
+    <tr><th>Why it’s relevant</th><td>It’s on this week’s reading list. You did it in Week 1; revisit the IAM and Organizations parts with today’s concepts in mind.</td></tr>
+    <tr><th>Duration</th><td>About 30 minutes for the revisit</td></tr>
+    <tr><th>Independent environment</th><td>Yes</td></tr>
+    <tr><th>How to find it</th><td><span class="prompt-line">AWS Cloud Practitioner Essentials</span>, security module</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>2. Introduction to AWS Identity and Access Management (IAM) (Optional Practice)</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Hands-on lab</td></tr>
+    <tr><th>What it teaches</th><td>Exploring users, groups and attached policies in a real console, and testing what each can do</td></tr>
+    <tr><th>Why it’s relevant</th><td>A safe place to click through policies before you write your own</td></tr>
+    <tr><th>Independent environment</th><td>Yes: it runs in a temporary lab account, not your sandbox</td></tr>
+    <tr><th>How to find it</th><td>Search Skill Builder for <span class="prompt-line">Introduction to AWS Identity and Access Management</span> and check it’s included in your subscription</td></tr>
+  </tbody>
+</table>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART F -->
+<p class="part-label">Part F</p>
+<h2 id="external">Reading</h2>
+<p>All from the brief’s reading list. Read the evaluation logic page slowly.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Read</th><th>Because</th><th>Focus on</th><th>You can skip</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html">What is IAM?</a></td><td>The overview of every concept today</td><td>Principals, authentication and authorisation</td><td>Pricing and integrations</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html">IAM roles</a></td><td>Day 4 is built on this</td><td>Trust policies, permissions, assuming a role</td><td>Service-linked roles</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html">Identity-based and resource-based policies</a></td><td>The core distinction this week</td><td>The comparison and example</td><td>Cross-account detail</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">Policy evaluation logic</a></td><td>“The heart of this chapter”</td><td>Single-account evaluation, explicit vs implicit deny</td><td>Cross-account section for now</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">Security best practices in IAM</a></td><td>Why roles and least privilege</td><td>Temporary credentials, least privilege, conditions</td><td>Sections on IAM users</td></tr>
+    <tr><td><a href="https://developer.hashicorp.com/terraform/language/values/variables">Terraform input variables</a></td><td>Today’s Terraform</td><td>Type, description, custom validation rules</td><td>Ephemeral and sensitive variables</td></tr>
+    <tr><td><a href="https://developer.hashicorp.com/terraform/language/values/locals">Terraform locals</a></td><td>Building names in one place</td><td>Declaring and using locals</td><td>Nothing; it’s short</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Video (optional):</strong> AWS has recorded conference talks walking through IAM policy evaluation. Search YouTube for <span class="prompt-line">AWS re:Inforce IAM policy evaluation</span> and pick a recent one. Focus on the evaluation flowchart; skip the advanced cross-account parts.</p>
+
+<hr>
+
+<!-- =========================================================== PART K -->
+<p class="part-label">Part K</p>
+<h2 id="cost">Cost check</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resource</th><th>Estimated cost</th><th>Duration</th><th>Cost risk</th><th>Cleanup</th></tr></thead>
+  <tbody>
+    <tr><td>Terraform plan with no resources</td><td>No AWS calls, no charge</td><td>N/A</td><td>None</td><td>None needed</td></tr>
+    <tr><td><code>sts get-caller-identity</code></td><td>No charge for STS</td><td>Seconds</td><td>None</td><td>None needed</td></tr>
+    <tr><td>Skill Builder</td><td>Separate environment</td><td>30 to 60 min</td><td>None</td><td>None needed</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Running total for Week 2: <strong>$0 of $20</strong>.</p>
+
+<hr>
+
+<!-- =========================================================== PART I -->
+<p class="part-label">Part I</p>
+<h2 id="readme">Daily documentation</h2>
+
+<h3>Week 2 README: Day 1 entry</h3>
+<pre><code class="language-markdown">### Day 1
+
+#### What I Worked On
+IAM foundations, PROGRESS.md checklists, the Week 2 folder and the start of the bootstrap
+Terraform with validated variables.
+
+#### What I Learned
+- [pending: in your own words: authentication vs authorisation]
+- [pending: identity-based vs resource-based vs trust policies]
+- [pending: the evaluation steps, and what an implicit deny is]
+- [pending: how validation and locals work]
+
+#### What I Built or Configured
+- [pending] PROGRESS.md with tickable checklists for Weeks 1 and 2
+- [pending] week-02-iam-state/ folder and README
+- [pending] bootstrap/ variables (with validation), locals and a preview output
+- [pending] PR 1 opened
+
+#### AWS Services Used
+- [pending] None created today (STS identity check only)
+
+#### AWS Skill Builder Activities
+- [pending] AWS Cloud Practitioner Essentials: security module (revisit)
+
+#### Problems Encountered
+- [pending]
+
+#### How I Solved Them
+- [pending]
+
+#### Evidence
+- [pending] Validation tests: which names passed and failed, and which predictions were wrong
+
+#### What I Want to Improve
+- [pending]
+
+#### Next Session
+Day 2: bootstrap the state bucket (versioning, encryption, blocked public access,
+TLS-only bucket policy, prevent_destroy) and explain the bootstrap problem.</code></pre>
+
+<h3>Root README: small edits only</h3>
+<p>Change just these lines:</p>
+<ul>
+  <li><strong>Weekly roadmap:</strong> set Week 1’s status to <code>Complete</code>. For Week 2, add the folder link <code>[week-02-iam-state](week-02-iam-state/)</code> and set the status to <code>In progress</code>.</li>
+  <li><strong>Current focus:</strong> <code>Week 2: IAM, security and Terraform state (remote state in S3).</code></li>
+  <li><strong>Certification:</strong> <code>booking planned for next week</code> (or the date once booked).</li>
+</ul>
+
+<hr>
+
+<h2 id="done">End of day</h2>
+<ul class="checklist">
+  <li>Week 1 IAM and S3 smoke test rows checked</li>
+  <li>Naming message sent to your buddy</li>
+  <li><code>PROGRESS.md</code> tickable for Weeks 1 and 2</li>
+  <li><code>week-02-iam-state/</code> and its README created</li>
+  <li><code>bootstrap/</code> variables, locals and outputs written; <code>validate</code> clean</li>
+  <li>Validation tested with your predictions noted</li>
+  <li>PR 1 open, no <code>terraform.tfvars</code> committed</li>
+  <li>Reading list done, evaluation logic read slowly</li>
+  <li>Nothing created in the sandbox</li>
+</ul>
+
+<div class="remember-box">When you’ve finished, tell me: which of today’s tasks did you complete, what worked, and did you encounter any problems?</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-hcl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var label = document.getElementById('themeLabel');
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    var dark = theme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    label.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('cloud-notes-theme'); } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('cloud-notes-theme', next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 1, Day 1: Tooling and foundations | Cloud Associate Training</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+/* ===========================================================
+   COLOUR TOKENS
+   Light theme: the supplied pink and purple palette (exact hex codes).
+   Dark theme: the same variable names are remapped to a darker,
+   steel, slate and teal palette, so every rule below works in both.
+   =========================================================== */
+:root {
+  --hot-pink: #FF69B4;
+  --deep-pink: #FF1493;
+  --plum: #DDA0DD;
+  --medium-purple: #9370DB;
+  --light-purple: #E6E0F8;
+  --very-light-pink: #FFF0F5;
+  --dark-purple: #4B0082;
+
+  /* supporting tokens */
+  --page-bg: var(--very-light-pink);
+  --surface: #FFFFFF;
+  --text: #2E1A47;
+  --muted: #5E4B7A;
+  --code-bg: #2B1B3F;
+  --code-text: #F8E8F4;
+  --shadow: 0 2px 10px rgba(75, 0, 130, 0.08);
+
+  /* box accents */
+  --info: #9370DB;     --info-bg: #F1ECFC;
+  --tip: #2E8B57;      --tip-bg: #EAF7EF;
+  --warn: #D2781E;     --warn-bg: #FFF4E6;
+  --danger: #C2185B;   --danger-bg: #FDE8F0;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --hot-pink: #4FA3D1;        /* steel blue */
+  --deep-pink: #6CB8E6;       /* bright steel for headings */
+  --plum: #3A4A5E;            /* slate rule / border */
+  --medium-purple: #3FB8A6;   /* teal */
+  --light-purple: #1F2836;    /* raised gunmetal surface */
+  --very-light-pink: #141A23; /* page */
+  --dark-purple: #C9D4E0;     /* light ink on dark */
+
+  --page-bg: #141A23;
+  --surface: #1A222E;
+  --text: #D3DCE6;
+  --muted: #93A1B2;
+  --code-bg: #0E131A;
+  --code-text: #CFE3F0;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+  --info: #4FA3D1;     --info-bg: #17283A;
+  --tip: #3FB8A6;      --tip-bg: #14302D;
+  --warn: #D9A441;     --warn-bg: #2E2616;
+  --danger: #E06464;   --danger-bg: #331A1D;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.8;
+  background: var(--page-bg);
+  color: var(--text);
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* ===========================================================
+   LAYOUT
+   =========================================================== */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--plum);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  font-size: .92em;
+}
+nav.toc p { margin: 0 0 .5rem; font-weight: 700; color: var(--deep-pink); }
+nav.toc ol { margin: 0; padding-left: 1.3rem; }
+nav.toc li { margin: .15rem 0; }
+nav.toc a { color: var(--text); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--deep-pink); text-decoration: underline; }
+
+main {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 2.5rem 3rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+main > * { max-width: 80ch; }
+main > table, main > .table-wrap, main > pre { max-width: 100%; }
+
+/* ===========================================================
+   TYPOGRAPHY
+   =========================================================== */
+h1 {
+  color: var(--deep-pink);
+  text-align: center;
+  font-size: 2.8em;
+  line-height: 1.25;
+  border-bottom: 4px solid var(--hot-pink);
+  padding-bottom: .5rem;
+  margin: 0 auto 1rem;
+  max-width: none;
+}
+.subtitle { text-align: center; color: var(--muted); margin: 0 auto 2rem; max-width: 60ch; }
+
+h2 {
+  color: var(--medium-purple);
+  font-size: 2em;
+  line-height: 1.3;
+  border-left: 6px solid var(--hot-pink);
+  background: linear-gradient(90deg, var(--light-purple), transparent);
+  padding: .4rem 1rem;
+  margin: 2.5rem 0 1rem;
+  border-radius: 0 8px 8px 0;
+  max-width: none;
+}
+
+h3 {
+  color: var(--deep-pink);
+  font-size: 1.5em;
+  border-bottom: 2px dashed var(--plum);
+  padding-bottom: .25rem;
+  margin: 2rem 0 .8rem;
+}
+
+h4 {
+  display: inline-block;
+  color: var(--dark-purple);
+  background: var(--plum);
+  font-size: 1.25em;
+  padding: .15rem .7rem;
+  border-radius: 6px;
+  margin: 1.4rem 0 .5rem;
+}
+:root[data-theme="dark"] h4 { color: #E6EEF6; }
+
+p, li { overflow-wrap: anywhere; }
+a { color: var(--deep-pink); }
+strong { color: var(--dark-purple); }
+:root[data-theme="dark"] strong { color: #E6EEF6; }
+
+.highlight-pink {
+  background: var(--hot-pink);
+  color: #fff;
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.highlight-purple {
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  border: 1px solid var(--medium-purple);
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .highlight-pink { color: #0E131A; }
+
+hr {
+  border: 0;
+  height: 3px;
+  margin: 3rem 0;
+  background: linear-gradient(90deg, transparent, var(--hot-pink), var(--medium-purple), transparent);
+  max-width: none;
+}
+
+/* ===========================================================
+   CODE & TABLES
+   =========================================================== */
+code {
+  font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .92em;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1.1rem 1.3rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+  border-left: 4px solid var(--hot-pink);
+}
+pre code { background: none; color: inherit; padding: 0; }
+.c-comment { color: #9AA8B8; font-style: italic; }
+.c-key { color: var(--hot-pink); }
+.c-str { color: #9FD9A8; }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95em; }
+th, td { border: 1px solid var(--plum); padding: .55rem .75rem; text-align: left; vertical-align: top; }
+th { background: var(--medium-purple); color: #fff; }
+:root[data-theme="dark"] th { color: #0E131A; }
+tr:nth-child(even) td { background: var(--light-purple); }
+
+/* ===========================================================
+   REQUIRED BOX CLASSES
+   =========================================================== */
+.info-box, .tip-box, .warning-box, .danger-box,
+.analogy-box, .example-box, .remember-box, .deliverable-box, .note-box {
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 6px solid;
+}
+.info-box > :first-child, .tip-box > :first-child, .warning-box > :first-child,
+.danger-box > :first-child, .analogy-box > :first-child, .example-box > :first-child,
+.remember-box > :first-child, .deliverable-box > :first-child, .note-box > :first-child { margin-top: 0; }
+.info-box > :last-child, .tip-box > :last-child, .warning-box > :last-child,
+.danger-box > :last-child, .analogy-box > :last-child, .example-box > :last-child,
+.remember-box > :last-child, .deliverable-box > :last-child, .note-box > :last-child { margin-bottom: 0; }
+
+.box-title { display: block; font-weight: 700; margin-bottom: .35rem; }
+
+.info-box       { background: var(--info-bg);   border-color: var(--info); }
+.info-box .box-title { color: var(--info); }
+.tip-box        { background: var(--tip-bg);    border-color: var(--tip); }
+.tip-box .box-title { color: var(--tip); }
+.warning-box    { background: var(--warn-bg);   border-color: var(--warn); }
+.warning-box .box-title { color: var(--warn); }
+.danger-box     { background: var(--danger-bg); border-color: var(--danger); }
+.danger-box .box-title { color: var(--danger); }
+.analogy-box    { background: var(--very-light-pink); border-color: var(--hot-pink); border-style: solid dashed dashed solid; border-width: 1px 1px 1px 6px; }
+:root[data-theme="dark"] .analogy-box { background: #18222F; }
+.analogy-box .box-title { color: var(--deep-pink); }
+.example-box    { background: var(--light-purple); border-color: var(--medium-purple); }
+.example-box .box-title { color: var(--medium-purple); }
+.remember-box   { background: linear-gradient(135deg, var(--light-purple), var(--very-light-pink)); border-color: var(--deep-pink); text-align: center; font-weight: 600; }
+.deliverable-box { background: var(--surface); border: 2px solid var(--medium-purple); border-left-width: 6px; }
+.deliverable-box .box-title { color: var(--medium-purple); }
+.note-box       { background: transparent; border-color: var(--plum); color: var(--muted); font-size: .95em; }
+
+.prompt-line {
+  display: inline-block;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: Consolas, 'Courier New', monospace;
+  padding: .2rem .7rem;
+  border-radius: 6px;
+}
+
+/* ===========================================================
+   THEME TOGGLE
+   =========================================================== */
+.theme-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 14px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--medium-purple);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { border-color: var(--hot-pink); }
+.theme-toggle:focus-visible, a:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 3px; }
+.theme-toggle .swatch {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: linear-gradient(135deg, #1A222E 50%, #4FA3D1 50%);
+  border: 1px solid var(--muted);
+}
+:root[data-theme="dark"] .theme-toggle .swatch { background: linear-gradient(135deg, #FFF0F5 50%, #FF69B4 50%); }
+
+/* ===========================================================
+   RESPONSIVE
+   =========================================================== */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; padding: 1rem; }
+  nav.toc { position: static; max-height: none; }
+  main { padding: 1.75rem 1.4rem; }
+  h1 { font-size: 2.1em; margin-top: 2.5rem; }
+  h2 { font-size: 1.6em; }
+  h3 { font-size: 1.3em; }
+  h4 { font-size: 1.1em; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.75em; }
+  main { padding: 1.25rem 1rem; }
+  .theme-toggle { padding: .45rem .8rem; font-size: .85em; }
+}
+@media print {
+  .theme-toggle, nav.toc { display: none; }
+  .layout { display: block; }
+  main { box-shadow: none; }
+}
+
+/* ===========================================================
+   DAY NOTES EXTRAS: header meta, OS tabs, syntax tokens,
+   diagrams, checklists, self-check questions
+   =========================================================== */
+.day-meta {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem;
+  margin: 0 auto 2rem; max-width: none;
+}
+.day-meta span {
+  border: 1px solid var(--plum); border-radius: 999px;
+  padding: .15rem .8rem; font-size: .9em; color: var(--muted); background: var(--surface);
+}
+
+.part-label { color: var(--muted); font-weight: 600; font-size: .95em; margin: 2.5rem 0 -.6rem; }
+
+/* OS tabs */
+.os-tabs { margin: 1rem 0 1.5rem; max-width: 100%; }
+.os-tablist { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 2px solid var(--plum); }
+.os-tablist button {
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: transparent; color: var(--muted);
+  border: 2px solid transparent; border-bottom: none;
+  border-radius: 8px 8px 0 0; padding: .45rem 1rem; cursor: pointer; margin-bottom: -2px;
+}
+.os-tablist button[aria-selected="true"] {
+  background: var(--surface); color: var(--deep-pink);
+  border-color: var(--plum); border-bottom: 2px solid var(--surface);
+}
+.os-tablist button:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 2px; }
+.os-panel { padding: 1rem .2rem 0; }
+.os-panel[hidden] { display: none; }
+
+/* Prism token colours driven by theme variables */
+pre[class*="language-"] .token.comment { color: #9AA8B8; font-style: italic; }
+pre[class*="language-"] .token.string { color: #9FD9A8; }
+pre[class*="language-"] .token.keyword,
+pre[class*="language-"] .token.function { color: var(--hot-pink); }
+pre[class*="language-"] .token.property,
+pre[class*="language-"] .token.key,
+pre[class*="language-"] .token.attr-name { color: #F2C879; }
+pre[class*="language-"] .token.number,
+pre[class*="language-"] .token.boolean { color: #C9A7F5; }
+pre[class*="language-"] .token.operator,
+pre[class*="language-"] .token.punctuation { color: #B9C3CF; }
+pre[class*="language-"] .token.variable { color: #8FD3F4; }
+:root[data-theme="dark"] pre[class*="language-"] .token.keyword,
+:root[data-theme="dark"] pre[class*="language-"] .token.function { color: #6CB8E6; }
+
+.code-caption { font-size: .88em; color: var(--muted); margin: -.6rem 0 1rem; }
+
+/* Diagram */
+.diagram { overflow-x: auto; margin: 1.25rem 0; max-width: 100%; }
+.diagram svg { min-width: 620px; width: 100%; height: auto; display: block; }
+.diagram .node { fill: var(--light-purple); stroke: var(--medium-purple); stroke-width: 2; }
+.diagram .node-accent { fill: var(--very-light-pink); stroke: var(--hot-pink); stroke-width: 2; }
+.diagram text { fill: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.diagram .arrow { stroke: var(--medium-purple); stroke-width: 2; fill: none; }
+.diagram .arrowhead { fill: var(--medium-purple); }
+:root[data-theme="dark"] .diagram .node-accent { fill: #18222F; }
+
+/* Checklists */
+ul.checklist { list-style: none; padding-left: 0; }
+ul.checklist li { padding-left: 2rem; position: relative; margin: .35rem 0; }
+ul.checklist li::before {
+  content: ""; position: absolute; left: .2rem; top: .45em;
+  width: 1rem; height: 1rem; border: 2px solid var(--medium-purple); border-radius: 4px;
+}
+
+/* Self-check */
+details.self-check {
+  border: 1px solid var(--plum); border-radius: 8px; padding: .6rem 1rem; margin: .6rem 0;
+  background: var(--surface);
+}
+details.self-check summary { cursor: pointer; font-weight: 600; color: var(--dark-purple); }
+:root[data-theme="dark"] details.self-check summary { color: #E6EEF6; }
+details.self-check[open] summary { margin-bottom: .4rem; }
+
+.status-pending { color: var(--warn); font-weight: 700; }
+
+.concept { margin-bottom: 1rem; }
+@media (max-width: 960px) { .layout { padding-top: 4.2rem; } }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+  <span class="swatch" aria-hidden="true"></span>
+  <span id="themeLabel">Dark mode</span>
+</button>
+
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mission">Today’s mission</a></li>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#c-cloud">Cloud computing</a></li>
+    <li><a href="#c-cli">AWS CLI v2</a></li>
+    <li><a href="#c-terraform">Terraform</a></li>
+    <li><a href="#c-git">Git and GitHub</a></li>
+    <li><a href="#c-vscode">VS Code + Terraform extension</a></li>
+    <li><a href="#c-precommit">pre-commit</a></li>
+    <li><a href="#c-tflint">TFLint</a></li>
+    <li><a href="#self-check">Check your understanding</a></li>
+    <li><a href="#install">Install your tools</a></li>
+    <li><a href="#portal">Sandbox access check</a></li>
+    <li><a href="#skillbuilder">Skill Builder</a></li>
+    <li><a href="#external">Videos and reading</a></li>
+    <li><a href="#repo">GitHub repository</a></li>
+    <li><a href="#git">Git workflow: PR 1</a></li>
+    <li><a href="#exam">Book your exam</a></li>
+    <li><a href="#cost">Cost check</a></li>
+    <li><a href="#readme">Daily documentation</a></li>
+    <li><a href="#done">End of day</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<h1>Week 1, Day 1</h1>
+<p class="subtitle">Tooling and foundations: installing your toolchain, understanding what each tool is for, and creating your training repository.</p>
+<div class="day-meta">
+  <span>Cloud Associate Training</span>
+  <span>Region: eu-west-2 (London)</span>
+  <span>About 5 hours</span>
+  <span>Sandbox spend: none expected</span>
+</div>
+
+<!-- =========================================================== PART A -->
+<p class="part-label">Part A</p>
+<h2 id="mission">Today’s mission</h2>
+
+<h3>Today’s objective</h3>
+<p>Install every tool you will use for the next eight weeks, understand what each one does and how they fit together, create your training repository, and open your first pull request. You will also start the cloud concepts part of AWS Cloud Practitioner Essentials and book your exam.</p>
+
+<h3>Why we’re doing this</h3>
+<p>Week 1 core task 1 asks you to install AWS CLI v2, Terraform, Git, VS Code with the HashiCorp Terraform extension, pre-commit and TFLint, and to record each version in your README. Task 3 asks you to create your repository and make your first change through a pull request reviewed by a peer. Task 7 asks you to book the Cloud Practitioner exam. Doing the repository and pull request today means a colleague has time to review it before Friday.</p>
+
+<h3>What I will understand by the end</h3>
+<ul>
+  <li>What cloud computing is, its six advantages, and the three deployment models</li>
+  <li>What each tool in the toolchain does, and why a cloud team needs it</li>
+  <li>How the tools connect: from writing code in VS Code to a change landing in AWS</li>
+  <li>How a branch and a pull request work</li>
+</ul>
+
+<h3>What I will build or configure</h3>
+<ul>
+  <li>A working toolchain with verified versions</li>
+  <li>An SSH key linked to GitHub</li>
+  <li>Your training repository, cloned locally</li>
+  <li>A confirmed sign-in to your sandbox through the AWS access portal</li>
+</ul>
+
+<h3>What I will add to GitHub</h3>
+<ul>
+  <li><code>README.md</code> with a programme overview and your tool versions table</li>
+  <li><code>.gitignore</code> meeting the programme standard</li>
+  <li>Pull request 1, with a peer requested as reviewer</li>
+</ul>
+
+<h3>Estimated time</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Activity</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Read Part B study notes</td><td>60 min</td></tr>
+    <tr><td>Pre-flight checks and tool installation</td><td>90 to 120 min</td></tr>
+    <tr><td>Sandbox access check in the browser</td><td>10 min</td></tr>
+    <tr><td>Skill Builder: cloud concepts</td><td>60 to 90 min</td></tr>
+    <tr><td>GitHub repository, SSH key and pull request 1</td><td>45 to 60 min</td></tr>
+    <tr><td>Book the Cloud Practitioner exam</td><td>15 to 20 min</td></tr>
+    <tr><td>Daily log</td><td>15 min</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>About 5 to 6 hours</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>AWS budget impact</h3>
+<div class="tip-box">
+  <span class="box-title">No additional sandbox spend expected</span>
+  <p>Today you install software locally, use Skill Builder (its own environment) and sign in to the console without creating anything. Nothing you do today creates an AWS resource.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART B -->
+<p class="part-label">Part B</p>
+<h2 id="big-picture">The big picture: how the toolchain fits together</h2>
+
+<p>Before looking at each tool, see how they connect. Every change you make in this programme follows the same path.</p>
+
+<div class="diagram" role="img" aria-label="Diagram: you write Terraform in VS Code, pre-commit checks it with terraform fmt, terraform validate and TFLint, Git records it, GitHub holds it for review through a pull request, and Terraform uses your SSO credentials from the AWS CLI profile to create resources in your sandbox in eu-west-2.">
+<svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <!-- top row: code path -->
+  <rect class="node" x="10" y="20" width="160" height="70" rx="10"/>
+  <text x="90" y="50" text-anchor="middle">VS Code</text>
+  <text class="small" x="90" y="70" text-anchor="middle">you write .tf files</text>
+
+  <rect class="node" x="220" y="20" width="170" height="70" rx="10"/>
+  <text x="305" y="50" text-anchor="middle">pre-commit</text>
+  <text class="small" x="305" y="70" text-anchor="middle">fmt · validate · TFLint</text>
+
+  <rect class="node" x="440" y="20" width="150" height="70" rx="10"/>
+  <text x="515" y="50" text-anchor="middle">Git</text>
+  <text class="small" x="515" y="70" text-anchor="middle">records commits</text>
+
+  <rect class="node" x="640" y="20" width="170" height="70" rx="10"/>
+  <text x="725" y="50" text-anchor="middle">GitHub</text>
+  <text class="small" x="725" y="70" text-anchor="middle">pull request + review</text>
+
+  <path class="arrow" d="M170,55 L218,55" marker-end="url(#ah)"/>
+  <path class="arrow" d="M390,55 L438,55" marker-end="url(#ah)"/>
+  <path class="arrow" d="M590,55 L638,55" marker-end="url(#ah)"/>
+
+  <!-- bottom row: deploy path -->
+  <rect class="node" x="10" y="200" width="160" height="70" rx="10"/>
+  <text x="90" y="230" text-anchor="middle">Terraform</text>
+  <text class="small" x="90" y="250" text-anchor="middle">plan · apply · destroy</text>
+
+  <rect class="node" x="250" y="200" width="200" height="70" rx="10"/>
+  <text x="350" y="230" text-anchor="middle">AWS CLI SSO profile</text>
+  <text class="small" x="350" y="250" text-anchor="middle">temporary credentials</text>
+
+  <rect class="node-accent" x="530" y="200" width="280" height="70" rx="10"/>
+  <text x="670" y="230" text-anchor="middle">Your AWS sandbox</text>
+  <text class="small" x="670" y="250" text-anchor="middle">eu-west-2 (London)</text>
+
+  <path class="arrow" d="M90,90 L90,198" marker-end="url(#ah)"/>
+  <text class="small" x="100" y="150">same files you ran from</text>
+  <path class="arrow" d="M170,235 L248,235" marker-end="url(#ah)"/>
+  <path class="arrow" d="M450,235 L528,235" marker-end="url(#ah)"/>
+</svg>
+</div>
+
+<p>The top row is how <span class="highlight-purple">code</span> moves: you write it, it gets checked, recorded and reviewed. The bottom row is how <span class="highlight-pink">infrastructure</span> gets created: Terraform reads your code and uses your SSO credentials to call AWS. Today you install everything on both rows. Day 2 connects the SSO profile; Day 3 runs Terraform for real.</p>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: cloud -->
+<h2 id="c-cloud">Concept 1: Cloud computing</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Cloud computing means renting IT resources (servers, storage, databases, networking and software) over the internet, when you need them, and paying only for what you use. AWS owns and runs the data centres; you request what you need through a website, a command line or code.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Before the cloud, a company that needed servers had to buy them, wait weeks for delivery, find space, power and cooling, then guess how many it would need in two years. Guess too few and the website falls over on a busy day. Guess too many and expensive machines sit idle. Cloud computing removes the guessing and the upfront spend.</p>
+
+<h4>3. How does it work?</h4>
+<p>AWS builds huge data centres around the world and splits their capacity between millions of customers. When you ask for a server, AWS carves out a virtual one on its hardware within minutes. When you delete it, the capacity goes back into the pool and you stop paying. Every action is an API call, which is why tools like the AWS CLI and Terraform can do the same things you can do in the console.</p>
+
+<p>AWS describes <strong>six advantages</strong> of cloud computing:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Advantage</th><th>In plain words</th></tr></thead>
+  <tbody>
+    <tr><td>Trade fixed expense for variable expense</td><td>No big upfront purchase. Pay as you use.</td></tr>
+    <tr><td>Benefit from massive economies of scale</td><td>AWS buys in enormous bulk, so prices per unit are lower than you could get alone.</td></tr>
+    <tr><td>Stop guessing capacity</td><td>Scale up or down in minutes instead of planning years ahead.</td></tr>
+    <tr><td>Increase speed and agility</td><td>New resources in minutes, not weeks, so experiments are cheap.</td></tr>
+    <tr><td>Stop spending money running and maintaining data centres</td><td>Spend effort on your product, not on racking servers.</td></tr>
+    <tr><td>Go global in minutes</td><td>Deploy close to users anywhere AWS has a Region.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>There are three <strong>deployment models</strong>:</p>
+<ul>
+  <li><strong>Cloud (all-in):</strong> everything runs in the cloud.</li>
+  <li><strong>Hybrid:</strong> some systems stay in the company’s own data centre and connect to cloud systems. Common in banks and government, where older systems can’t move easily.</li>
+  <li><strong>On-premises (private cloud):</strong> cloud-style tools run on hardware the company owns.</li>
+</ul>
+
+<p>And three <strong>service models</strong>, which describe how much AWS manages for you:</p>
+<ul>
+  <li><strong>IaaS</strong> (Infrastructure as a Service): you get raw building blocks such as a virtual server (Amazon EC2). You manage the operating system upwards.</li>
+  <li><strong>PaaS</strong> (Platform as a Service): AWS runs the platform and you bring your code or data (for example Amazon RDS runs the database engine for you).</li>
+  <li><strong>SaaS</strong> (Software as a Service): finished software you just use, such as email in a browser.</li>
+</ul>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Owning a car versus using a car club</span>
+  <p>Owning a car means a big upfront payment, insurance, servicing and a parking space, even on days you don’t drive. A car club lets you book a car for two hours, pay for two hours, and pick a van instead when you’re moving house. The club owns hundreds of cars, so it gets better deals than you would alone.</p>
+  <p>The service models fit too. Hiring a car and driving it yourself is IaaS. A taxi, where you only choose the destination, is PaaS. A bus, where the route and the vehicle are fixed and you just ride, is SaaS.</p>
+</div>
+<p>Where the analogy stops working: a car club still has limited cars. AWS capacity is so large that, for most customers, it behaves as if it were unlimited, though account quotas still apply.</p>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Every service you build in this programme is an example: an S3 bucket this week, a VPC in week 3, an Auto Scaling group in week 4. Your sandbox is your “car club membership”, with guardrails your organisation has set.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Clients and colleagues will ask why they should move something to AWS, or why a bill went up. Being able to explain the six advantages, and their limits, in plain language is part of the role. It is also the first domain of the Cloud Practitioner exam.</p>
+
+<h4>7. Practical example</h4>
+<p>A retailer’s website gets ten times its normal traffic on Black Friday. On-premises, it would need to own enough servers for that one day all year round. In AWS, an Auto Scaling group (week 4) adds servers on the day and removes them afterwards. The retailer pays for the extra servers for a few days, not twelve months.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li><strong>Assuming cloud is always cheaper.</strong> It is cheaper when you switch things off. Idle resources still cost money, which is why the programme asks you to destroy costly resources every day.</li>
+  <li><strong>Mixing up deployment models and service models.</strong> Deployment models are about <em>where</em> things run. Service models are about <em>who manages what</em>.</li>
+  <li><strong>Learning the six advantages as a list.</strong> The exam uses scenarios. Practise matching a story to an advantage instead.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Cloud is a car club for computers: book it, use it, give it back, pay for the time.</div>
+</div>
+
+<div class="warning-box">
+  <span class="box-title">CONCEPTS.md must be in your own words</span>
+  <p>The brief asks for <code>CONCEPTS.md</code> in your own words, no more than one page. Use these notes to understand, then close them and write from memory. Your buddy will be able to tell.</p>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: CLI -->
+<h2 id="c-cli">Concept 2: The AWS CLI v2</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>The AWS Command Line Interface is a program you run in a terminal to talk to AWS. Instead of clicking through the console, you type commands such as <code>aws s3 ls</code>. Version 2 is the current major version and the one the programme requires.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Clicking is slow, hard to repeat, and impossible to put in a script. A command can be saved, shared, run a hundred times and reviewed. The CLI also handles signing in with IAM Identity Center (SSO), which Terraform then reuses.</p>
+
+<h4>3. How does it work?</h4>
+<ol>
+  <li>You type a command: <code>aws &lt;service&gt; &lt;action&gt; [options]</code>.</li>
+  <li>The CLI works out <strong>who you are</strong> (credentials) and <strong>where</strong> to send the request (Region), using a named <strong>profile</strong> from <code>~/.aws/config</code>.</li>
+  <li>It signs the request with those credentials and sends it to the AWS API endpoint for that service and Region.</li>
+  <li>AWS checks permissions, does the work, and returns JSON, which the CLI prints.</li>
+</ol>
+<p>Version 2 ships as a single installer with everything bundled, including its own Python, so you don’t install it with <code>pip</code>. It also has built-in support for SSO sign-in (<code>aws configure sso</code>, <code>aws sso login</code>), which you will use on Day 2.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A phone call versus visiting the counter</span>
+  <p>The console is walking into a bank and talking to the cashier: friendly and visual, but slow, and you can’t send someone else with exactly the same request. The CLI is phoning the bank with your account number and security answer: fast, precise and repeatable. Your <strong>profile</strong> is the card in your wallet that says which account you’re calling about.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Everything in the console is an API call underneath. The CLI calls the same APIs directly. Your smoke test on Day 4 is a script full of CLI commands, one per service.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>You will use the CLI to check what exists, debug permissions (<code>aws sts get-caller-identity</code> is the first thing engineers run when something says <code>AccessDenied</code>), and script quick checks. It is also how you sign in before running Terraform.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash"># List buckets in the sandbox, using a named profile
+aws s3 ls --profile sandbox
+
+# Ask AWS "who am I?" (Day 2)
+aws sts get-caller-identity --profile sandbox</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li><strong>Installing version 1</strong> with <code>pip install awscli</code>. Always check <code>aws --version</code> starts with <code>aws-cli/2</code>.</li>
+  <li><strong>Forgetting <code>--profile</code></strong> and running against the wrong account, or getting “Unable to locate credentials”.</li>
+  <li><strong>Creating access keys.</strong> The programme forbids IAM users and long-lived keys. SSO only.</li>
+  <li><strong>Wrong Region.</strong> Everything in this programme is <code>eu-west-2</code>. A resource “missing” in the console is often just in another Region.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">The CLI is the phone line to AWS. The profile says which account and which voice you’re using.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: Terraform -->
+<h2 id="c-terraform">Concept 3: Terraform</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Terraform is an <strong>Infrastructure as Code</strong> tool made by HashiCorp. You describe the infrastructure you want in text files (ending <code>.tf</code>), and Terraform creates, updates or deletes real resources so they match what you wrote.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Building infrastructure by clicking has three problems: nobody can see exactly what was done, it can’t be repeated reliably, and it can’t be reviewed before it happens. Terraform makes infrastructure a set of files you can version in Git, review in a pull request, and rebuild identically.</p>
+
+<h4>3. How does it work?</h4>
+<p>Terraform is <strong>declarative</strong>: you describe the end result (“a bucket with versioning on”), not the steps to get there. It works in four commands, which you will run on Day 3:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>terraform init</code></td><td>Prepares the folder and downloads the <strong>providers</strong> it needs (plugins that know how to talk to AWS).</td></tr>
+    <tr><td><code>terraform plan</code></td><td>Compares your code with what Terraform last recorded and with the real world, then shows what it <em>would</em> change. Nothing changes yet.</td></tr>
+    <tr><td><code>terraform apply</code></td><td>Shows the plan again, asks you to confirm, then makes the changes.</td></tr>
+    <tr><td><code>terraform destroy</code></td><td>Deletes everything this configuration created.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Terraform remembers what it created in a <strong>state file</strong> (<code>terraform.tfstate</code>). State links each block in your code to a real resource ID in AWS. That file can contain sensitive values, which is why the programme says never to commit it. Week 2 moves state into S3.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">An architect’s drawing and a site manager</span>
+  <p>Your <code>.tf</code> files are the architect’s drawing of the finished house. Terraform is the site manager. You don’t tell the site manager “lay brick 1, then brick 2”; you hand over the drawing. Before building, the site manager walks the site and gives you a list: “I need to add a window, move a door, and knock down the shed” (that’s <code>plan</code>). You approve, they build (<code>apply</code>). The site manager’s notebook of what was built and where is the <strong>state file</strong>. Lose the notebook and they no longer know the house is theirs.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>The AWS provider (<code>hashicorp/aws</code>) translates each Terraform resource into AWS API calls, the same calls the CLI makes. It finds credentials by reading the same <code>~/.aws/config</code> profile the CLI uses. So once your SSO profile works on Day 2, Terraform can use it too.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>The programme rule is “deploy everything with Terraform”. In client work, infrastructure changes go through code and pull requests, with the <code>plan</code> output pasted into the PR so reviewers can see exactly what will change.</p>
+
+<h4>7. Practical example</h4>
+<p>A preview of what you’ll write on Day 3. Read it, don’t run it yet:</p>
+<pre><code class="language-hcl">provider "aws" {
+  region  = "eu-west-2"
+  profile = "sandbox"
+}
+
+resource "aws_s3_bucket" "example" {
+  bucket = "my-unique-bucket-name"
+}</code></pre>
+<p class="code-caption">Two blocks: which cloud and account to use, and one resource to create.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li><strong>Not reading the plan.</strong> The plan tells you if Terraform will <em>destroy</em> something. Always read it before typing <code>yes</code>.</li>
+  <li><strong>Committing state files</strong> to Git. Your <code>.gitignore</code> today prevents this.</li>
+  <li><strong>Changing resources in the console</strong> after Terraform created them. Terraform’s next plan will try to undo your change. This is called <strong>drift</strong>.</li>
+  <li><strong>Forgetting to destroy.</strong> Resources keep costing money until deleted.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Code is the drawing, plan is the to-do list, apply is building, state is the site notebook.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: Git -->
+<h2 id="c-git">Concept 4: Git and GitHub</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p><strong>Git</strong> is a version control system: it records snapshots of your files over time, so you can see what changed, who changed it and why, and go back if needed. <strong>GitHub</strong> is a website that hosts Git repositories and adds collaboration features: pull requests, reviews, branch protection and automation (GitHub Actions).</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Without version control, people email files called <code>final_v2_REAL.tf</code> and overwrite each other’s work. Git gives every change a clear history. GitHub lets a team agree on changes before they become official.</p>
+
+<h4>3. How does it work?</h4>
+<ul>
+  <li>A <strong>repository</strong> (repo) is a project folder that Git tracks.</li>
+  <li>A <strong>commit</strong> is a saved snapshot with a message explaining the change.</li>
+  <li>A <strong>branch</strong> is a separate line of work. <code>main</code> is the official version; you make changes on a short-lived branch such as <code>docs/week-01-readme</code>.</li>
+  <li>You <strong>push</strong> your branch to GitHub and open a <strong>pull request</strong> (PR): “please review these changes and merge them into <code>main</code>”.</li>
+  <li>A reviewer approves, and the branch is <strong>merged</strong>.</li>
+  <li><strong>Branch protection</strong> (Day 2) makes GitHub refuse direct pushes to <code>main</code> and require an approval first.</li>
+</ul>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Drafting a document with tracked changes</span>
+  <p><code>main</code> is the published version of a company handbook. You never edit it directly. You make a copy (branch), make your edits (commits), then send it to a colleague: “here are my tracked changes, can you check them?” (pull request). Once they approve, the changes go into the official handbook (merge). Git keeps every previous version in the filing cabinet forever.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Your Terraform lives in Git, so your AWS infrastructure has a full history. In week 7 a GitHub Actions pipeline will run <code>terraform plan</code> automatically on every pull request, signing in to AWS with OIDC instead of stored keys.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>From week 5 you share a team repository. Your manager and colleagues will read your repo to see your progress, so clean commits and clear PR descriptions are part of how your work is judged.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash">git switch -c docs/week-01-readme   # start a branch
+git add README.md                   # choose what goes in the snapshot
+git commit -m "docs(week-01): add tool versions"
+git push -u origin docs/week-01-readme
+# then open a pull request on GitHub</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li><strong>Committing a secret.</strong> Deleting it in a later commit doesn’t remove it from history. Prevent it with <code>.gitignore</code> and care.</li>
+  <li><strong>Working directly on <code>main</code>.</strong> Always branch first.</li>
+  <li><strong>Huge commits</strong> with messages like “stuff”. Keep commits small and focused.</li>
+  <li><strong>Mixing up Git and GitHub.</strong> Git runs on your laptop; GitHub is the shared website.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Branch to change it, commit to save it, PR to ask, merge to publish.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: VS Code -->
+<h2 id="c-vscode">Concept 5: VS Code and the HashiCorp Terraform extension</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Visual Studio Code is a free code editor. The HashiCorp Terraform extension (ID <code>hashicorp.terraform</code>) teaches it to understand Terraform: colour-coding, auto-complete for resource names and arguments, error underlining and formatting.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Terraform has thousands of resource types and arguments. Nobody remembers them all. The extension suggests valid options as you type and shows mistakes before you even run Terraform.</p>
+
+<h4>3. How does it work?</h4>
+<p>The extension runs a background program called the Terraform language server (<code>terraform-ls</code>). It reads the folder you have open, downloads schema information about providers, and feeds suggestions and errors back into the editor.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Spell-check that knows the dictionary of AWS</span>
+  <p>Writing Terraform in a plain text editor is like writing a letter on a typewriter. VS Code with the extension is a word processor whose spell-checker knows every AWS resource name and argument.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>When you type <code>resource "aws_s3_</code>, the extension lists every S3-related resource in the AWS provider. Hovering over an argument shows its documentation.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>It is the standard editor in most cloud teams, and live demos in your buddy session will happen in it.</p>
+
+<h4>7. Practical example</h4>
+<p>Turn on <strong>Format on Save</strong> so your Terraform is formatted every time you save, which keeps pre-commit happy. You’ll set this up in the install section below.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li><strong>Opening a single file instead of a folder.</strong> The language server works per folder; open the repository folder.</li>
+  <li><strong>On Windows with WSL:</strong> opening files from the Windows side instead of through the WSL extension, which causes slow performance and “command not found” errors.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">VS Code is the desk. The Terraform extension is the expert sitting beside you.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: pre-commit -->
+<h2 id="c-precommit">Concept 6: pre-commit</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>pre-commit is a tool that runs automatic checks on your files every time you type <code>git commit</code>. If a check fails, the commit is stopped until you fix it.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Reviewers shouldn’t waste time pointing out messy formatting or syntax errors. pre-commit catches those on your laptop before anyone else sees them.</p>
+
+<h4>3. How does it work?</h4>
+<ol>
+  <li>You list the checks (called <strong>hooks</strong>) in a file named <code>.pre-commit-config.yaml</code> in your repository.</li>
+  <li>You run <code>pre-commit install</code> once per clone. This puts a small script in <code>.git/hooks/</code> that Git runs before every commit.</li>
+  <li>When you commit, pre-commit runs each hook on the files you changed. For this programme you need at least <code>terraform fmt</code>, <code>terraform validate</code> and <code>tflint</code>, provided by the <code>pre-commit-terraform</code> hook collection.</li>
+  <li>If any hook fails or changes a file, the commit stops. You review, <code>git add</code> again, and commit again.</li>
+</ol>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">The airport security check</span>
+  <p>Before you board (commit), you go through security (hooks). If they find a problem, you don’t board until it’s sorted. Better to find it there than in the air (in production).</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Broken Terraform that reaches <code>main</code> may fail mid-apply and leave half-built resources. pre-commit lowers the chance of that.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>It is part of the repository standard you must meet by Friday. On Day 2 you’ll write the config and prove the hooks run.</p>
+
+<h4>7. Practical example</h4>
+<p>A preview of Day 2’s output when a hook catches badly formatted Terraform:</p>
+<pre><code class="language-bash">Terraform fmt............................................................Failed
+- hook id: terraform_fmt
+- files were modified by this hook</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li><strong>Forgetting <code>pre-commit install</code></strong> after cloning, so nothing runs.</li>
+  <li><strong>Bypassing with <code>git commit --no-verify</code>.</strong> It works, which is why teams also run the same checks in CI (stretch task this week, core in week 7).</li>
+  <li><strong>On Windows without WSL:</strong> the Terraform hooks are shell scripts and may not run. See the install section.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">No boarding without passing security.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept: TFLint -->
+<h2 id="c-tflint">Concept 7: TFLint</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>TFLint is a <strong>linter</strong> for Terraform: it reads your code and flags likely mistakes and bad practice that Terraform itself would accept.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Terraform has two built-in checks, and neither catches everything:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Check</th><th>What it looks at</th><th>Example of what it misses</th></tr></thead>
+  <tbody>
+    <tr><td><code>terraform fmt</code></td><td>Layout only: spacing, indentation, alignment</td><td>Everything about meaning</td></tr>
+    <tr><td><code>terraform validate</code></td><td>Syntax and internal consistency</td><td>A misspelt EC2 instance type such as <code>t3.mirco</code> is just a string to it</td></tr>
+    <tr><td><code>tflint</code></td><td>Best practice and, with the AWS plugin, provider-specific errors</td><td>Catches the instance type, unused variables, missing version pins</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4>3. How does it work?</h4>
+<p>TFLint runs a set of <strong>rules</strong> over your files. Some rules are built in; others come from <strong>plugins</strong> such as the AWS ruleset. You list plugins in a <code>.tflint.hcl</code> file and download them with <code>tflint --init</code>. You’ll do that on Day 2.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Three proofreaders</span>
+  <p><code>fmt</code> checks the margins and font. <code>validate</code> checks the grammar. TFLint is the editor who knows the subject and says “that’s grammatically fine, but that product code doesn’t exist”.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>The AWS plugin knows valid instance types, Regions and other AWS-specific values, so it catches errors before AWS rejects them halfway through an apply.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>It is one of the three hooks your repository must run, and reviewers will expect lint-clean code in every PR.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash">tflint --init     # download plugins listed in .tflint.hcl
+tflint            # run the rules in the current folder</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Skipping <code>tflint --init</code>, then wondering why AWS rules never fire.</li>
+  <li>Thinking <code>validate</code> passing means the code is correct.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">fmt is neat, validate is legal, TFLint is sensible.</div>
+</div>
+
+<hr>
+
+<h2 id="self-check">Check your understanding</h2>
+<p>Answer in your head (or out loud) before opening each one. These are practice for the Friday “explain it” style.</p>
+
+<details class="self-check">
+  <summary>A start-up expects traffic to grow but has no idea how fast. Which advantage of cloud matters most?</summary>
+  <p><strong>Stop guessing capacity.</strong> They can scale up as traffic arrives instead of buying servers for a guess.</p>
+</details>
+<details class="self-check">
+  <summary>Why must you check <code>aws --version</code> after installing?</summary>
+  <p>To confirm it says <code>aws-cli/2…</code>. Version 1 lacks the modern SSO sign-in flow and isn’t what the programme expects.</p>
+</details>
+<details class="self-check">
+  <summary>What would happen if you ran <code>terraform apply</code> without reading the plan?</summary>
+  <p>You might approve a change that destroys or replaces something you meant to keep. The plan is your only preview.</p>
+</details>
+<details class="self-check">
+  <summary>Your Terraform passes <code>terraform validate</code>. Is it definitely correct?</summary>
+  <p>No. Validate checks syntax and consistency. TFLint and the plan can still reveal problems, and AWS itself can reject values at apply time.</p>
+</details>
+<details class="self-check">
+  <summary>Where do the hooks pre-commit runs come from, and what makes them run?</summary>
+  <p>They are listed in <code>.pre-commit-config.yaml</code>, and <code>pre-commit install</code> wires them into Git so they run on every <code>git commit</code>.</p>
+</details>
+
+<hr>
+
+<!-- =========================================================== PART D -->
+<p class="part-label">Part D</p>
+<h2 id="install">Install your tools</h2>
+
+<h3>Pre-flight checks</h3>
+<ul class="checklist">
+  <li>Do you have permission to install software on your work laptop? If installs are blocked, ask IT or your buddy how approved tools are installed (some organisations use a software centre).</li>
+  <li>Have about 3 GB of free disk space.</li>
+  <li>Know your laptop’s chip type. On macOS, Apple menu → About This Mac. On Linux or WSL, run <code>uname -m</code>: <code>x86_64</code> means Intel/AMD, <code>aarch64</code> or <code>arm64</code> means ARM.</li>
+</ul>
+
+<h3>Choose your operating system</h3>
+<p>Pick your system once below and every set of instructions on this page switches to match.</p>
+
+<div class="info-box">
+  <span class="box-title">Windows users: use WSL if you can</span>
+  <p>The <code>pre-commit-terraform</code> project recommends WSL (Windows Subsystem for Linux) with Ubuntu on Windows, because its hooks are shell scripts. Your smoke test on Day 4 is also a <code>.sh</code> script. WSL gives you a real Linux terminal inside Windows, so you then follow the Linux instructions. If WSL is blocked on your laptop, use the “Windows (native)” tab and tell your buddy.</p>
+</div>
+
+<div class="os-tabs" data-os-tabs>
+  <div class="os-tablist" role="tablist" aria-label="Operating system">
+    <button role="tab" data-os="wsl">Windows (WSL)</button>
+    <button role="tab" data-os="mac">macOS</button>
+    <button role="tab" data-os="linux">Linux (Ubuntu)</button>
+    <button role="tab" data-os="win">Windows (native)</button>
+  </div>
+
+  <div class="os-panel" role="tabpanel" data-os="wsl">
+    <h4>Step 0: Install WSL with Ubuntu</h4>
+    <p>Open <strong>PowerShell as Administrator</strong> (Start menu, type PowerShell, right-click, Run as administrator):</p>
+<pre><code class="language-powershell">wsl --install</code></pre>
+    <p>This installs WSL and Ubuntu. Restart when asked. Ubuntu then opens and asks you to create a Linux username and password (separate from your Windows login). Then update Ubuntu:</p>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt upgrade -y
+sudo apt install -y unzip curl gnupg software-properties-common</code></pre>
+    <p>Install <strong>VS Code on Windows</strong> (not inside Ubuntu) from the official site, then install the <strong>WSL</strong> extension in VS Code. From now on, open projects by typing <code>code .</code> inside your Ubuntu terminal.</p>
+    <p><strong>From here, follow the Linux (Ubuntu) steps below, run inside your Ubuntu terminal.</strong></p>
+  </div>
+
+  <div class="os-panel" role="tabpanel" data-os="mac" hidden>
+    <h4>Step 0: Homebrew</h4>
+    <p>Homebrew is the standard package manager for macOS. Check if you have it:</p>
+<pre><code class="language-bash">brew --version</code></pre>
+    <p>If that fails, install it using the command on the Homebrew website (brew.sh) and follow the “Next steps” it prints to add brew to your path.</p>
+  </div>
+
+  <div class="os-panel" role="tabpanel" data-os="linux" hidden>
+    <h4>Step 0: Update and prerequisites</h4>
+<pre><code class="language-bash">sudo apt update
+sudo apt install -y unzip curl gnupg software-properties-common</code></pre>
+  </div>
+
+  <div class="os-panel" role="tabpanel" data-os="win" hidden>
+    <h4>Step 0: winget</h4>
+    <p>Windows 10 and 11 include <code>winget</code>, a command-line installer. Open PowerShell and check:</p>
+<pre><code class="language-powershell">winget --version</code></pre>
+    <div class="warning-box"><p>Native Windows works for the AWS CLI, Terraform and Git, but pre-commit’s Terraform hooks and <code>.sh</code> scripts may not run reliably. Install Git for Windows (it includes Git Bash) and use Git Bash for those. Ask your buddy early if anything breaks.</p></div>
+  </div>
+</div>
+
+<h3>Tool 1: AWS CLI v2</h3>
+<div class="os-tabs" data-os-tabs>
+  <div class="os-tablist" role="tablist" aria-label="Operating system">
+    <button role="tab" data-os="wsl">Windows (WSL)</button>
+    <button role="tab" data-os="mac">macOS</button>
+    <button role="tab" data-os="linux">Linux (Ubuntu)</button>
+    <button role="tab" data-os="win">Windows (native)</button>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="wsl">
+    <p class="code-caption">Run these inside your Ubuntu (WSL) terminal.</p>
+<pre><code class="language-bash"># x86_64 (Intel/AMD). For ARM, replace x86_64 with aarch64 in the URL.
+cd /tmp
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip -q awscliv2.zip
+sudo ./aws/install
+rm -rf aws awscliv2.zip
+cd ~</code></pre>
+    <p class="code-caption">Downloads to a temporary folder, unzips, runs AWS’s installer, then cleans up.</p>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="mac" hidden>
+<pre><code class="language-bash">curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg"
+sudo installer -pkg AWSCLIV2.pkg -target /
+rm AWSCLIV2.pkg</code></pre>
+    <p class="code-caption">Downloads the official installer, installs it for all users, then tidies up.</p>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="linux" hidden>
+<pre><code class="language-bash"># x86_64 (Intel/AMD). For ARM, replace x86_64 with aarch64 in the URL.
+cd /tmp
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip -q awscliv2.zip
+sudo ./aws/install
+rm -rf aws awscliv2.zip
+cd ~</code></pre>
+    <p class="code-caption">Downloads to a temporary folder, unzips, runs AWS’s installer, then cleans up.</p>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="win" hidden>
+<pre><code class="language-powershell">msiexec.exe /i https://awscli.amazonaws.com/AWSCLIV2.msi</code></pre>
+    <p class="code-caption">Runs the official MSI installer. Close and reopen PowerShell afterwards.</p>
+  </div>
+</div>
+<p><strong>Verify:</strong></p>
+<pre><code class="language-bash">aws --version</code></pre>
+<p>Expected: a line starting <code>aws-cli/2.</code> followed by Python and OS details. If you see <code>aws-cli/1.</code>, an old version is first on your path; tell me and we’ll fix it.</p>
+
+<h3>Tool 2: Terraform</h3>
+<div class="os-tabs" data-os-tabs>
+  <div class="os-tablist" role="tablist" aria-label="Operating system">
+    <button role="tab" data-os="wsl">Windows (WSL)</button>
+    <button role="tab" data-os="mac">macOS</button>
+    <button role="tab" data-os="linux">Linux (Ubuntu)</button>
+    <button role="tab" data-os="win">Windows (native)</button>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="wsl">
+    <p class="code-caption">Run these inside your Ubuntu (WSL) terminal.</p>
+<pre><code class="language-bash"># Trust HashiCorp's signing key
+wget -O- https://apt.releases.hashicorp.com/gpg | \
+  sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+
+# Add HashiCorp's package repository
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | \
+  sudo tee /etc/apt/sources.list.d/hashicorp.list
+
+# Install
+sudo apt update &amp;&amp; sudo apt install -y terraform</code></pre>
+    <p class="code-caption">The key lets apt check packages really come from HashiCorp; the repository line tells apt where to find them.</p>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="mac" hidden>
+<pre><code class="language-bash">brew tap hashicorp/tap
+brew install hashicorp/tap/terraform</code></pre>
+    <p class="code-caption">Adds HashiCorp’s official Homebrew repository, then installs Terraform from it.</p>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="linux" hidden>
+<pre><code class="language-bash"># Trust HashiCorp's signing key
+wget -O- https://apt.releases.hashicorp.com/gpg | \
+  sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+
+# Add HashiCorp's package repository
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | \
+  sudo tee /etc/apt/sources.list.d/hashicorp.list
+
+# Install
+sudo apt update &amp;&amp; sudo apt install -y terraform</code></pre>
+    <p class="code-caption">The key lets apt check packages really come from HashiCorp; the repository line tells apt where to find them.</p>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="win" hidden>
+<pre><code class="language-powershell">winget install --id Hashicorp.Terraform -e</code></pre>
+    <p class="code-caption">If the ID isn’t found, run <code>winget search terraform</code> and use the HashiCorp entry.</p>
+  </div>
+</div>
+<p><strong>Verify:</strong></p>
+<pre><code class="language-bash">terraform version</code></pre>
+<p>Expected: <code>Terraform v1.x.y on &lt;platform&gt;</code>. A line saying a newer version is available is fine.</p>
+
+<h3>Tool 3: Git</h3>
+<div class="os-tabs" data-os-tabs>
+  <div class="os-tablist" role="tablist" aria-label="Operating system">
+    <button role="tab" data-os="wsl">Windows (WSL)</button>
+    <button role="tab" data-os="mac">macOS</button>
+    <button role="tab" data-os="linux">Linux (Ubuntu)</button>
+    <button role="tab" data-os="win">Windows (native)</button>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="wsl">
+    <p class="code-caption">Run these inside your Ubuntu (WSL) terminal.</p>
+<pre><code class="language-bash">sudo apt install -y git</code></pre>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="mac" hidden>
+<pre><code class="language-bash">brew install git</code></pre>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="linux" hidden>
+<pre><code class="language-bash">sudo apt install -y git</code></pre>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="win" hidden>
+<pre><code class="language-powershell">winget install --id Git.Git -e</code></pre>
+  </div>
+</div>
+<p><strong>Verify:</strong> <code>git --version</code>. Expected: <code>git version 2.x.y</code>.</p>
+<p>Then tell Git who you are. This name and email appear on every commit, so use your work email:</p>
+<pre><code class="language-bash">git config --global user.name "Your Name"
+git config --global user.email "you@yourcompany.com"
+git config --global init.defaultBranch main</code></pre>
+
+<h3>Tool 4: VS Code and the Terraform extension</h3>
+<p>Install VS Code from the official website if it isn’t already installed (on WSL, install it on Windows). Then install the extension from any terminal where <code>code</code> works:</p>
+<pre><code class="language-bash">code --install-extension hashicorp.terraform</code></pre>
+<p>Turn on format on save for Terraform: open the Command Palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> on macOS), choose <strong>Preferences: Open User Settings (JSON)</strong>, and add:</p>
+<pre><code class="language-json">"[terraform]": {
+  "editor.defaultFormatter": "hashicorp.terraform",
+  "editor.formatOnSave": true
+}</code></pre>
+<p class="code-caption">Paste inside the existing outer curly braces, with a comma after the previous setting.</p>
+<p><strong>Verify:</strong> <code>code --version</code> prints a version number, and <code>code --list-extensions</code> includes <code>hashicorp.terraform</code>.</p>
+
+<h3>Tool 5: pre-commit</h3>
+<div class="os-tabs" data-os-tabs>
+  <div class="os-tablist" role="tablist" aria-label="Operating system">
+    <button role="tab" data-os="wsl">Windows (WSL)</button>
+    <button role="tab" data-os="mac">macOS</button>
+    <button role="tab" data-os="linux">Linux (Ubuntu)</button>
+    <button role="tab" data-os="win">Windows (native)</button>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="wsl">
+    <p class="code-caption">Run these inside your Ubuntu (WSL) terminal.</p>
+<pre><code class="language-bash">sudo apt install -y pipx
+pipx install pre-commit
+pipx ensurepath
+# close and reopen the terminal so the new path is picked up</code></pre>
+    <p class="code-caption">pre-commit is a Python tool. <code>pipx</code> installs it in its own isolated environment, which recent Ubuntu versions require instead of a system-wide <code>pip install</code>.</p>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="mac" hidden>
+<pre><code class="language-bash">brew install pre-commit</code></pre>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="linux" hidden>
+<pre><code class="language-bash">sudo apt install -y pipx
+pipx install pre-commit
+pipx ensurepath
+# close and reopen the terminal so the new path is picked up</code></pre>
+    <p class="code-caption">pre-commit is a Python tool. <code>pipx</code> installs it in its own isolated environment, which recent Ubuntu versions require instead of a system-wide <code>pip install</code>.</p>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="win" hidden>
+<pre><code class="language-powershell">winget install --id Python.Python.3.12 -e
+# reopen PowerShell, then:
+py -m pip install --user pre-commit</code></pre>
+  </div>
+</div>
+<p><strong>Verify:</strong> <code>pre-commit --version</code>. Expected: <code>pre-commit 4.x.y</code> or similar.</p>
+
+<h3>Tool 6: TFLint</h3>
+<div class="os-tabs" data-os-tabs>
+  <div class="os-tablist" role="tablist" aria-label="Operating system">
+    <button role="tab" data-os="wsl">Windows (WSL)</button>
+    <button role="tab" data-os="mac">macOS</button>
+    <button role="tab" data-os="linux">Linux (Ubuntu)</button>
+    <button role="tab" data-os="win">Windows (native)</button>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="wsl">
+    <p class="code-caption">Run these inside your Ubuntu (WSL) terminal.</p>
+<pre><code class="language-bash">curl -s https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh | bash</code></pre>
+    <p class="code-caption">This is the install script from the TFLint project’s README. Piping a script into <code>bash</code> runs it immediately, so it’s good habit to open the URL in a browser and read it first.</p>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="mac" hidden>
+<pre><code class="language-bash">brew install tflint</code></pre>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="linux" hidden>
+<pre><code class="language-bash">curl -s https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh | bash</code></pre>
+    <p class="code-caption">This is the install script from the TFLint project’s README. Piping a script into <code>bash</code> runs it immediately, so it’s good habit to open the URL in a browser and read it first.</p>
+  </div>
+  <div class="os-panel" role="tabpanel" data-os="win" hidden>
+<pre><code class="language-powershell">choco install tflint</code></pre>
+    <p class="code-caption">Needs Chocolatey. If you don’t have it, download the Windows zip from the TFLint GitHub releases page and put <code>tflint.exe</code> on your path.</p>
+  </div>
+</div>
+<p><strong>Verify:</strong> <code>tflint --version</code>. Expected: <code>TFLint version 0.x.y</code>.</p>
+
+<h3>Record your versions</h3>
+<p>Run all six checks together and keep the output. You’ll paste the numbers into your README later today.</p>
+<pre><code class="language-bash">aws --version
+terraform version
+git --version
+code --version
+pre-commit --version
+tflint --version</code></pre>
+
+<div class="deliverable-box">
+  <span class="box-title">Why record versions?</span>
+  <p>Tools change behaviour between versions. If your Terraform works and a colleague’s doesn’t, the first question is “which version are you on?”. Recording versions makes your repo reproducible.</p>
+</div>
+
+<div class="note-box"><p><strong>Optional Practice (stretch task):</strong> a version manager such as <code>tfenv</code> pins Terraform per repository. Leave this until Day 5 if you have time.</p></div>
+
+<hr>
+
+<h2 id="portal">Sandbox access check (browser only)</h2>
+<p>Today you only confirm you can reach your sandbox. You will connect the CLI on Day 2. Nothing is created, so there is no cost.</p>
+<ol>
+  <li>Open the <strong>AWS access portal</strong> link your organisation gave you. It usually ends in <code>awsapps.com/start</code>.</li>
+  <li>Sign in with your work identity.</li>
+  <li>You should see your sandbox <strong>account</strong>. Expand it to see the <strong>role</strong> (permission set) you’ve been given. Write the role name down; you need it on Day 2.</li>
+  <li>Choose the option to open the <strong>Management Console</strong> for that role.</li>
+  <li>In the console’s top-right corner, check the <strong>Region selector</strong>. Switch it to <strong>Europe (London) eu-west-2</strong> if it isn’t already.</li>
+  <li>Open the account menu (top right) and note the account name. Don’t copy the account ID into your repo unless your buddy confirms that’s allowed.</li>
+  <li>Sign out, or just close the tab.</li>
+</ol>
+<div class="danger-box">
+  <span class="box-title">Leave the access keys alone</span>
+  <p>The portal may also offer “access keys” for the role. Don’t copy them into any file. The programme requires SSO profiles only, which you’ll set up on Day 2.</p>
+</div>
+<p>If the portal looks different from this description, take a screenshot (hide the account ID) and send it to me rather than guessing.</p>
+
+<hr>
+
+<!-- =========================================================== PART E -->
+<p class="part-label">Part E</p>
+<h2 id="skillbuilder">AWS Skill Builder</h2>
+
+<div class="info-box">
+  <span class="box-title">Separate environment</span>
+  <p>Skill Builder courses and labs run in AWS’s own learning environment. They never use your sandbox or its $20 limit.</p>
+</div>
+
+<h3>1. AWS Cloud Practitioner Essentials (on the reading list)</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Self-paced digital course</td></tr>
+    <tr><th>What it teaches</th><td>Cloud concepts, core AWS services, security, architecture, pricing and support. Prepares you for the Cloud Practitioner exam.</td></tr>
+    <tr><th>Today’s focus</th><td>The opening module(s) on cloud concepts and the benefits of cloud. Leave global infrastructure for Day 3.</td></tr>
+    <tr><th>Why it’s relevant</th><td>It’s on your Week 1 reading list and feeds directly into <code>CONCEPTS.md</code> and exam domain 1.</td></tr>
+    <tr><th>Duration</th><td>The whole course takes several hours; today’s part is about 60 to 90 minutes.</td></tr>
+    <tr><th>Independent environment</th><td>Yes. No sandbox resources.</td></tr>
+    <tr><th>How to find it</th><td>Search Skill Builder for: <span class="prompt-line">AWS Cloud Practitioner Essentials</span></td></tr>
+  </tbody>
+</table>
+</div>
+<p>As you go, write one sentence per idea in your own words in a scratch file. Those sentences become <code>CONCEPTS.md</code> on Day 3.</p>
+
+<h3>2. AWS Cloud Quest: Cloud Practitioner (Optional Practice)</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Role-playing game with hands-on tasks in real AWS services</td></tr>
+    <tr><th>What it teaches</th><td>Practical cloud skills through assignments in a simulated city</td></tr>
+    <tr><th>Why it’s relevant</th><td>It suits your preference for learning by doing, and reinforces cloud concepts with hands-on tasks.</td></tr>
+    <tr><th>Independent environment</th><td>Yes. Its labs run in AWS-provided accounts, not your sandbox.</td></tr>
+    <tr><th>How to find it</th><td>Search Skill Builder for: <span class="prompt-line">AWS Cloud Quest: Cloud Practitioner</span>. Check it’s included in your work subscription.</td></tr>
+    <tr><th>When</th><td>Not today. Try the first assignment on a later day if you have spare time.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART F -->
+<p class="part-label">Part F</p>
+<h2 id="external">Videos and reading</h2>
+
+<h3>Six advantages of cloud computing (AWS whitepaper page)</h3>
+<p><a href="https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html">docs.aws.amazon.com: Six advantages of cloud computing</a></p>
+<p><strong>Read this because</strong> it’s the official wording the exam is based on. <strong>Focus on</strong> the one-line explanation under each advantage. <strong>You can skip</strong> the rest of the whitepaper for now. Time: 5 minutes.</p>
+
+<h3>Install Terraform (HashiCorp, on your reading list)</h3>
+<p><a href="https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli">developer.hashicorp.com: Install Terraform</a></p>
+<p><strong>Read this because</strong> it’s the source for the install steps above and the first page of the “Get Started on AWS” tutorials you’ll use on Day 3. <strong>Focus on</strong> your OS’s section and the “verify the installation” step. <strong>You can skip</strong> the Docker quick-start at the end.</p>
+
+<h3>Terraform explained in 15 mins (TechWorld with Nana, YouTube)</h3>
+<p>I couldn’t verify a direct link, so search YouTube for: <span class="prompt-line">TechWorld with Nana Terraform explained in 15 mins</span> (about 18 minutes long).</p>
+<p><strong>Watch this because</strong> it explains why Infrastructure as Code exists and how Terraform’s architecture and declarative style work, using diagrams. <strong>Focus on</strong> the sections on Terraform’s architecture and declarative versus imperative. <strong>You can skip</strong> comparisons with other tools such as Ansible.</p>
+
+<hr>
+
+<!-- =========================================================== PART H -->
+<p class="part-label">Part H</p>
+<h2 id="repo">Your GitHub repository</h2>
+
+<h3>Recommended name</h3>
+<p><span class="highlight-pink">cloud-associate-training-&lt;firstname&gt;</span>, for example <code>cloud-associate-training-sam</code>.</p>
+<p><strong>Why:</strong> it matches the programme’s title, so anyone in your organisation knows what it is at a glance. Adding your first name keeps it unique, because nine associates are creating repos at the same time, possibly in the same GitHub organisation. Lower case with hyphens is the common GitHub convention and matches the programme’s folder style (<code>week-01-foundations</code>). If your buddy gives you a naming convention, use theirs instead.</p>
+
+<h3>Description</h3>
+<pre><code>Cloud Associate Training: AWS and Terraform built week by week in a personal sandbox (eu-west-2), with progress tracked in PROGRESS.md.</code></pre>
+
+<h3>Visibility</h3>
+<p>The programme says you create the repo “in the place your buddy confirms”. Before creating it, confirm with your buddy:</p>
+<ul>
+  <li>the <strong>owner</strong>: your personal account or your organisation’s GitHub organisation</li>
+  <li>the <strong>visibility</strong>: private, internal (only available inside organisations) or public</li>
+</ul>
+<div class="warning-box"><p>Don’t make it public unless you’ve been told to. Training repos can reveal account details, internal naming and guardrail findings.</p></div>
+
+<h3>Structure</h3>
+<p>This follows the programme’s repository standard. Folders are created only when they have content, so today you only need the first two files.</p>
+<pre><code>cloud-associate-training-&lt;firstname&gt;/
+├── README.md                     ← today: dashboard, tool versions, how to deploy
+├── .gitignore                    ← today: keeps state, secrets and junk out
+├── PROGRESS.md                   ← Day 2: acceptance criteria checklist
+├── .pre-commit-config.yaml       ← Day 2: fmt, validate, tflint hooks
+├── .tflint.hcl                   ← Day 2: TFLint plugins and rules
+├── .github/
+│   └── pull_request_template.md  ← Day 2: what, why, how tested, AI use
+├── week-01-foundations/
+│   ├── README.md                 ← this week’s summary and daily log
+│   ├── CONCEPTS.md               ← Day 3: one page, your own words
+│   ├── s3-bucket/                ← Day 3: Terraform for the S3 bucket
+│   ├── smoke-test/               ← Day 4: create-and-destroy Terraform
+│   ├── smoke-test.sh             ← Day 4: read-only CLI checks
+│   └── SMOKE-TEST.md             ← Day 4: results table
+└── study-notes/                  ← only if your buddy agrees
+    └── week-01/
+        └── week-01-day-01.html</code></pre>
+<p>Ask your buddy whether HTML study notes belong in this repo. The programme’s standard doesn’t mention them, so keeping them separate is the safer default.</p>
+
+<h3>Set up an SSH key for GitHub</h3>
+<p>SSH lets Git talk to GitHub without typing a password. Do this once per machine (inside Ubuntu if you use WSL).</p>
+<pre><code class="language-bash"># 1. Check whether you already have a key
+ls ~/.ssh/id_ed25519.pub
+
+# 2. If not, create one (press Enter to accept the default path, then set a passphrase)
+ssh-keygen -t ed25519 -C "you@yourcompany.com"
+
+# 3. Print the PUBLIC key so you can copy it
+cat ~/.ssh/id_ed25519.pub</code></pre>
+<ol>
+  <li>On GitHub, open your profile picture menu → <strong>Settings</strong> → <strong>SSH and GPG keys</strong> → <strong>New SSH key</strong>.</li>
+  <li>Give it a title such as “Work laptop”, paste the public key, and save.</li>
+  <li>If your organisation uses SAML single sign-on for GitHub, you’ll see a <strong>Configure SSO</strong> option next to the key. Use it to authorise the key for your organisation.</li>
+</ol>
+<p><strong>Verify:</strong></p>
+<pre><code class="language-bash">ssh -T git@github.com</code></pre>
+<p>Expected: <code>Hi &lt;username&gt;! You've successfully authenticated, but GitHub does not provide shell access.</code> The first time, you’ll be asked to trust GitHub’s host key; type <code>yes</code>.</p>
+<div class="danger-box"><p>Only ever share the file ending <code>.pub</code>. The file without <code>.pub</code> is your private key and must never be copied anywhere.</p></div>
+
+<h3>Create the repository</h3>
+<ol>
+  <li>On GitHub, select <strong>+</strong> (top right) → <strong>New repository</strong>.</li>
+  <li><strong>Owner:</strong> whatever your buddy confirmed.</li>
+  <li><strong>Repository name</strong> and <strong>Description:</strong> from above.</li>
+  <li><strong>Visibility:</strong> as agreed with your buddy.</li>
+  <li>Turn on the option to <strong>add a README</strong>. This creates <code>main</code> with one commit, which you need before branch protection can be set on Day 2.</li>
+  <li>Leave the .gitignore template and licence empty; you’ll write your own .gitignore.</li>
+  <li>Create the repository. Then use the green <strong>Code</strong> button → <strong>SSH</strong> tab and copy the URL.</li>
+</ol>
+
+<hr>
+
+<!-- =========================================================== PART J -->
+<p class="part-label">Part J</p>
+<h2 id="git">Git workflow: your first pull request</h2>
+
+<p>The brief says your first change goes through a pull request reviewed by a peer. That starts today, so your reviewer has time.</p>
+
+<h3>1. Clone the repository</h3>
+<p>Run from the folder where you keep projects, for example <code>~/projects</code> (create it with <code>mkdir -p ~/projects &amp;&amp; cd ~/projects</code>).</p>
+<pre><code class="language-bash">git clone git@github.com:&lt;owner&gt;/cloud-associate-training-&lt;firstname&gt;.git
+cd cloud-associate-training-&lt;firstname&gt;</code></pre>
+<p><strong>What it does:</strong> downloads the repo and its history into a new folder, and remembers GitHub as <code>origin</code>. <strong>Verify:</strong> <code>git remote -v</code> shows your GitHub URL twice.</p>
+
+<h3>2. Create a branch</h3>
+<pre><code class="language-bash">git switch -c docs/week-01-readme-and-gitignore</code></pre>
+<p><strong>What it does:</strong> creates a new branch and moves you onto it. <strong>Verify:</strong> <code>git status</code> says <code>On branch docs/week-01-readme-and-gitignore</code>.</p>
+
+<h3>3. Write <code>.gitignore</code></h3>
+<p>Open the folder in VS Code (<code>code .</code>) and create <code>.gitignore</code>. This meets every item in the programme’s standard: <code>.terraform/</code>, <code>*.tfstate</code>, <code>*.tfstate.*</code>, <code>*.tfvars</code> holding real values, and crash logs.</p>
+<pre><code class="language-bash"># ---- Terraform ----
+# Provider plugins and modules downloaded by terraform init
+.terraform/
+
+# State files: can contain secrets and real resource IDs. Never commit.
+*.tfstate
+*.tfstate.*
+
+# Variable files holding real values. Commit an example file instead.
+*.tfvars
+*.tfvars.json
+!example.tfvars
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Local override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Saved plan files can also contain sensitive values
+*.tfplan
+
+# NOTE: .terraform.lock.hcl is deliberately NOT ignored.
+# It pins provider versions and HashiCorp recommends committing it.
+
+# ---- Secrets and environment ----
+.env
+.env.*
+*.pem
+
+# ---- OS and editor clutter ----
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json</code></pre>
+
+<h3>4. Update <code>README.md</code></h3>
+<p>Replace the generated README with the version in the <a href="#readme">Daily documentation</a> section below, filling in your real tool versions.</p>
+
+<h3>5. Stage, commit and push</h3>
+<pre><code class="language-bash">git status                       # see what changed
+git add README.md .gitignore     # stage exactly these two files
+git status                       # both now listed under "Changes to be committed"
+git commit -m "docs(week-01): add README with tool versions and .gitignore"
+git push -u origin docs/week-01-readme-and-gitignore</code></pre>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Command</th><th>What it does</th><th>What you should see</th></tr></thead>
+  <tbody>
+    <tr><td><code>git status</code></td><td>Shows changed, staged and untracked files</td><td>Your two files listed</td></tr>
+    <tr><td><code>git add</code></td><td>Puts files into the next snapshot</td><td>Nothing printed</td></tr>
+    <tr><td><code>git commit -m</code></td><td>Saves the snapshot with a message</td><td>A line with the branch name, a short commit ID and “2 files changed”</td></tr>
+    <tr><td><code>git push -u origin …</code></td><td>Uploads the branch to GitHub and links them for future pushes</td><td>A link to “Create a pull request”</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>6. Open the pull request</h3>
+<ol>
+  <li>Follow the link printed by <code>git push</code>, or open the repo on GitHub and choose <strong>Compare &amp; pull request</strong>.</li>
+  <li>Check the base is <code>main</code> and compare is your branch.</li>
+  <li>Use this description (the PR template arrives on Day 2, so write the sections by hand today):</li>
+</ol>
+<pre><code class="language-markdown">## What changed
+- Added README with programme overview and tool versions
+- Added .gitignore excluding Terraform state, .terraform/, tfvars and crash logs
+
+## Why
+Week 1 core tasks 1 and 3: record tool versions and set up the repo to the standard.
+
+## How it was tested
+- Ran each tool's version command locally
+- Checked `git status` shows no state or secret files
+
+## AI use
+[Describe honestly how you used AI for this change]</code></pre>
+<ol start="4">
+  <li>Under <strong>Reviewers</strong>, add a peer (they need to be a collaborator; on Day 2 you’ll add your buddy and one peer formally).</li>
+  <li>Create the pull request. <strong>Don’t merge it yourself today.</strong> Wait for the review.</li>
+</ol>
+
+<hr>
+
+<h2 id="exam">Book your Cloud Practitioner exam</h2>
+<ol>
+  <li>Ask your line manager about an exam voucher first, as the programme suggests.</li>
+  <li>Open the official AWS Certified Cloud Practitioner page on aws.amazon.com and read the current <strong>exam guide</strong>. The programme reminds you that AWS updates exams, so check the exam code is still CLF-C02.</li>
+  <li>Sign in to your AWS Certification account and schedule the exam, at a test centre or online.</li>
+  <li>Choose a date <strong>no later than the end of week 5</strong>.</li>
+  <li>Record the booking in your daily log (date only; no confirmation numbers in the repo).</li>
+</ol>
+
+<hr>
+
+<!-- =========================================================== PART K -->
+<p class="part-label">Part K</p>
+<h2 id="cost">Cost check</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resource</th><th>Estimated cost</th><th>Duration</th><th>Cost risk</th><th>Cleanup</th></tr></thead>
+  <tbody>
+    <tr><td>Local tool installs</td><td>No AWS charge</td><td>N/A</td><td>None</td><td>None needed</td></tr>
+    <tr><td>Skill Builder course</td><td>No sandbox charge (separate environment)</td><td>60 to 90 min</td><td>None</td><td>None needed</td></tr>
+    <tr><td>Console sign-in, viewing only</td><td>No charge for signing in and viewing</td><td>10 min</td><td>None, as long as nothing is created</td><td>Sign out</td></tr>
+    <tr><td>GitHub repository</td><td>No AWS charge</td><td>Ongoing</td><td>None</td><td>None needed</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Running total for Week 1 so far: <strong>$0 of $20</strong>.</p>
+
+<hr>
+
+<!-- =========================================================== PART I -->
+<p class="part-label">Part I</p>
+<h2 id="readme">Daily documentation</h2>
+
+<h3>Main <code>README.md</code> (commit in PR 1)</h3>
+<p>Fill in the versions from your own terminal output. Anything you haven’t done yet stays marked as pending.</p>
+<pre><code class="language-markdown"># Cloud Associate Training
+
+My work for the Cloud Associate Training programme: eight weeks learning AWS and
+Terraform by building in my own sandbox, then using Claude in my work.
+
+## About this repo
+
+- **Sandbox region:** eu-west-2 (London)
+- **Access:** AWS IAM Identity Center (SSO) profiles only. No IAM users or access keys.
+- **Deployment:** everything is deployed with Terraform.
+- **Tags:** every resource is tagged with `Owner`, `Project` and `Week`.
+- **Progress:** see [PROGRESS.md](PROGRESS.md) for each week's acceptance criteria.
+
+## Weekly roadmap
+
+| Week | Topic | Folder | Status |
+|---|---|---|---|
+| 1 | Tooling and foundations | [week-01-foundations](week-01-foundations/) | In progress |
+| 2 | IAM, security and Terraform state | | Not started |
+| 3 | Networking | | Not started |
+| 4 | Compute and load balancing | | Not started |
+| 5 | Storage and databases | | Not started |
+| 6 | Serverless and integration | | Not started |
+| 7 | Observability, governance and CI/CD | | Not started |
+| 8 | Capstone | | Not started |
+
+## Tools
+
+| Tool | Version | Purpose |
+|---|---|---|
+| AWS CLI | 2.x.x | Talk to AWS from the terminal and sign in with SSO |
+| Terraform | 1.x.x | Define and deploy infrastructure as code |
+| Git | 2.x.x | Version control |
+| VS Code + HashiCorp Terraform extension | x.x.x | Editor with Terraform support |
+| pre-commit | x.x.x | Runs checks before each commit |
+| TFLint | 0.x.x | Lints Terraform for errors and bad practice |
+
+## How to deploy each week's work
+
+Instructions are added per week as the work is built.
+
+## Current focus
+
+Week 1: setting up my toolchain and repository.
+
+## Certification
+
+- AWS Certified Cloud Practitioner (CLF-C02): booking pending</code></pre>
+
+<h3>Week 1 daily log (Day 1 entry)</h3>
+<p>This goes in <code>week-01-foundations/README.md</code>. You can add it to PR 1, or in your next PR. Items are marked <span class="status-pending">pending</span> until you confirm them.</p>
+<pre><code class="language-markdown">## Day 1
+
+### What I Worked On
+Installing the toolchain, creating this repository, starting AWS Cloud Practitioner Essentials.
+
+### What I Learned
+- [pending: in your own words, e.g. what cloud computing is and one of the six advantages]
+- [pending: what each tool in the toolchain does]
+
+### What I Built or Configured
+- [pending] AWS CLI v2, Terraform, Git, VS Code + Terraform extension, pre-commit, TFLint installed
+- [pending] SSH key added to GitHub
+- [pending] Repository created, PR 1 opened
+
+### AWS Services Used
+- [pending] AWS access portal and Management Console (sign-in check only, nothing created)
+
+### AWS Skill Builder Activities
+- [pending] AWS Cloud Practitioner Essentials: cloud concepts
+
+### Problems Encountered
+- [pending]
+
+### How I Solved Them
+- [pending]
+
+### Evidence
+- [pending] Tool versions in the main README
+- [pending] PR 1 link
+
+### What I Want to Improve
+- [pending]
+
+### Next Session
+Day 2: configure the SSO profile, finish the repository standard
+(PROGRESS.md, pre-commit, TFLint config, PR template, branch protection).</code></pre>
+
+<hr>
+
+<h2 id="done">End of day</h2>
+<ul class="checklist">
+  <li>All six tools installed and each version command works</li>
+  <li>Git name and email configured</li>
+  <li>VS Code Terraform extension installed, format on save on</li>
+  <li>Signed in to the sandbox console through the access portal, role name noted</li>
+  <li>Skill Builder cloud concepts section done, notes written in your own words</li>
+  <li>SSH key working (<code>ssh -T git@github.com</code>)</li>
+  <li>Repository created where your buddy confirmed</li>
+  <li>PR 1 open with README and <code>.gitignore</code>, reviewer requested</li>
+  <li>Exam voucher asked about, exam booked (or booking in progress)</li>
+  <li>Nothing created in the sandbox</li>
+</ul>
+
+<div class="remember-box">When you’ve finished, tell me: which of today’s tasks did you complete, what worked, and did you encounter any problems?</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-hcl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+
+  /* Theme toggle (shared across all study notes) */
+  var btn = document.getElementById('themeToggle');
+  var label = document.getElementById('themeLabel');
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    var dark = theme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    label.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('cloud-notes-theme'); } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('cloud-notes-theme', next); } catch (e) {}
+  });
+
+  /* OS tabs: choosing one OS switches every tab group on the page */
+  var groups = Array.prototype.slice.call(document.querySelectorAll('[data-os-tabs]'));
+  function selectOS(os) {
+    groups.forEach(function (g) {
+      g.querySelectorAll('[role="tab"]').forEach(function (t) {
+        var on = t.getAttribute('data-os') === os;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('tabindex', on ? '0' : '-1');
+      });
+      g.querySelectorAll('[role="tabpanel"]').forEach(function (p) {
+        p.hidden = p.getAttribute('data-os') !== os;
+      });
+    });
+    try { localStorage.setItem('cloud-notes-os', os); } catch (e) {}
+  }
+  groups.forEach(function (g) {
+    var tabs = Array.prototype.slice.call(g.querySelectorAll('[role="tab"]'));
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { selectOS(t.getAttribute('data-os')); });
+      t.addEventListener('keydown', function (e) {
+        var j = null;
+        if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+        if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+        if (j !== null) { e.preventDefault(); selectOS(tabs[j].getAttribute('data-os')); tabs[j].focus(); }
+      });
+    });
+  });
+  var savedOS = null;
+  try { savedOS = localStorage.getItem('cloud-notes-os'); } catch (e) {}
+  selectOS(savedOS || 'wsl');
+})();
+</script>
+</body>
+</html>

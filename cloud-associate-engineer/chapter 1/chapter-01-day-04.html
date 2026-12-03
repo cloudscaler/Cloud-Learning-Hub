@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 1, Day 4: Sandbox smoke test | Cloud Associate Training</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+/* ===========================================================
+   COLOUR TOKENS
+   Light theme: the supplied pink and purple palette (exact hex codes).
+   Dark theme: the same variable names are remapped to a darker,
+   steel, slate and teal palette, so every rule below works in both.
+   =========================================================== */
+:root {
+  --hot-pink: #FF69B4;
+  --deep-pink: #FF1493;
+  --plum: #DDA0DD;
+  --medium-purple: #9370DB;
+  --light-purple: #E6E0F8;
+  --very-light-pink: #FFF0F5;
+  --dark-purple: #4B0082;
+
+  --page-bg: var(--very-light-pink);
+  --surface: #FFFFFF;
+  --text: #2E1A47;
+  --muted: #5E4B7A;
+  --code-bg: #2B1B3F;
+  --code-text: #F8E8F4;
+  --shadow: 0 2px 10px rgba(75, 0, 130, 0.08);
+
+  --info: #9370DB;     --info-bg: #F1ECFC;
+  --tip: #2E8B57;      --tip-bg: #EAF7EF;
+  --warn: #D2781E;     --warn-bg: #FFF4E6;
+  --danger: #C2185B;   --danger-bg: #FDE8F0;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --hot-pink: #4FA3D1;
+  --deep-pink: #6CB8E6;
+  --plum: #3A4A5E;
+  --medium-purple: #3FB8A6;
+  --light-purple: #1F2836;
+  --very-light-pink: #141A23;
+  --dark-purple: #C9D4E0;
+
+  --page-bg: #141A23;
+  --surface: #1A222E;
+  --text: #D3DCE6;
+  --muted: #93A1B2;
+  --code-bg: #0E131A;
+  --code-text: #CFE3F0;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+  --info: #4FA3D1;     --info-bg: #17283A;
+  --tip: #3FB8A6;      --tip-bg: #14302D;
+  --warn: #D9A441;     --warn-bg: #2E2616;
+  --danger: #E06464;   --danger-bg: #331A1D;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.8;
+  background: var(--page-bg);
+  color: var(--text);
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--plum);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  font-size: .92em;
+}
+nav.toc p { margin: 0 0 .5rem; font-weight: 700; color: var(--deep-pink); }
+nav.toc ol { margin: 0; padding-left: 1.3rem; }
+nav.toc li { margin: .15rem 0; }
+nav.toc a { color: var(--text); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--deep-pink); text-decoration: underline; }
+
+main {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 2.5rem 3rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+main > * { max-width: 80ch; }
+main > table, main > .table-wrap, main > pre { max-width: 100%; }
+
+/* TYPOGRAPHY */
+h1 {
+  color: var(--deep-pink);
+  text-align: center;
+  font-size: 2.8em;
+  line-height: 1.25;
+  border-bottom: 4px solid var(--hot-pink);
+  padding-bottom: .5rem;
+  margin: 0 auto 1rem;
+  max-width: none;
+}
+.subtitle { text-align: center; color: var(--muted); margin: 0 auto 2rem; max-width: 60ch; }
+h2 {
+  color: var(--medium-purple);
+  font-size: 2em;
+  line-height: 1.3;
+  border-left: 6px solid var(--hot-pink);
+  background: linear-gradient(90deg, var(--light-purple), transparent);
+  padding: .4rem 1rem;
+  margin: 2.5rem 0 1rem;
+  border-radius: 0 8px 8px 0;
+  max-width: none;
+}
+h3 {
+  color: var(--deep-pink);
+  font-size: 1.5em;
+  border-bottom: 2px dashed var(--plum);
+  padding-bottom: .25rem;
+  margin: 2rem 0 .8rem;
+}
+h4 {
+  display: inline-block;
+  color: var(--dark-purple);
+  background: var(--plum);
+  font-size: 1.25em;
+  padding: .15rem .7rem;
+  border-radius: 6px;
+  margin: 1.4rem 0 .5rem;
+}
+:root[data-theme="dark"] h4 { color: #E6EEF6; }
+
+p, li { overflow-wrap: anywhere; }
+a { color: var(--deep-pink); }
+strong { color: var(--dark-purple); }
+:root[data-theme="dark"] strong { color: #E6EEF6; }
+
+.highlight-pink {
+  background: var(--hot-pink);
+  color: #fff;
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.highlight-purple {
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  border: 1px solid var(--medium-purple);
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .highlight-pink { color: #0E131A; }
+
+hr {
+  border: 0;
+  height: 3px;
+  margin: 3rem 0;
+  background: linear-gradient(90deg, transparent, var(--hot-pink), var(--medium-purple), transparent);
+  max-width: none;
+}
+
+/* CODE & TABLES */
+code {
+  font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .92em;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1.1rem 1.3rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+  border-left: 4px solid var(--hot-pink);
+}
+pre code { background: none; color: inherit; padding: 0; }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95em; }
+th, td { border: 1px solid var(--plum); padding: .55rem .75rem; text-align: left; vertical-align: top; }
+th { background: var(--medium-purple); color: #fff; }
+:root[data-theme="dark"] th { color: #0E131A; }
+tr:nth-child(even) td { background: var(--light-purple); }
+
+/* REQUIRED BOX CLASSES */
+.info-box, .tip-box, .warning-box, .danger-box,
+.analogy-box, .example-box, .remember-box, .deliverable-box, .note-box {
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 6px solid;
+}
+.info-box > :first-child, .tip-box > :first-child, .warning-box > :first-child,
+.danger-box > :first-child, .analogy-box > :first-child, .example-box > :first-child,
+.remember-box > :first-child, .deliverable-box > :first-child, .note-box > :first-child { margin-top: 0; }
+.info-box > :last-child, .tip-box > :last-child, .warning-box > :last-child,
+.danger-box > :last-child, .analogy-box > :last-child, .example-box > :last-child,
+.remember-box > :last-child, .deliverable-box > :last-child, .note-box > :last-child { margin-bottom: 0; }
+
+.box-title { display: block; font-weight: 700; margin-bottom: .35rem; }
+
+.info-box       { background: var(--info-bg);   border-color: var(--info); }
+.info-box .box-title { color: var(--info); }
+.tip-box        { background: var(--tip-bg);    border-color: var(--tip); }
+.tip-box .box-title { color: var(--tip); }
+.warning-box    { background: var(--warn-bg);   border-color: var(--warn); }
+.warning-box .box-title { color: var(--warn); }
+.danger-box     { background: var(--danger-bg); border-color: var(--danger); }
+.danger-box .box-title { color: var(--danger); }
+.analogy-box    { background: var(--very-light-pink); border-color: var(--hot-pink); border-style: solid dashed dashed solid; border-width: 1px 1px 1px 6px; }
+:root[data-theme="dark"] .analogy-box { background: #18222F; }
+.analogy-box .box-title { color: var(--deep-pink); }
+.example-box    { background: var(--light-purple); border-color: var(--medium-purple); }
+.example-box .box-title { color: var(--medium-purple); }
+.remember-box   { background: linear-gradient(135deg, var(--light-purple), var(--very-light-pink)); border-color: var(--deep-pink); text-align: center; font-weight: 600; }
+.deliverable-box { background: var(--surface); border: 2px solid var(--medium-purple); border-left-width: 6px; }
+.deliverable-box .box-title { color: var(--medium-purple); }
+.note-box       { background: transparent; border-color: var(--plum); color: var(--muted); font-size: .95em; }
+
+.prompt-line {
+  display: inline-block;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: Consolas, 'Courier New', monospace;
+  padding: .2rem .7rem;
+  border-radius: 6px;
+}
+
+/* THEME TOGGLE */
+.theme-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 14px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--medium-purple);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { border-color: var(--hot-pink); }
+.theme-toggle:focus-visible, a:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 3px; }
+.theme-toggle .swatch {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: linear-gradient(135deg, #1A222E 50%, #4FA3D1 50%);
+  border: 1px solid var(--muted);
+}
+:root[data-theme="dark"] .theme-toggle .swatch { background: linear-gradient(135deg, #FFF0F5 50%, #FF69B4 50%); }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; padding: 4.2rem 1rem 1rem; }
+  nav.toc { position: static; max-height: none; }
+  main { padding: 1.75rem 1.4rem; }
+  h1 { font-size: 2.1em; }
+  h2 { font-size: 1.6em; }
+  h3 { font-size: 1.3em; }
+  h4 { font-size: 1.1em; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.75em; }
+  main { padding: 1.25rem 1rem; }
+  .theme-toggle { padding: .45rem .8rem; font-size: .85em; }
+}
+@media print {
+  .theme-toggle, nav.toc { display: none; }
+  .layout { display: block; }
+  main { box-shadow: none; }
+}
+
+/* DAY NOTES EXTRAS */
+.day-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0 auto 2rem; max-width: none; }
+.day-meta span { border: 1px solid var(--plum); border-radius: 999px; padding: .15rem .8rem; font-size: .9em; color: var(--muted); background: var(--surface); }
+.part-label { color: var(--muted); font-weight: 600; font-size: .95em; margin: 2.5rem 0 -.6rem; }
+
+pre[class*="language-"] .token.comment { color: #9AA8B8; font-style: italic; }
+pre[class*="language-"] .token.string { color: #9FD9A8; }
+pre[class*="language-"] .token.keyword,
+pre[class*="language-"] .token.function { color: var(--hot-pink); }
+pre[class*="language-"] .token.property,
+pre[class*="language-"] .token.key,
+pre[class*="language-"] .token.attr-name { color: #F2C879; }
+pre[class*="language-"] .token.number,
+pre[class*="language-"] .token.boolean { color: #C9A7F5; }
+pre[class*="language-"] .token.operator,
+pre[class*="language-"] .token.punctuation { color: #B9C3CF; }
+pre[class*="language-"] .token.variable { color: #8FD3F4; }
+:root[data-theme="dark"] pre[class*="language-"] .token.keyword,
+:root[data-theme="dark"] pre[class*="language-"] .token.function { color: #6CB8E6; }
+.code-caption { font-size: .88em; color: var(--muted); margin: -.6rem 0 1rem; }
+
+.diagram { overflow-x: auto; margin: 1.25rem 0; max-width: 100%; }
+.diagram svg { min-width: 620px; width: 100%; height: auto; display: block; }
+.diagram .node { fill: var(--light-purple); stroke: var(--medium-purple); stroke-width: 2; }
+.diagram .node-accent { fill: var(--very-light-pink); stroke: var(--hot-pink); stroke-width: 2; }
+.diagram text { fill: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.diagram .arrow { stroke: var(--medium-purple); stroke-width: 2; fill: none; }
+.diagram .arrowhead { fill: var(--medium-purple); }
+:root[data-theme="dark"] .diagram .node-accent { fill: #18222F; }
+
+ul.checklist { list-style: none; padding-left: 0; }
+ul.checklist li { padding-left: 2rem; position: relative; margin: .35rem 0; }
+ul.checklist li::before { content: ""; position: absolute; left: .2rem; top: .45em; width: 1rem; height: 1rem; border: 2px solid var(--medium-purple); border-radius: 4px; }
+
+details.self-check { border: 1px solid var(--plum); border-radius: 8px; padding: .6rem 1rem; margin: .6rem 0; background: var(--surface); }
+details.self-check summary { cursor: pointer; font-weight: 600; color: var(--dark-purple); }
+:root[data-theme="dark"] details.self-check summary { color: #E6EEF6; }
+details.self-check[open] summary { margin-bottom: .4rem; }
+
+.concept { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+  <span class="swatch" aria-hidden="true"></span>
+  <span id="themeLabel">Dark mode</span>
+</button>
+
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mission">Today’s mission</a></li>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#c-smoke">Smoke testing</a></li>
+    <li><a href="#c-cliref">Reading the CLI reference</a></li>
+    <li><a href="#c-bash">Bash scripting basics</a></li>
+    <li><a href="#c-scp">Policy evaluation and SCPs</a></li>
+    <li><a href="#c-cloudtrail">CloudTrail event history</a></li>
+    <li><a href="#c-pricing">AWS pricing models</a></li>
+    <li><a href="#services">The 21 services at a glance</a></li>
+    <li><a href="#self-check">Check your understanding</a></li>
+    <li><a href="#script">Part 1: smoke-test.sh</a></li>
+    <li><a href="#run">Run the read-only checks</a></li>
+    <li><a href="#tf">Part 2: create and destroy</a></li>
+    <li><a href="#investigate">Part 3: investigate failures</a></li>
+    <li><a href="#record">Part 4: SMOKE-TEST.md</a></li>
+    <li><a href="#report">Report to your buddy</a></li>
+    <li><a href="#git">Git workflow: PR 4</a></li>
+    <li><a href="#skillbuilder">Skill Builder</a></li>
+    <li><a href="#external">Reading</a></li>
+    <li><a href="#cost">Cost check</a></li>
+    <li><a href="#readme">Daily documentation</a></li>
+    <li><a href="#done">End of day</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<h1>Week 1, Day 4</h1>
+<p class="subtitle">The sandbox smoke test: proving your account can reach every service in the programme, and learning to investigate an AccessDenied properly.</p>
+<div class="day-meta">
+  <span>Cloud Associate Training</span>
+  <span>Region: eu-west-2 (London)</span>
+  <span>About 6 hours</span>
+  <span>Sandbox spend: well under $0.01</span>
+</div>
+
+<!-- =========================================================== PART A -->
+<p class="part-label">Part A</p>
+<h2 id="mission">Today’s mission</h2>
+
+<h3>Today’s objective</h3>
+<p>Write <code>smoke-test.sh</code>, a script that runs one harmless read-only command for each of the 21 services the programme uses. Then use Terraform to create and destroy six low-cost resources. Record every result in <code>SMOKE-TEST.md</code>, investigate each failure with CloudTrail, and send the list to your buddy.</p>
+
+<h3>Why we’re doing this</h3>
+<p>This is Week 1 core task 4 and the whole “sandbox smoke test” section of the brief. It meets the acceptance criterion “<code>smoke-test.sh</code> and <code>SMOKE-TEST.md</code> committed, every failure investigated and reported”, and prepares you for Friday question 7: <em>which smoke test failures did you find, and what do they tell you about the landing zone?</em> The brief explains the purpose: finding blocked services now, so they can be sorted before you need them in later weeks.</p>
+
+<h3>What I will understand by the end</h3>
+<ul>
+  <li>What a smoke test is and why read-only checks are safe</li>
+  <li>How to find the right command in the AWS CLI reference</li>
+  <li>How a bash script runs commands, checks exit codes and keeps going after a failure</li>
+  <li>How AWS decides allow or deny, and how to tell a guardrail (SCP) from a missing permission</li>
+  <li>How to find a failed request in CloudTrail event history</li>
+  <li>The main AWS pricing models, for <code>CONCEPTS.md</code></li>
+</ul>
+
+<h3>What I will build or configure</h3>
+<ul>
+  <li><code>smoke-test.sh</code> covering 21 services</li>
+  <li>A Terraform smoke test in <code>week-01-foundations/smoke-test/</code>: S3 bucket, SQS queue, SNS topic, on-demand DynamoDB table, IAM role and CloudWatch log group, created then destroyed</li>
+</ul>
+
+<h3>What I will add to GitHub</h3>
+<ul>
+  <li><code>week-01-foundations/smoke-test.sh</code></li>
+  <li><code>week-01-foundations/smoke-test/</code> Terraform files</li>
+  <li><code>week-01-foundations/SMOKE-TEST.md</code> with both results tables and the failure investigation</li>
+  <li>Pull request 4</li>
+</ul>
+
+<h3>Estimated time</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Activity</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Read Part B study notes</td><td>60 min</td></tr>
+    <tr><td>Write <code>smoke-test.sh</code>, checking each command in the reference</td><td>60 to 75 min</td></tr>
+    <tr><td>Run the read-only checks</td><td>15 min</td></tr>
+    <tr><td>Terraform create-and-destroy test</td><td>45 min</td></tr>
+    <tr><td>Investigate failures in CloudTrail</td><td>30 to 45 min (depends on how many)</td></tr>
+    <tr><td>Write <code>SMOKE-TEST.md</code> and message your buddy</td><td>30 min</td></tr>
+    <tr><td>PR 4</td><td>20 min</td></tr>
+    <tr><td>Skill Builder: billing and pricing</td><td>45 min</td></tr>
+    <tr><td>Daily log</td><td>15 min</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>About 6 hours</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>AWS budget impact</h3>
+<div class="warning-box">
+  <span class="box-title">Potentially chargeable, but tiny</span>
+  <p>The read-only checks make around 25 API calls. The Terraform test creates six resources that are all pay-per-use with no charge while idle and empty, and you destroy them within the hour. Viewing CloudTrail event history has no charge. Expected total: <strong>well under $0.01</strong>. Details in the <a href="#cost">cost check</a>.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART B -->
+<p class="part-label">Part B</p>
+<h2 id="big-picture">The big picture: why a request gets denied</h2>
+
+<p>Every AWS API call passes through several checks before it is allowed. In your sandbox, two layers matter most: the organisation’s guardrails and your own permission set.</p>
+
+<div class="diagram" role="img" aria-label="Diagram: your API call first meets the organisation's service control policies. If an SCP denies it, the error says 'explicit deny in a service control policy'. If it passes, your permission set's identity policy is checked. If nothing there allows it, the error says 'no identity-based policy allows'. If both allow it, the request succeeds. Every attempt, allowed or denied, is recorded in CloudTrail.">
+<svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="node" x="10" y="40" width="150" height="70" rx="10"/>
+  <text x="85" y="70" text-anchor="middle">Your API call</text>
+  <text class="small" x="85" y="90" text-anchor="middle">e.g. lambda list</text>
+
+  <rect class="node" x="210" y="40" width="190" height="70" rx="10"/>
+  <text x="305" y="70" text-anchor="middle">Organisation SCPs</text>
+  <text class="small" x="305" y="90" text-anchor="middle">landing zone guardrails</text>
+
+  <rect class="node" x="450" y="40" width="190" height="70" rx="10"/>
+  <text x="545" y="70" text-anchor="middle">Your permission set</text>
+  <text class="small" x="545" y="90" text-anchor="middle">identity-based policy</text>
+
+  <rect class="node-accent" x="690" y="40" width="120" height="70" rx="10"/>
+  <text x="750" y="80" text-anchor="middle">Allowed</text>
+
+  <rect class="node" x="200" y="170" width="210" height="70" rx="10"/>
+  <text x="305" y="198" text-anchor="middle">Denied</text>
+  <text class="small" x="305" y="218" text-anchor="middle">“explicit deny in a service</text>
+  <text class="small" x="305" y="232" text-anchor="middle">control policy”</text>
+
+  <rect class="node" x="440" y="170" width="210" height="70" rx="10"/>
+  <text x="545" y="198" text-anchor="middle">Denied</text>
+  <text class="small" x="545" y="218" text-anchor="middle">“no identity-based policy</text>
+  <text class="small" x="545" y="232" text-anchor="middle">allows the … action”</text>
+
+  <rect class="node-accent" x="10" y="270" width="800" height="45" rx="10"/>
+  <text x="410" y="298" text-anchor="middle">CloudTrail records every attempt, allowed or denied, with its errorCode and errorMessage</text>
+
+  <path class="arrow" d="M160,75 L208,75" marker-end="url(#ah4)"/>
+  <path class="arrow" d="M400,75 L448,75" marker-end="url(#ah4)"/>
+  <path class="arrow" d="M640,75 L688,75" marker-end="url(#ah4)"/>
+  <path class="arrow" d="M305,110 L305,168" marker-end="url(#ah4)"/>
+  <path class="arrow" d="M545,110 L545,168" marker-end="url(#ah4)"/>
+  <text class="small" x="314" y="145">blocked</text>
+  <text class="small" x="554" y="145">not allowed</text>
+</svg>
+</div>
+
+<p>The error message tells you <span class="highlight-pink">which layer</span> said no. That’s the most important skill today: reading an <code>AccessDenied</code> carefully instead of just recording “failed”.</p>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 1 -->
+<h2 id="c-smoke">Concept 1: Smoke testing</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A smoke test is a quick, shallow check that the basics work before you rely on them. It doesn’t test everything in depth; it tests whether anything is obviously broken.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Finding out in week 5 that RDS is blocked would cost you a day. Finding out in week 1 costs you a line in a table and a message to your buddy, who can get it fixed before you need it.</p>
+
+<h4>3. How does it work?</h4>
+<p>The brief splits it into two kinds of check:</p>
+<ul>
+  <li><strong>Read-only checks:</strong> one list or describe call per service. If you can list, the service is reachable and your role can at least read it. These create nothing, so they are safe to run any time.</li>
+  <li><strong>Create-and-destroy checks:</strong> some guardrails only block <em>creating</em> things, so you also create six small resources with Terraform, then delete them.</li>
+</ul>
+<p>A <code>list</code> call that returns an empty list is a <strong>pass</strong>. An empty result just means you have none of that resource yet.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Testing every key on your first day</span>
+  <p>On day one at a new office you’re given a key card. Before you need the server room in a month, you walk round and tap the card on every door you’ll use. Looking through the glass (read-only) tells you the door exists. Actually opening and closing it (create and destroy) tells you the card works for real.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Landing zones (multi-account AWS setups run by a platform team) often restrict services or Regions with guardrails. The smoke test maps exactly what yours allows.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>On any new client account, engineers run a similar check before planning work. It turns “it doesn’t work” into “these three actions are blocked by this policy type”, which a platform team can act on.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash">aws dynamodb list-tables
+# {"TableNames": []}   ← empty list = PASS: reachable, just nothing there yet</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Treating an empty result as a failure.</li>
+  <li>Using a command that creates or changes something. Only <code>list</code>, <code>describe</code> and <code>get</code> belong in the read-only script.</li>
+  <li>Recording “failed” without the exact error.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Tap every door on day one, so nothing surprises you in week five.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 2 -->
+<h2 id="c-cliref">Concept 2: Finding commands in the AWS CLI reference</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>The AWS CLI Command Reference documents every service and every command. The brief asks you to find each smoke test command there yourself.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>There are hundreds of services and thousands of commands. Nobody memorises them; engineers look them up quickly.</p>
+
+<h4>3. How does it work?</h4>
+<p>Every command has the shape <code>aws &lt;service&gt; &lt;operation&gt; [options]</code>. To find a safe read-only one:</p>
+<ol>
+  <li>Find the service’s CLI name. It isn’t always the product name: Elastic Load Balancing (v2) is <code>elbv2</code>, AWS Config is <code>configservice</code>, EventBridge is <code>events</code>, CloudWatch Logs is <code>logs</code>.</li>
+  <li>Scan its command list for verbs that only read: <code>list-…</code>, <code>describe-…</code>, <code>get-…</code>.</li>
+  <li>Prefer one with <strong>no required options</strong>, so it works on an empty account. Budgets is the exception: it needs your account ID.</li>
+  <li>Avoid verbs that change things: <code>create</code>, <code>put</code>, <code>update</code>, <code>delete</code>, <code>start</code>, <code>run</code>.</li>
+</ol>
+<p>You can also search from the terminal:</p>
+<pre><code class="language-bash">aws elbv2 help                 # opens the manual page for a service
+aws elbv2 help | grep describe # quick filter for describe commands
+aws lambda list-functions help # details and examples for one command</code></pre>
+<p>Two global options you’ll use a lot: <code>--query</code> picks out part of the output (JMESPath syntax) and <code>--output</code> chooses <code>json</code>, <code>text</code> or <code>table</code>.</p>
+<p>The CLI also returns an <strong>exit code</strong>: <code>0</code> means success; anything else means failure (service errors such as <code>AccessDenied</code> return <code>254</code>). Your script uses this to decide PASS or FAIL.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A phone directory with verbs</span>
+  <p>The reference is a directory: first find the department (service), then pick the extension that only gives information (list, describe, get), never the one that changes your account.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Each CLI command maps to one API action, which maps to one IAM permission. <code>aws lambda list-functions</code> needs <code>lambda:ListFunctions</code>. That’s the action name you’ll see in an <code>AccessDenied</code> error.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Being fast in the reference is what lets you script checks, debug permissions and read other people’s automation.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash">aws ec2 describe-availability-zones --query "AvailabilityZones[].ZoneName" --output text
+# eu-west-2a  eu-west-2b  eu-west-2c</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Guessing service names (<code>aws eventbridge</code> doesn’t exist; it’s <code>aws events</code>).</li>
+  <li>Using the v1 reference by accident. Check the page says version 2.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Service, then a list, describe or get verb with no required options.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 3 -->
+<h2 id="c-bash">Concept 3: Bash scripting basics</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A bash script is a text file of terminal commands that run in order. Today’s script runs 21 checks and writes a results table.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Typing 21 commands by hand is slow and error-prone. A script runs them the same way every time, and you can re-run it whenever the landing zone changes.</p>
+
+<h4>3. How does it work?</h4>
+<p>The pieces used in <code>smoke-test.sh</code>:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Piece</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>#!/usr/bin/env bash</code></td><td>The <strong>shebang</strong>: tells the system to run this file with bash.</td></tr>
+    <tr><td><code>set -uo pipefail</code></td><td>Stop on a typo’d (unset) variable; treat a failure anywhere in a pipe as a failure. Deliberately <strong>not</strong> <code>-e</code>, so one failed check doesn’t stop the rest.</td></tr>
+    <tr><td><code>PROFILE="${AWS_PROFILE:-sandbox}"</code></td><td>A variable: use <code>$AWS_PROFILE</code> if set, otherwise <code>sandbox</code>.</td></tr>
+    <tr><td><code>check() { … }</code></td><td>A <strong>function</strong>: write the logic once, call it 21 times.</td></tr>
+    <tr><td><code>"$@"</code> and <code>shift</code></td><td><code>$1</code> is the first argument (the service name). <code>shift</code> drops it, so <code>"$@"</code> is everything left: the AWS command words.</td></tr>
+    <tr><td><code>output=$(… 2&gt;&amp;1)</code></td><td>Runs a command and captures its output, including errors (<code>2&gt;&amp;1</code> joins the error stream into normal output).</td></tr>
+    <tr><td><code>if …; then … else … fi</code></td><td>Branches on the command’s exit code: 0 goes to <code>then</code>, anything else to <code>else</code>.</td></tr>
+    <tr><td><code>&gt;</code> and <code>&gt;&gt;</code></td><td><code>&gt;</code> writes a file from scratch; <code>&gt;&gt;</code> appends a line.</td></tr>
+    <tr><td><code>|</code> (pipe)</td><td>Sends one command’s output into the next, e.g. into <code>sed</code> to hide your account ID.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A checklist with a clipboard</span>
+  <p>The script is a person walking a checklist: for each door, try it, tick or cross the box, write a note if it’s a cross, and move on to the next door either way.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Engineers use small scripts around the CLI constantly: audits, clean-ups, checks before a deployment.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Reading and writing simple bash is expected of cloud engineers, and pipelines (week 7) are largely shell commands.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash">if aws sts get-caller-identity &gt;/dev/null 2&gt;&amp;1; then
+  echo "Signed in"
+else
+  echo "Not signed in"
+fi</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Forgetting <code>chmod +x</code>, so <code>./smoke-test.sh</code> says “Permission denied”.</li>
+  <li><strong>Windows line endings.</strong> A file saved with Windows endings (CRLF) fails with <code>/usr/bin/env: ‘bash\r’: No such file or directory</code>. In VS Code, check the bottom status bar says <strong>LF</strong>, not CRLF.</li>
+  <li>Not quoting variables (<code>"$service"</code>), which breaks on spaces.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Try, tick or cross, write it down, carry on.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 4 -->
+<h2 id="c-scp">Concept 4: Policy evaluation, SCPs and the landing zone</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A <strong>landing zone</strong> is a multi-account AWS setup run by a platform team, built on <strong>AWS Organizations</strong>. A <strong>service control policy (SCP)</strong> is an organisation-level guardrail that sets the <em>maximum</em> permissions for every identity in an account. It grants nothing by itself; it only limits.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>So the platform team can guarantee rules across hundreds of accounts: “nobody uses Regions outside the UK and Ireland”, “nobody turns off CloudTrail”, “nobody creates expensive instance types in sandboxes”. Even an account administrator can’t get round an SCP.</p>
+
+<h4>3. How does it work?</h4>
+<p>For a request to succeed, it must be allowed by <strong>every</strong> applicable layer, and denied by <strong>none</strong>:</p>
+<ul>
+  <li>An <strong>explicit deny</strong> (a <code>Deny</code> statement) anywhere wins over any allow.</li>
+  <li>An <strong>implicit deny</strong> happens when nothing allows the action. Everything is denied by default.</li>
+</ul>
+<p>AWS error messages now usually name the layer. The IAM documentation gives these formats:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Error ends with…</th><th>Meaning</th><th>Who can fix it</th></tr></thead>
+  <tbody>
+    <tr><td><code>with an explicit deny in a service control policy</code></td><td>A landing zone guardrail blocks it</td><td>Platform team (via your buddy)</td></tr>
+    <tr><td><code>because no service control policy allows the … action</code></td><td>The guardrails only allow a list of actions, and this isn’t on it</td><td>Platform team</td></tr>
+    <tr><td><code>because no identity-based policy allows the … action</code></td><td>Your permission set doesn’t include this action</td><td>Whoever manages permission sets</td></tr>
+    <tr><td><code>with an explicit deny in a resource control policy</code></td><td>A newer organisation guardrail on resources</td><td>Platform team</td></tr>
+    <tr><td><code>with an explicit deny in a permissions boundary</code></td><td>A limit attached to the role itself</td><td>Platform team</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Some services don’t use this format yet, so some errors won’t name a policy type. When that happens, CloudTrail is your next step.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Building rules and your key card</span>
+  <p>Your key card (permission set) opens certain doors. But the building management (SCP) has a rule that nobody enters the roof, whatever their card says. If the roof door won’t open, it matters which one stopped you: your card manager can add a door to your card, but only building management can change the roof rule.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>On Day 2 you saw the <code>AWSReservedSSO_</code> role created from your permission set. SCPs sit above that role, at account level.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>“It’s denied” is useless to a platform team. “<code>lambda:ListFunctions</code> is denied by an explicit deny in an SCP, here’s the CloudTrail event” gets fixed quickly. That’s the skill the brief is building.</p>
+
+<h4>7. Practical example</h4>
+<pre><code>An error occurred (AccessDeniedException) when calling the ListFunctions operation:
+User: arn:aws:sts::&lt;account-id&gt;:assumed-role/AWSReservedSSO_SandboxDeveloper_.../&lt;session&gt;
+is not authorized to perform: lambda:ListFunctions
+with an explicit deny in a service control policy</code></pre>
+<p class="code-caption">A made-up example. Read it in four parts: <em>who</em> (the ARN), <em>what</em> (the action), <em>on what</em> (resource, when shown), <em>why</em> (the policy type).</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Assuming every <code>AccessDenied</code> is an SCP. Read the ending.</li>
+  <li>Trying to “fix” a guardrail yourself. Report it; don’t look for ways round it.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Any deny wins. The last words of the error tell you who said no.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 5 -->
+<h2 id="c-cloudtrail">Concept 5: CloudTrail event history</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>AWS CloudTrail records API calls made in your account: who called what, when, from where, and whether it worked. <strong>Event history</strong> is the built-in, searchable view of the last 90 days of <strong>management events</strong> in each Region. There is no CloudTrail charge for viewing it.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>For auditing, security investigations and debugging. When something is denied, the event usually records more detail than the CLI showed you.</p>
+
+<h4>3. How does it work?</h4>
+<ul>
+  <li>Each event is a JSON record. The fields that matter today: <code>eventTime</code>, <code>eventSource</code> (e.g. <code>lambda.amazonaws.com</code>), <code>eventName</code>, <code>errorCode</code>, <code>errorMessage</code> and <code>userIdentity</code>.</li>
+  <li>Event history is <strong>per Region</strong>. Look in <code>eu-west-2</code>.</li>
+  <li><strong>Global services</strong> such as IAM record their events in <strong>US East (N. Virginia), us-east-1</strong>. If an IAM event isn’t in London, look there.</li>
+  <li>You can filter by one attribute at a time (event name, event source, user name and others), but not by error code. So filter by event source, then look for <code>errorCode</code> in the results.</li>
+  <li>Events can take a few minutes to appear.</li>
+</ul>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">The building’s door log</span>
+  <p>Every tap of every key card is logged: which card, which door, what time, and whether it opened. When a door refuses you, security can look up the log entry and see exactly which rule blocked it.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>In week 7 you’ll work with CloudTrail trails, which keep events long term in S3. Today you only need the free event history.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>The programme’s ground rules say: if you get <code>AccessDenied</code>, read the full error, check CloudTrail, then tell your buddy. This is that habit, practised once properly.</p>
+
+<h4>7. Practical example</h4>
+<p>See <a href="#investigate">Part 3</a> for the console steps and a CLI command that lists only failed calls.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Searching the wrong Region (especially for IAM).</li>
+  <li>Looking too soon, before the event has arrived.</li>
+  <li>Expecting S3 object uploads in event history. Those are data events, which event history doesn’t show.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Right Region, right service, then read the errorCode.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 6 -->
+<h2 id="c-pricing">Concept 6: AWS pricing models</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>The ways AWS lets you pay for compute. They trade flexibility for discount. This is the last section of <code>CONCEPTS.md</code>.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Different workloads have different patterns. A website running all year can commit in advance; a nightly batch job that can restart can use spare capacity cheaply.</p>
+
+<h4>3. How does it work?</h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Model</th><th>How it works</th><th>Good for</th></tr></thead>
+  <tbody>
+    <tr><td><strong>On-Demand</strong></td><td>Pay by the second or hour, no commitment</td><td>Short-term, unpredictable or new workloads; your sandbox</td></tr>
+    <tr><td><strong>Savings Plans</strong></td><td>Commit to a fixed spend per hour for 1 or 3 years, for a discount; flexible across instance types</td><td>Steady usage that may change shape</td></tr>
+    <tr><td><strong>Reserved Instances</strong></td><td>Commit to a specific instance configuration for 1 or 3 years, for a discount</td><td>Steady, predictable usage, such as an always-on database</td></tr>
+    <tr><td><strong>Spot Instances</strong></td><td>Use spare capacity at a large discount, but AWS can take it back with a two-minute warning</td><td>Fault-tolerant work that can stop and restart</td></tr>
+    <tr><td><strong>Dedicated Hosts</strong></td><td>A whole physical server for you</td><td>Licensing or compliance rules</td></tr>
+    <tr><td><strong>Free Tier</strong></td><td>Limited free usage for some services</td><td>Learning and trials (terms changed for new accounts in 2025; check the current page)</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Behind all of these sit three principles: pay as you go, pay less when you commit, and pay less per unit as you use more.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Hotel rooms</span>
+  <p>On-Demand is walking in and paying the nightly rate. Reserved Instances are a year’s lease on one specific room. Savings Plans are a prepaid credit you can spend on any room. Spot is a last-minute bargain room the hotel can reclaim if a full-price guest turns up. A Dedicated Host is renting the whole building.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>These mainly apply to compute (EC2, and some to Fargate, Lambda and RDS). Services like S3, SQS and DynamoDB on-demand are simply pay-per-use.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Cost questions come up with every client, and pricing is a full domain of the Cloud Practitioner exam.</p>
+
+<h4>7. Practical example</h4>
+<p>A company runs a database all year (Reserved Instance or Savings Plan), web servers that grow at peak times (Savings Plan plus On-Demand), and nightly image processing (Spot).</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Using Spot for something that can’t be interrupted.</li>
+  <li>Committing to 3 years before the usage pattern is known.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Walk in, prepay credit, lease a room, grab a bargain, or rent the building.</div>
+</div>
+
+<hr>
+
+<h2 id="services">The 21 services at a glance</h2>
+<p>A one-line summary of each service in the smoke test, and when you’ll meet it properly.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Service</th><th>What it does</th><th>Week</th></tr></thead>
+  <tbody>
+    <tr><td>STS</td><td>Issues temporary credentials; tells you who you are</td><td>1</td></tr>
+    <tr><td>IAM</td><td>Identities, roles and permissions</td><td>2</td></tr>
+    <tr><td>S3</td><td>Object storage</td><td>1 and 2</td></tr>
+    <tr><td>EC2 and VPC</td><td>Virtual servers and private networks (VPC calls are part of the EC2 API)</td><td>3 and 4</td></tr>
+    <tr><td>Elastic Load Balancing</td><td>Spreads traffic across servers</td><td>4</td></tr>
+    <tr><td>Auto Scaling</td><td>Adds and removes servers automatically</td><td>4</td></tr>
+    <tr><td>Systems Manager</td><td>Manages servers, including shell access without SSH (Session Manager)</td><td>4</td></tr>
+    <tr><td>RDS</td><td>Managed relational databases</td><td>5</td></tr>
+    <tr><td>DynamoDB</td><td>Managed NoSQL key-value database</td><td>5</td></tr>
+    <tr><td>KMS</td><td>Encryption keys you control</td><td>5</td></tr>
+    <tr><td>Secrets Manager</td><td>Stores and rotates passwords and keys</td><td>5</td></tr>
+    <tr><td>Lambda</td><td>Runs code without servers</td><td>6</td></tr>
+    <tr><td>API Gateway</td><td>Front door for HTTP APIs</td><td>6</td></tr>
+    <tr><td>SQS</td><td>Message queues</td><td>6</td></tr>
+    <tr><td>SNS</td><td>Publish and subscribe notifications</td><td>6</td></tr>
+    <tr><td>EventBridge</td><td>Routes events between services</td><td>6</td></tr>
+    <tr><td>CloudWatch</td><td>Metrics, alarms and dashboards</td><td>7</td></tr>
+    <tr><td>CloudWatch Logs</td><td>Stores and searches logs</td><td>6 and 7</td></tr>
+    <tr><td>CloudTrail</td><td>Records API activity</td><td>1 and 7</td></tr>
+    <tr><td>AWS Config</td><td>Records resource configuration and checks compliance rules</td><td>7</td></tr>
+    <tr><td>AWS Budgets</td><td>Spending alerts</td><td>1 onwards</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="code-caption">Week numbers come from the programme’s overview table; detailed briefs for weeks 2 to 8 are still to come.</p>
+
+<hr>
+
+<h2 id="self-check">Check your understanding</h2>
+<details class="self-check">
+  <summary><code>aws rds describe-db-instances</code> returns <code>{"DBInstances": []}</code>. Pass or fail?</summary>
+  <p>Pass. The call worked; you simply have no databases yet.</p>
+</details>
+<details class="self-check">
+  <summary>Why doesn’t the script use <code>set -e</code>?</summary>
+  <p>Because <code>-e</code> stops the script at the first failing command. A smoke test must carry on and record every failure.</p>
+</details>
+<details class="self-check">
+  <summary>An error ends “because no identity-based policy allows the kms:ListKeys action”. Is that a landing zone guardrail?</summary>
+  <p>Not directly. It means your permission set doesn’t include that action. Still report it: the platform team may manage permission sets too.</p>
+</details>
+<details class="self-check">
+  <summary>You can’t find the denied <code>CreateRole</code> event in eu-west-2. Where do you look?</summary>
+  <p>US East (N. Virginia), us-east-1, where global services such as IAM record their events.</p>
+</details>
+<details class="self-check">
+  <summary>Why also create resources, if the read-only checks all pass?</summary>
+  <p>Guardrails often block creating things (for example roles without a certain tag or boundary) while allowing reads. Only a real create proves you can build.</p>
+</details>
+
+<hr>
+
+<!-- =========================================================== PART D -->
+<p class="part-label">Part D</p>
+<h2 id="script">Part 1: <code>smoke-test.sh</code></h2>
+
+<h3>Before you start</h3>
+<ul class="checklist">
+  <li><strong>Permission:</strong> unknown for some services. That’s what you’re testing.</li>
+  <li><strong>Account:</strong> <code>aws sts get-caller-identity</code> shows your sandbox.</li>
+  <li><strong>Region:</strong> <code>eu-west-2</code>, set inside the script.</li>
+  <li><strong>Charges:</strong> read-only calls only. See the cost check.</li>
+  <li><strong>Cleanup:</strong> nothing to clean up; nothing is created.</li>
+</ul>
+
+<h3>Branch</h3>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;
+git switch main
+git pull
+git switch -c feat/week-01-smoke-test</code></pre>
+
+<h3>How each command was chosen</h3>
+<p>The brief asks you to find these in the CLI reference. Before trusting the script, open the reference page for at least a few and confirm each is a read-only call with no required options. Each one maps to the IAM action you’ll see if it fails.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Service</th><th>Command</th><th>IAM action it needs</th></tr></thead>
+  <tbody>
+    <tr><td>STS</td><td><code>sts get-caller-identity</code></td><td>None (always allowed)</td></tr>
+    <tr><td>IAM</td><td><code>iam list-roles</code></td><td><code>iam:ListRoles</code></td></tr>
+    <tr><td>S3</td><td><code>s3api list-buckets</code></td><td><code>s3:ListAllMyBuckets</code></td></tr>
+    <tr><td>EC2 and VPC</td><td><code>ec2 describe-vpcs</code></td><td><code>ec2:DescribeVpcs</code></td></tr>
+    <tr><td>Elastic Load Balancing</td><td><code>elbv2 describe-load-balancers</code></td><td><code>elasticloadbalancing:DescribeLoadBalancers</code></td></tr>
+    <tr><td>Auto Scaling</td><td><code>autoscaling describe-auto-scaling-groups</code></td><td><code>autoscaling:DescribeAutoScalingGroups</code></td></tr>
+    <tr><td>Systems Manager</td><td><code>ssm describe-instance-information</code></td><td><code>ssm:DescribeInstanceInformation</code></td></tr>
+    <tr><td>RDS</td><td><code>rds describe-db-instances</code></td><td><code>rds:DescribeDBInstances</code></td></tr>
+    <tr><td>DynamoDB</td><td><code>dynamodb list-tables</code></td><td><code>dynamodb:ListTables</code></td></tr>
+    <tr><td>KMS</td><td><code>kms list-keys</code></td><td><code>kms:ListKeys</code></td></tr>
+    <tr><td>Secrets Manager</td><td><code>secretsmanager list-secrets</code></td><td><code>secretsmanager:ListSecrets</code></td></tr>
+    <tr><td>Lambda</td><td><code>lambda list-functions</code></td><td><code>lambda:ListFunctions</code></td></tr>
+    <tr><td>API Gateway</td><td><code>apigateway get-rest-apis</code></td><td><code>apigateway:GET</code></td></tr>
+    <tr><td>SQS</td><td><code>sqs list-queues</code></td><td><code>sqs:ListQueues</code></td></tr>
+    <tr><td>SNS</td><td><code>sns list-topics</code></td><td><code>sns:ListTopics</code></td></tr>
+    <tr><td>EventBridge</td><td><code>events list-event-buses</code></td><td><code>events:ListEventBuses</code></td></tr>
+    <tr><td>CloudWatch</td><td><code>cloudwatch describe-alarms</code></td><td><code>cloudwatch:DescribeAlarms</code></td></tr>
+    <tr><td>CloudWatch Logs</td><td><code>logs describe-log-groups</code></td><td><code>logs:DescribeLogGroups</code></td></tr>
+    <tr><td>CloudTrail</td><td><code>cloudtrail describe-trails</code></td><td><code>cloudtrail:DescribeTrails</code></td></tr>
+    <tr><td>AWS Config</td><td><code>configservice describe-configuration-recorders</code></td><td><code>config:DescribeConfigurationRecorders</code></td></tr>
+    <tr><td>AWS Budgets</td><td><code>budgets describe-budgets --account-id …</code></td><td><code>budgets:ViewBudget</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p class="code-caption">IAM and Budgets are global services. The CLI sends their calls to the right global endpoint even though the script passes <code>eu-west-2</code>.</p>
+
+<h3>The script: <code>week-01-foundations/smoke-test.sh</code></h3>
+<p>Create the file in VS Code and check the status bar shows <strong>LF</strong> line endings before saving.</p>
+<pre><code class="language-bash">#!/usr/bin/env bash
+#
+# smoke-test.sh
+# Read-only checks that my sandbox can reach every service the Cloud Associate
+# programme uses. Every command is a list, describe or get call, so nothing is
+# created, changed or deleted.
+#
+# Usage (from week-01-foundations/):
+#   export AWS_PROFILE=sandbox
+#   aws sso login            # only if the session has expired
+#   ./smoke-test.sh
+#
+# Output: PASS or FAIL per service on screen, plus a Markdown table in
+# smoke-test-results.md, ready to paste into SMOKE-TEST.md.
+
+set -uo pipefail   # fail on unset variables and broken pipes, but keep going when a check fails
+
+PROFILE="${AWS_PROFILE:-sandbox}"
+REGION="eu-west-2"
+RESULTS_FILE="smoke-test-results.md"
+export AWS_PAGER=""   # print straight to the terminal, never open a pager
+
+pass_count=0
+fail_count=0
+
+# Hide account IDs and the session name (my email) before anything is saved.
+redact() {
+  sed -E \
+    -e 's/[0-9]{12}/&lt;account-id&gt;/g' \
+    -e 's#(assumed-role/[^/ ]+/)[^ ]+#\1&lt;session&gt;#g'
+}
+
+# check "&lt;Service name&gt;" &lt;aws command words...&gt;
+check() {
+  local service="$1"
+  shift
+  local output message
+  if output=$(aws "$@" --profile "$PROFILE" --region "$REGION" --output json 2&gt;&amp;1); then
+    printf '%-20s PASS\n' "$service"
+    # shellcheck disable=SC2016  # the backticks are Markdown code formatting, not a command
+    printf '| %s | `aws %s` | Pass | |\n' "$service" "$*" | redact &gt;&gt; "$RESULTS_FILE"
+    pass_count=$((pass_count + 1))
+  else
+    # First non-empty line of the error is enough for the table.
+    message=$(printf '%s\n' "$output" | grep -m1 -v '^[[:space:]]*$' | redact)
+    printf '%-20s FAIL  %s\n' "$service" "$message"
+    # shellcheck disable=SC2016
+    printf '| %s | `aws %s` | Error | %s |\n' "$service" "$*" "${message//|/\\|}" | redact &gt;&gt; "$RESULTS_FILE"
+    fail_count=$((fail_count + 1))
+  fi
+}
+
+# Stop early if not signed in: every other check would fail for the same reason.
+if ! ACCOUNT_ID=$(aws sts get-caller-identity --profile "$PROFILE" --query Account --output text 2&gt;/dev/null); then
+  echo "Not signed in. Run: aws sso login --profile $PROFILE" &gt;&amp;2
+  exit 1
+fi
+
+echo "Smoke test: profile '$PROFILE', region $REGION"
+echo
+
+printf '| Service | Command | Result | Notes |\n|---|---|---|---|\n' &gt; "$RESULTS_FILE"
+
+check "STS"                sts get-caller-identity
+check "IAM"                iam list-roles
+check "S3"                 s3api list-buckets
+check "EC2 and VPC"        ec2 describe-vpcs
+check "Elastic Load Bal."  elbv2 describe-load-balancers
+check "Auto Scaling"       autoscaling describe-auto-scaling-groups
+check "Systems Manager"    ssm describe-instance-information
+check "RDS"                rds describe-db-instances
+check "DynamoDB"           dynamodb list-tables
+check "KMS"                kms list-keys
+check "Secrets Manager"    secretsmanager list-secrets
+check "Lambda"             lambda list-functions
+check "API Gateway"        apigateway get-rest-apis
+check "SQS"                sqs list-queues
+check "SNS"                sns list-topics
+check "EventBridge"        events list-event-buses
+check "CloudWatch"         cloudwatch describe-alarms
+check "CloudWatch Logs"    logs describe-log-groups
+check "CloudTrail"         cloudtrail describe-trails
+check "AWS Config"         configservice describe-configuration-recorders
+check "AWS Budgets"        budgets describe-budgets --account-id "$ACCOUNT_ID"
+
+echo
+echo "Passed: $pass_count   Failed: $fail_count"
+echo "Results table written to $RESULTS_FILE"
+
+# Exit code 0 only if every check passed, so the script can be used in automation later.
+[ "$fail_count" -eq 0 ]</code></pre>
+
+<h3>How it works, block by block</h3>
+<ol>
+  <li><strong>Settings:</strong> profile, Region, results file name. <code>AWS_PAGER=""</code> stops the CLI opening a pager.</li>
+  <li><strong><code>redact</code>:</strong> uses <code>sed</code> to replace any 12-digit number with <code>&lt;account-id&gt;</code> and your session name (your email) with <code>&lt;session&gt;</code>, so the table is safe to commit.</li>
+  <li><strong><code>check</code>:</strong> runs one AWS command. Exit code 0 means PASS; anything else means FAIL, and it keeps the first line of the error, which carries the important part.</li>
+  <li><strong>Sign-in check:</strong> if STS fails, every other check would fail for the same reason, so the script stops with a clear message. It also saves your account ID, which Budgets needs.</li>
+  <li><strong>The 21 checks</strong>, then a summary. The last line makes the script’s own exit code 0 only if everything passed, which a pipeline could use later.</li>
+</ol>
+
+<div class="note-box"><p><strong>Optional Practice:</strong> install ShellCheck (<code>sudo apt install -y shellcheck</code>) and run <code>shellcheck smoke-test.sh</code>. It’s a linter for shell scripts, like TFLint for Terraform. This script passes it cleanly; the two <code># shellcheck disable</code> comments mark backticks that are deliberate Markdown formatting, not commands.</p></div>
+
+<hr>
+
+<h2 id="run">Run the read-only checks</h2>
+<p>Run from <code>week-01-foundations/</code>:</p>
+<pre><code class="language-bash">cd week-01-foundations
+chmod +x smoke-test.sh          # make it executable (Git remembers this)
+export AWS_PROFILE=sandbox
+aws sso login                   # only if your session has expired
+./smoke-test.sh</code></pre>
+<p><strong>Expected:</strong> 21 lines of <code>PASS</code> or <code>FAIL</code>, a count of each, and a new file <code>smoke-test-results.md</code> holding a Markdown table. Open it in VS Code to check the account ID and email are hidden.</p>
+
+<div class="warning-box">
+  <span class="box-title">If something looks wrong</span>
+  <ul>
+    <li><code>bash\r: No such file or directory</code>: Windows line endings. Fix with <code>sed -i 's/\r$//' smoke-test.sh</code>.</li>
+    <li><code>Permission denied</code> running the script: you skipped <code>chmod +x</code>.</li>
+    <li>“Not signed in”: run <code>aws sso login --profile sandbox</code>.</li>
+    <li>A FAIL mentioning an <em>endpoint</em> or <em>could not connect</em> rather than access: tell me the full message; it’s a different problem from a permission.</li>
+  </ul>
+</div>
+
+<hr>
+
+<h2 id="tf">Part 2: create-and-destroy checks with Terraform</h2>
+
+<h3>Before you deploy</h3>
+<ul class="checklist">
+  <li><strong>Resources:</strong> S3 bucket, SQS queue, SNS topic, DynamoDB table (on-demand), IAM role, CloudWatch log group, exactly as the brief lists.</li>
+  <li><strong>Charges:</strong> all pay-per-use, no charge while idle and empty. See the cost check.</li>
+  <li><strong>Recurring charges when idle:</strong> none for these, but destroy them today anyway.</li>
+  <li><strong>Safe deletion:</strong> <code>terraform destroy</code>, then confirm with <code>terraform state list</code>.</li>
+</ul>
+
+<h3>Folder and files</h3>
+<pre><code class="language-bash">mkdir -p smoke-test
+cd smoke-test</code></pre>
+<p>Reuse the same structure as Day 3. <code>versions.tf</code> and <code>providers.tf</code> are identical to the S3 bucket folder, so you can copy them:</p>
+<pre><code class="language-bash">cp ../s3-bucket/versions.tf ../s3-bucket/providers.tf .</code></pre>
+
+<h4><code>variables.tf</code></h4>
+<pre><code class="language-hcl">variable "region" {
+  description = "AWS Region to deploy into."
+  type        = string
+  default     = "eu-west-2"
+}
+
+variable "owner" {
+  description = "Who owns these resources. Used for the Owner tag."
+  type        = string
+}
+
+variable "project" {
+  description = "Project name. Used for the Project tag."
+  type        = string
+  default     = "cloud-associate-training"
+}
+
+variable "week" {
+  description = "Programme week. Used for the Week tag."
+  type        = string
+  default     = "01"
+}
+
+variable "name_prefix" {
+  description = "Prefix for every smoke test resource name."
+  type        = string
+  default     = "ca-week01-smoke-"
+}</code></pre>
+
+<h4><code>main.tf</code></h4>
+<pre><code class="language-hcl"># Smoke test: one small, low-cost resource per service the brief lists.
+# Every resource is pay-per-use with no charge while idle and empty.
+# Create, check, then destroy in the same session.
+
+# S3: an empty bucket. force_destroy lets destroy succeed even if something was uploaded.
+resource "aws_s3_bucket" "smoke" {
+  bucket_prefix = var.name_prefix
+  force_destroy = true
+}
+
+# SQS: a standard queue, encrypted with SQS-managed keys, messages kept for 1 hour.
+resource "aws_sqs_queue" "smoke" {
+  name_prefix               = var.name_prefix
+  sqs_managed_sse_enabled   = true
+  message_retention_seconds = 3600
+}
+
+# SNS: a topic with no subscribers.
+resource "aws_sns_topic" "smoke" {
+  name_prefix = var.name_prefix
+}
+
+# DynamoDB: on-demand (pay per request), so an idle, empty table costs nothing to run.
+resource "aws_dynamodb_table" "smoke" {
+  name         = "${var.name_prefix}table"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "id"
+
+  attribute {
+    name = "id"
+    type = "S"
+  }
+}
+
+# IAM: a role that Lambda could assume, with no permissions attached.
+# It proves the sandbox lets you create roles, which later weeks need.
+data "aws_iam_policy_document" "lambda_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "smoke" {
+  name_prefix        = var.name_prefix
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
+}
+
+# CloudWatch Logs: an empty log group that would delete any logs after 1 day.
+resource "aws_cloudwatch_log_group" "smoke" {
+  name_prefix       = "/ca/week01/smoke-"
+  retention_in_days = 1
+}</code></pre>
+
+<h4><code>outputs.tf</code></h4>
+<pre><code class="language-hcl">output "created" {
+  description = "Names of the smoke test resources, to confirm each was created."
+  value = {
+    s3_bucket      = aws_s3_bucket.smoke.id
+    sqs_queue_url  = aws_sqs_queue.smoke.url
+    sns_topic_arn  = aws_sns_topic.smoke.arn
+    dynamodb_table = aws_dynamodb_table.smoke.name
+    iam_role       = aws_iam_role.smoke.name
+    log_group      = aws_cloudwatch_log_group.smoke.name
+  }
+}</code></pre>
+
+<h4><code>example.tfvars</code></h4>
+<pre><code class="language-hcl"># example.tfvars: copy to terraform.tfvars and fill in your own value.
+owner = "firstname.lastname"</code></pre>
+<pre><code class="language-bash">cp example.tfvars terraform.tfvars   # then set your own owner value</code></pre>
+
+<div class="info-box">
+  <span class="box-title">Two things worth noticing</span>
+  <ul>
+    <li><strong><code>data "aws_iam_policy_document"</code></strong> is a <em>data source</em>: it doesn’t create anything, it builds the JSON trust policy for you. The role trusts Lambda but has <strong>no permissions</strong>, so it can’t do anything even if used.</li>
+    <li>Every resource uses a name prefix, so Terraform adds a unique suffix. The DynamoDB table is the exception: table names only need to be unique in your own account and Region.</li>
+  </ul>
+</div>
+
+<h3>Run it</h3>
+<pre><code class="language-bash">terraform init
+terraform fmt
+terraform validate
+tflint --config "$(git rev-parse --show-toplevel)/.tflint.hcl"
+terraform plan -out=smoke.tfplan     # expect: Plan: 6 to add, 0 to change, 0 to destroy.
+terraform apply smoke.tfplan</code></pre>
+<p>The data source is read, not created, so the plan shows <strong>6</strong> resources to add.</p>
+
+<h3>If apply partly fails</h3>
+<p>That’s a valid smoke test result, not a disaster. Terraform creates everything it can, then reports an error for each resource it couldn’t create. To see what exists:</p>
+<pre><code class="language-bash">terraform state list    # only the resources that were actually created</code></pre>
+<p>Copy each error message in full for <code>SMOKE-TEST.md</code>, then still run <code>terraform destroy</code> to remove whatever was created.</p>
+
+<h3>Check, then destroy</h3>
+<pre><code class="language-bash">terraform output              # names of what was created
+terraform destroy             # read the plan: 6 to destroy, then type yes
+terraform state list          # expect no output
+rm -f smoke.tfplan</code></pre>
+
+<hr>
+
+<h2 id="investigate">Part 3: investigate every failure</h2>
+<p>The brief asks for three things per <code>AccessDenied</code>: the exact error, whether it mentions an SCP, and what you found in CloudTrail.</p>
+
+<h3>Step 1: read the error</h3>
+<p>Using <a href="#c-scp">Concept 4</a>, note who, what action, on what, and the policy type at the end.</p>
+
+<h3>Step 2a: find it in the console</h3>
+<ol>
+  <li>Open the console and check the Region is <strong>Europe (London)</strong>. For IAM failures, switch to <strong>US East (N. Virginia)</strong>.</li>
+  <li>Search for <strong>CloudTrail</strong>, open it, and choose <strong>Event history</strong>.</li>
+  <li>Set the filter attribute to <strong>Event source</strong> and enter the service, e.g. <code>lambda.amazonaws.com</code>. Narrow the time range to when you ran the test.</li>
+  <li>Open an event whose name matches the failed call and view its record. Find <code>errorCode</code> and <code>errorMessage</code>.</li>
+</ol>
+<p>If the page differs, send me a screenshot with IDs hidden.</p>
+
+<h3>Step 2b: or from the CLI</h3>
+<p>This lists only failed calls for one service in the last two hours. It needs <code>jq</code>, a JSON tool:</p>
+<pre><code class="language-bash">sudo apt install -y jq     # once
+
+aws cloudtrail lookup-events --region eu-west-2 \
+  --lookup-attributes AttributeKey=EventSource,AttributeValue=lambda.amazonaws.com \
+  --start-time "$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%SZ)" \
+  --max-results 50 \
+  --query 'Events[].CloudTrailEvent' --output json \
+  | jq -r '.[] | fromjson | select(.errorCode != null)
+           | [.eventTime, .eventName, .errorCode, .errorMessage] | @tsv'</code></pre>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>--lookup-attributes … EventSource</code></td><td>Only events from one service</td></tr>
+    <tr><td><code>--start-time "$(date …)"</code></td><td>Only the last two hours (<code>date -d</code> works on Linux and WSL)</td></tr>
+    <tr><td><code>--query 'Events[].CloudTrailEvent'</code></td><td>Keeps just the full event records, which arrive as JSON text</td></tr>
+    <tr><td><code>jq … fromjson</code></td><td>Turns each record back into JSON</td></tr>
+    <tr><td><code>select(.errorCode != null)</code></td><td>Keeps only failed calls</td></tr>
+    <tr><td><code>@tsv</code></td><td>Prints time, event name, error code and message on one line</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="code-caption">Change the event source for other services (for example <code>dynamodb.amazonaws.com</code>). For IAM use <code>iam.amazonaws.com</code> with <code>--region us-east-1</code>. Lookups are limited to two requests per second, so don’t loop it quickly. Viewing event history has no CloudTrail charge.</p>
+
+<h3>Step 3: record it</h3>
+<p>For each failure note: exact error (redacted), SCP mentioned yes or no, CloudTrail finding (event name, <code>errorCode</code>, anything extra in <code>errorMessage</code>). If you can’t find the event, say so and note where you looked. That counts as investigated.</p>
+
+<hr>
+
+<h2 id="record">Part 4: <code>SMOKE-TEST.md</code></h2>
+<p>Create <code>week-01-foundations/SMOKE-TEST.md</code>. Paste the generated table from <code>smoke-test-results.md</code> into the first section, then delete the generated file so there’s a single source of truth.</p>
+<pre><code class="language-markdown"># Sandbox smoke test
+
+Run on: DD/MM/YYYY
+Profile: `sandbox`, Region: eu-west-2
+Account ID and session name are redacted.
+
+## Summary
+- Read-only checks: X of 21 passed
+- Create and destroy: X of 6 resources created, all destroyed
+- Failures reported to my buddy on: DD/MM/YYYY
+
+## 1. Read-only checks (smoke-test.sh)
+
+| Service | Command | Result | Notes |
+|---|---|---|---|
+[paste the rows from smoke-test-results.md]
+
+## 2. Create and destroy checks (smoke-test/)
+
+| Service | Resource | Result | Notes |
+|---|---|---|---|
+| S3 | `aws_s3_bucket` | Pass / Error | |
+| SQS | `aws_sqs_queue` | Pass / Error | |
+| SNS | `aws_sns_topic` | Pass / Error | |
+| DynamoDB | `aws_dynamodb_table` (on-demand) | Pass / Error | |
+| IAM | `aws_iam_role` | Pass / Error | |
+| CloudWatch Logs | `aws_cloudwatch_log_group` | Pass / Error | |
+
+Destroyed: yes, `terraform state list` empty after destroy.
+
+## 3. Failure investigation
+
+### [Service]: [action]
+- **Exact error:** `...`
+- **Mentions a service control policy:** Yes / No (policy type named: ...)
+- **CloudTrail:** Region searched, event name, errorCode, errorMessage
+- **What I think it means:** ...
+
+[repeat for each failure, or write "No failures" if everything passed]
+
+## 4. What this tells me about the landing zone
+[Your own words: which kinds of action are restricted, and why a platform team
+might choose that. This is Friday question 7.]</code></pre>
+
+<hr>
+
+<h2 id="report">Report to your buddy</h2>
+<p>The brief asks you to send the failure list so it can go to the platform team. A message you can adapt:</p>
+<pre><code class="language-markdown">Hi [buddy], I've run the Week 1 sandbox smoke test.
+
+Read-only: X/21 passed. Create and destroy: X/6 created (all destroyed).
+
+Failures:
+1. [Service] [action]: [SCP explicit deny / no identity-based policy allows / other].
+   CloudTrail: [event name, errorCode].
+2. ...
+
+Full details are in week-01-foundations/SMOKE-TEST.md in PR [link].
+Could these be raised with the platform team? Happy to walk through any of them.</code></pre>
+<p>If everything passed, still send a short note saying so. That also counts as reported.</p>
+
+<hr>
+
+<!-- =========================================================== PART J -->
+<p class="part-label">Part J</p>
+<h2 id="git">Git workflow: PR 4</h2>
+<pre><code class="language-bash">cd "$(git rev-parse --show-toplevel)"
+rm -f week-01-foundations/smoke-test-results.md   # after pasting it into SMOKE-TEST.md
+git status</code></pre>
+<p>You should see <code>smoke-test.sh</code>, <code>SMOKE-TEST.md</code>, and in <code>smoke-test/</code> the four <code>.tf</code> files, <code>example.tfvars</code> and <code>.terraform.lock.hcl</code>. You must <strong>not</strong> see any <code>tfstate</code>, <code>terraform.tfvars</code>, <code>.terraform/</code> or <code>smoke.tfplan</code>. Open <code>SMOKE-TEST.md</code> one more time and check no account ID or email appears.</p>
+<pre><code class="language-bash">git add week-01-foundations/smoke-test.sh week-01-foundations/SMOKE-TEST.md week-01-foundations/smoke-test/
+git commit -m "feat(week-01): add sandbox smoke test script, Terraform checks and results"
+git push -u origin feat/week-01-smoke-test</code></pre>
+<p>In the PR description, the plan summary is <code>Plan: 6 to add, 0 to change, 0 to destroy.</code>, followed by a note that everything was destroyed. Mention the failures you found and that they’ve been sent to your buddy.</p>
+
+<div class="tip-box">
+  <span class="box-title">Your merged PR count</span>
+  <p>The acceptance criterion needs at least two merged PRs, each reviewed by someone else. By now you have up to four open or merged. Check which still need a review and nudge your reviewers today, so they’re merged before Friday.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART E -->
+<p class="part-label">Part E</p>
+<h2 id="skillbuilder">Skill Builder</h2>
+<div class="info-box"><p>Skill Builder runs in its own environment and never touches your sandbox budget.</p></div>
+
+<h3>AWS Cloud Practitioner Essentials: billing and pricing module</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Module of the self-paced digital course</td></tr>
+    <tr><th>What it teaches</th><td>Pricing models, the Pricing Calculator, Billing dashboard, Budgets, Cost Explorer and support plans</td></tr>
+    <tr><th>Why it’s relevant today</th><td>Completes the pricing section of <code>CONCEPTS.md</code> and prepares for Friday’s billing check</td></tr>
+    <tr><th>Duration</th><td>About 45 minutes</td></tr>
+    <tr><th>Independent environment</th><td>Yes</td></tr>
+    <tr><th>How to find it</th><td>Open <span class="prompt-line">AWS Cloud Practitioner Essentials</span> and choose the module on pricing and support</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Optional:</strong> the course’s monitoring and analytics module, which introduces CloudTrail, CloudWatch and Trusted Advisor.</p>
+<p>Then finish the pricing section of your <code>CONCEPTS.md</code> draft in your own words.</p>
+
+<hr>
+
+<!-- =========================================================== PART F -->
+<p class="part-label">Part F</p>
+<h2 id="external">Reading</h2>
+
+<h3>AWS CLI Command Reference</h3>
+<p><a href="https://docs.aws.amazon.com/cli/latest/">docs.aws.amazon.com: AWS CLI Command Reference (version 2)</a></p>
+<p><strong>Read this because</strong> the brief asks you to find each command there. <strong>Focus on</strong> the pages for the commands in your script, checking each is read-only with no required options. <strong>You can skip</strong> the long lists of global options.</p>
+
+<h3>Troubleshoot access denied error messages (IAM User Guide)</h3>
+<p><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html">docs.aws.amazon.com: Troubleshoot access denied error messages</a></p>
+<p><strong>Read this because</strong> it lists every error format and what each means. <strong>Focus on</strong> “Access denied error message examples”, especially the SCP and identity-based policy ones. <strong>You can skip</strong> VPC endpoint and session policy examples.</p>
+
+<h3>Working with CloudTrail event history</h3>
+<p><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html">docs.aws.amazon.com: Working with CloudTrail event history</a></p>
+<p><strong>Read this because</strong> it’s how you investigate failures today. <strong>Focus on</strong> what event history includes and how to filter it. <strong>You can skip</strong> downloading events and creating trails.</p>
+
+<hr>
+
+<!-- =========================================================== PART K -->
+<p class="part-label">Part K</p>
+<h2 id="cost">Cost check</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resource</th><th>Estimated cost</th><th>Duration</th><th>Cost risk</th><th>Cleanup</th></tr></thead>
+  <tbody>
+    <tr><td>21 read-only CLI calls</td><td>Most list and describe calls have no charge; the few metered APIs (such as KMS and S3 requests) cost fractions of a cent at this volume</td><td>Seconds</td><td>Low</td><td>None</td></tr>
+    <tr><td>AWS Budgets read</td><td>AWS says monitoring budgets is free; charges apply only to action-enabled budgets beyond two and to budget reports</td><td>Once</td><td>None</td><td>None</td></tr>
+    <tr><td>S3 bucket, SQS queue, SNS topic</td><td>Pay per request and per GB stored; nothing stored, a handful of requests</td><td>Under 1 hour</td><td>Low</td><td><code>terraform destroy</code></td></tr>
+    <tr><td>DynamoDB table (on-demand)</td><td>Pay per request and per GB stored; empty and unused</td><td>Under 1 hour</td><td>Low</td><td><code>terraform destroy</code></td></tr>
+    <tr><td>IAM role</td><td>No charge for IAM</td><td>Under 1 hour</td><td>None</td><td><code>terraform destroy</code></td></tr>
+    <tr><td>CloudWatch log group</td><td>Pay per GB ingested and stored; empty, 1-day retention</td><td>Under 1 hour</td><td>Low</td><td><code>terraform destroy</code></td></tr>
+    <tr><td>CloudTrail event history lookups</td><td>No CloudTrail charge for viewing event history</td><td>Minutes</td><td>None</td><td>None</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Assumptions:</strong> eu-west-2, all resources destroyed the same session, nothing uploaded or sent, no free tier assumed. I haven’t priced each request type individually; at a few dozen calls the total stays under a cent. The brief’s own cost note agrees that this week should cost close to nothing if you destroy everything the same day.</p>
+<p>Running total for Week 1: <strong>under $0.01 of $20</strong>. You’ll check real figures in Billing and Cost Explorer on Day 5.</p>
+
+<hr>
+
+<!-- =========================================================== PART I -->
+<p class="part-label">Part I</p>
+<h2 id="readme">Daily documentation</h2>
+
+<h3>Week 1 README: Day 4 entry</h3>
+<pre><code class="language-markdown">### Day 4
+
+#### What I Worked On
+The sandbox smoke test: read-only checks for 21 services, Terraform create-and-destroy
+checks for six resources, and investigating failures in CloudTrail.
+
+#### What I Learned
+- [pending: in your own words: how to tell an SCP deny from a missing permission]
+- [pending: how CloudTrail event history helped, and the IAM / us-east-1 detail]
+- [pending: one thing about bash scripting you didn't know before]
+
+#### What I Built or Configured
+- [pending] smoke-test.sh (X/21 passed)
+- [pending] smoke-test/ Terraform (X/6 created, all destroyed)
+- [pending] SMOKE-TEST.md
+- [pending] PR 4 opened
+
+#### AWS Services Used
+- [pending] All 21 smoke test services (read-only), S3, SQS, SNS, DynamoDB, IAM,
+  CloudWatch Logs (create and destroy), CloudTrail (event history)
+
+#### AWS Skill Builder Activities
+- [pending] AWS Cloud Practitioner Essentials: billing and pricing module
+
+#### Problems Encountered
+- [pending]
+
+#### How I Solved Them
+- [pending]
+
+#### Evidence
+- [pending] SMOKE-TEST.md
+- [pending] Message to my buddy with the failure list (date)
+
+#### What I Want to Improve
+- [pending]
+
+#### Next Session
+Day 5: diagram, explain-it rehearsal, live demo, billing check, final cleanup, weekly summary.</code></pre>
+
+<h3>Main README</h3>
+<p>Add a line under “How to deploy each week’s work”, so someone can re-run the smoke test:</p>
+<pre><code class="language-markdown">### Week 1
+- S3 bucket: see [week-01-foundations/s3-bucket/README.md](week-01-foundations/s3-bucket/README.md)
+- Smoke test: `cd week-01-foundations && AWS_PROFILE=sandbox ./smoke-test.sh`,
+  results in [SMOKE-TEST.md](week-01-foundations/SMOKE-TEST.md)</code></pre>
+
+<hr>
+
+<h2 id="done">End of day</h2>
+<ul class="checklist">
+  <li><code>smoke-test.sh</code> written, executable, runs all 21 checks</li>
+  <li>Generated table checked: no account ID or email</li>
+  <li>Terraform smoke test applied (or partly applied), then destroyed; state empty</li>
+  <li>Every failure investigated: exact error, SCP yes or no, CloudTrail finding</li>
+  <li><code>SMOKE-TEST.md</code> written, including what the results say about the landing zone</li>
+  <li>Failure list (or “all passed”) sent to your buddy</li>
+  <li>PR 4 open; reviewers nudged on any unmerged PRs</li>
+  <li>Billing and pricing module done; pricing section of <code>CONCEPTS.md</code> drafted</li>
+  <li>Nothing left running in the sandbox</li>
+</ul>
+
+<div class="remember-box">When you’ve finished, tell me: which of today’s tasks did you complete, what worked, and did you encounter any problems? If you share the smoke test failures (with IDs hidden), I can help you read them.</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-hcl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var label = document.getElementById('themeLabel');
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    var dark = theme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    label.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('cloud-notes-theme'); } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('cloud-notes-theme', next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

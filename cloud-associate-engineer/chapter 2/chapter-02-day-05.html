@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 2, Day 5: Wrapping up Chapter 2 | Cloud Associate Training</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+/* ===========================================================
+   COLOUR TOKENS
+   Light theme: the supplied pink and purple palette (exact hex codes).
+   Dark theme: the same variable names are remapped to a darker,
+   steel, slate and teal palette, so every rule below works in both.
+   =========================================================== */
+:root {
+  --hot-pink: #FF69B4;
+  --deep-pink: #FF1493;
+  --plum: #DDA0DD;
+  --medium-purple: #9370DB;
+  --light-purple: #E6E0F8;
+  --very-light-pink: #FFF0F5;
+  --dark-purple: #4B0082;
+
+  --page-bg: var(--very-light-pink);
+  --surface: #FFFFFF;
+  --text: #2E1A47;
+  --muted: #5E4B7A;
+  --code-bg: #2B1B3F;
+  --code-text: #F8E8F4;
+  --shadow: 0 2px 10px rgba(75, 0, 130, 0.08);
+
+  --info: #9370DB;     --info-bg: #F1ECFC;
+  --tip: #2E8B57;      --tip-bg: #EAF7EF;
+  --warn: #D2781E;     --warn-bg: #FFF4E6;
+  --danger: #C2185B;   --danger-bg: #FDE8F0;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --hot-pink: #4FA3D1;
+  --deep-pink: #6CB8E6;
+  --plum: #3A4A5E;
+  --medium-purple: #3FB8A6;
+  --light-purple: #1F2836;
+  --very-light-pink: #141A23;
+  --dark-purple: #C9D4E0;
+
+  --page-bg: #141A23;
+  --surface: #1A222E;
+  --text: #D3DCE6;
+  --muted: #93A1B2;
+  --code-bg: #0E131A;
+  --code-text: #CFE3F0;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+  --info: #4FA3D1;     --info-bg: #17283A;
+  --tip: #3FB8A6;      --tip-bg: #14302D;
+  --warn: #D9A441;     --warn-bg: #2E2616;
+  --danger: #E06464;   --danger-bg: #331A1D;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.8;
+  background: var(--page-bg);
+  color: var(--text);
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--plum);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  font-size: .92em;
+}
+nav.toc p { margin: 0 0 .5rem; font-weight: 700; color: var(--deep-pink); }
+nav.toc ol { margin: 0; padding-left: 1.3rem; }
+nav.toc li { margin: .15rem 0; }
+nav.toc a { color: var(--text); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--deep-pink); text-decoration: underline; }
+
+main {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 2.5rem 3rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+main > * { max-width: 80ch; }
+main > table, main > .table-wrap, main > pre { max-width: 100%; }
+
+/* TYPOGRAPHY */
+h1 {
+  color: var(--deep-pink);
+  text-align: center;
+  font-size: 2.8em;
+  line-height: 1.25;
+  border-bottom: 4px solid var(--hot-pink);
+  padding-bottom: .5rem;
+  margin: 0 auto 1rem;
+  max-width: none;
+}
+.subtitle { text-align: center; color: var(--muted); margin: 0 auto 2rem; max-width: 60ch; }
+h2 {
+  color: var(--medium-purple);
+  font-size: 2em;
+  line-height: 1.3;
+  border-left: 6px solid var(--hot-pink);
+  background: linear-gradient(90deg, var(--light-purple), transparent);
+  padding: .4rem 1rem;
+  margin: 2.5rem 0 1rem;
+  border-radius: 0 8px 8px 0;
+  max-width: none;
+}
+h3 {
+  color: var(--deep-pink);
+  font-size: 1.5em;
+  border-bottom: 2px dashed var(--plum);
+  padding-bottom: .25rem;
+  margin: 2rem 0 .8rem;
+}
+h4 {
+  display: inline-block;
+  color: var(--dark-purple);
+  background: var(--plum);
+  font-size: 1.25em;
+  padding: .15rem .7rem;
+  border-radius: 6px;
+  margin: 1.4rem 0 .5rem;
+}
+:root[data-theme="dark"] h4 { color: #E6EEF6; }
+
+p, li { overflow-wrap: anywhere; }
+a { color: var(--deep-pink); }
+strong { color: var(--dark-purple); }
+:root[data-theme="dark"] strong { color: #E6EEF6; }
+
+.highlight-pink {
+  background: var(--hot-pink);
+  color: #fff;
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.highlight-purple {
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  border: 1px solid var(--medium-purple);
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .highlight-pink { color: #0E131A; }
+
+hr {
+  border: 0;
+  height: 3px;
+  margin: 3rem 0;
+  background: linear-gradient(90deg, transparent, var(--hot-pink), var(--medium-purple), transparent);
+  max-width: none;
+}
+
+/* CODE & TABLES */
+code {
+  font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .92em;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1.1rem 1.3rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+  border-left: 4px solid var(--hot-pink);
+}
+pre code { background: none; color: inherit; padding: 0; }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95em; }
+th, td { border: 1px solid var(--plum); padding: .55rem .75rem; text-align: left; vertical-align: top; }
+th { background: var(--medium-purple); color: #fff; }
+:root[data-theme="dark"] th { color: #0E131A; }
+tr:nth-child(even) td { background: var(--light-purple); }
+
+/* REQUIRED BOX CLASSES */
+.info-box, .tip-box, .warning-box, .danger-box,
+.analogy-box, .example-box, .remember-box, .deliverable-box, .note-box {
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 6px solid;
+}
+.info-box > :first-child, .tip-box > :first-child, .warning-box > :first-child,
+.danger-box > :first-child, .analogy-box > :first-child, .example-box > :first-child,
+.remember-box > :first-child, .deliverable-box > :first-child, .note-box > :first-child { margin-top: 0; }
+.info-box > :last-child, .tip-box > :last-child, .warning-box > :last-child,
+.danger-box > :last-child, .analogy-box > :last-child, .example-box > :last-child,
+.remember-box > :last-child, .deliverable-box > :last-child, .note-box > :last-child { margin-bottom: 0; }
+
+.box-title { display: block; font-weight: 700; margin-bottom: .35rem; }
+
+.info-box       { background: var(--info-bg);   border-color: var(--info); }
+.info-box .box-title { color: var(--info); }
+.tip-box        { background: var(--tip-bg);    border-color: var(--tip); }
+.tip-box .box-title { color: var(--tip); }
+.warning-box    { background: var(--warn-bg);   border-color: var(--warn); }
+.warning-box .box-title { color: var(--warn); }
+.danger-box     { background: var(--danger-bg); border-color: var(--danger); }
+.danger-box .box-title { color: var(--danger); }
+.analogy-box    { background: var(--very-light-pink); border-color: var(--hot-pink); border-style: solid dashed dashed solid; border-width: 1px 1px 1px 6px; }
+:root[data-theme="dark"] .analogy-box { background: #18222F; }
+.analogy-box .box-title { color: var(--deep-pink); }
+.example-box    { background: var(--light-purple); border-color: var(--medium-purple); }
+.example-box .box-title { color: var(--medium-purple); }
+.remember-box   { background: linear-gradient(135deg, var(--light-purple), var(--very-light-pink)); border-color: var(--deep-pink); text-align: center; font-weight: 600; }
+.deliverable-box { background: var(--surface); border: 2px solid var(--medium-purple); border-left-width: 6px; }
+.deliverable-box .box-title { color: var(--medium-purple); }
+.note-box       { background: transparent; border-color: var(--plum); color: var(--muted); font-size: .95em; }
+
+.prompt-line {
+  display: inline-block;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: Consolas, 'Courier New', monospace;
+  padding: .2rem .7rem;
+  border-radius: 6px;
+}
+
+/* THEME TOGGLE */
+.theme-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 14px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--medium-purple);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { border-color: var(--hot-pink); }
+.theme-toggle:focus-visible, a:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 3px; }
+.theme-toggle .swatch {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: linear-gradient(135deg, #1A222E 50%, #4FA3D1 50%);
+  border: 1px solid var(--muted);
+}
+:root[data-theme="dark"] .theme-toggle .swatch { background: linear-gradient(135deg, #FFF0F5 50%, #FF69B4 50%); }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; padding: 4.2rem 1rem 1rem; }
+  nav.toc { position: static; max-height: none; }
+  main { padding: 1.75rem 1.4rem; }
+  h1 { font-size: 2.1em; }
+  h2 { font-size: 1.6em; }
+  h3 { font-size: 1.3em; }
+  h4 { font-size: 1.1em; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.75em; }
+  main { padding: 1.25rem 1rem; }
+  .theme-toggle { padding: .45rem .8rem; font-size: .85em; }
+}
+@media print {
+  .theme-toggle, nav.toc { display: none; }
+  .layout { display: block; }
+  main { box-shadow: none; }
+}
+
+/* DAY NOTES EXTRAS */
+.day-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0 auto 2rem; max-width: none; }
+.day-meta span { border: 1px solid var(--plum); border-radius: 999px; padding: .15rem .8rem; font-size: .9em; color: var(--muted); background: var(--surface); }
+.part-label { color: var(--muted); font-weight: 600; font-size: .95em; margin: 2.5rem 0 -.6rem; }
+
+pre[class*="language-"] .token.comment { color: #9AA8B8; font-style: italic; }
+pre[class*="language-"] .token.string { color: #9FD9A8; }
+pre[class*="language-"] .token.keyword,
+pre[class*="language-"] .token.function { color: var(--hot-pink); }
+pre[class*="language-"] .token.property,
+pre[class*="language-"] .token.key,
+pre[class*="language-"] .token.attr-name { color: #F2C879; }
+pre[class*="language-"] .token.number,
+pre[class*="language-"] .token.boolean { color: #C9A7F5; }
+pre[class*="language-"] .token.operator,
+pre[class*="language-"] .token.punctuation { color: #B9C3CF; }
+pre[class*="language-"] .token.variable { color: #8FD3F4; }
+:root[data-theme="dark"] pre[class*="language-"] .token.keyword,
+:root[data-theme="dark"] pre[class*="language-"] .token.function { color: #6CB8E6; }
+.code-caption { font-size: .88em; color: var(--muted); margin: -.6rem 0 1rem; }
+
+.diagram { overflow-x: auto; margin: 1.25rem 0; max-width: 100%; }
+.diagram svg { min-width: 620px; width: 100%; height: auto; display: block; }
+.diagram .node { fill: var(--light-purple); stroke: var(--medium-purple); stroke-width: 2; }
+.diagram .node-accent { fill: var(--very-light-pink); stroke: var(--hot-pink); stroke-width: 2; }
+.diagram text { fill: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.diagram .arrow { stroke: var(--medium-purple); stroke-width: 2; fill: none; }
+.diagram .arrowhead { fill: var(--medium-purple); }
+:root[data-theme="dark"] .diagram .node-accent { fill: #18222F; }
+
+ul.checklist { list-style: none; padding-left: 0; }
+ul.checklist li { padding-left: 2rem; position: relative; margin: .35rem 0; }
+ul.checklist li::before { content: ""; position: absolute; left: .2rem; top: .45em; width: 1rem; height: 1rem; border: 2px solid var(--medium-purple); border-radius: 4px; }
+
+details.self-check { border: 1px solid var(--plum); border-radius: 8px; padding: .6rem 1rem; margin: .6rem 0; background: var(--surface); }
+details.self-check summary { cursor: pointer; font-weight: 600; color: var(--dark-purple); }
+:root[data-theme="dark"] details.self-check summary { color: #E6EEF6; }
+details.self-check[open] summary { margin-bottom: .4rem; }
+
+.concept { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+  <span class="swatch" aria-hidden="true"></span>
+  <span id="themeLabel">Dark mode</span>
+</button>
+
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mission">Today’s mission</a></li>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#c-types">Three policy types, side by side</a></li>
+    <li><a href="#c-diagram">Drawing the evaluation diagram</a></li>
+    <li><a href="#c-state">Exploring state</a></li>
+    <li><a href="#c-envcreds">Temporary credentials in environment variables</a></li>
+    <li><a href="#c-destroy">Destroying safely</a></li>
+    <li><a href="#c-srm">Shared responsibility in this chapter</a></li>
+    <li><a href="#self-check">Check your understanding</a></li>
+    <li><a href="#preflight">Before you start</a></li>
+    <li><a href="#catchup">Catch up with the brief</a></li>
+    <li><a href="#explore">Explore your state</a></li>
+    <li><a href="#assume">Assume the role the brief’s way</a></li>
+    <li><a href="#notes">IAM-NOTES.md and your diagram</a></li>
+    <li><a href="#buddy">Prepare for the buddy session</a></li>
+    <li><a href="#destroy">Destroy main/</a></li>
+    <li><a href="#git">Git workflow: PR 5</a></li>
+    <li><a href="#stretch">Stretch tasks</a></li>
+    <li><a href="#skillbuilder">Skill Builder</a></li>
+    <li><a href="#external">Reading</a></li>
+    <li><a href="#cost">Cost check</a></li>
+    <li><a href="#readme">Daily documentation and reflection</a></li>
+    <li><a href="#done">End of chapter</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<h1>Week 2, Day 5</h1>
+<p class="subtitle">Wrapping up Chapter 2: close the last gaps with the brief, write IAM-NOTES.md and your diagram, prepare for the buddy session, then destroy main/ and keep only the state bucket.</p>
+<div class="day-meta">
+  <span>Cloud Associate Training</span>
+  <span>Chapter 2: IAM, security and Terraform state</span>
+  <span>Region: eu-west-2 (London)</span>
+  <span>About 5 hours</span>
+  <span>Sandbox spend: goes down today</span>
+</div>
+
+<!-- =========================================================== PART A -->
+<p class="part-label">Part A</p>
+<h2 id="mission">Today’s mission</h2>
+
+<h3>Today’s objective</h3>
+<p>Finish Chapter 2 against the brief. First close four small gaps: versioning on the data bucket, exploring state with <code>terraform state show</code>, assuming the role with <code>aws sts assume-role</code> and environment variables, and checking your outputs. Then write <code>IAM-NOTES.md</code> with a hand-drawn diagram of how AWS evaluates a request, and prepare your answers for the eight buddy-session questions. Finally, destroy everything in <code>main/</code>, prove the state bucket is still there, and write your reflection.</p>
+
+<h3>Why we’re doing this</h3>
+<p>Three acceptance criteria are still open: “IAM-NOTES.md and your diagram committed”, “Work merged through reviewed pull requests”, and “main/ destroyed, state bucket kept”. The brief’s Part E also asks for the outputs and notes, and the “Explain it” section is what your buddy will ask on Friday.</p>
+
+<div class="warning-box">
+  <span class="box-title">The brief’s AI note</span>
+  <p>The Chapter 2 brief says: “please use the official documentation rather than AI tools.” Today’s guide points you to the official docs for each step, and leaves the writing (IAM-NOTES, the buddy answers and the reflection) to you, with prompts rather than finished answers. Keep the AI-use section of your pull requests honest, and check with your buddy if you’re unsure how they want it handled.</p>
+</div>
+
+<h3>What I will understand by the end</h3>
+<ul>
+  <li>Identity-based, resource-based and trust policies well enough to explain without notes</li>
+  <li>The full evaluation flow, including SCPs, well enough to draw it from memory</li>
+  <li>What <code>terraform state list</code> and <code>state show</code> reveal, and why state is sensitive</li>
+  <li>How temporary credentials work as environment variables, and how long they last</li>
+  <li>How to destroy a configuration safely and prove what’s left</li>
+</ul>
+
+<h3>What I will build or configure</h3>
+<ul>
+  <li>Versioning on the data bucket (brief Task 10)</li>
+  <li><code>IAM-NOTES.md</code> and a photo or scan of your hand-drawn diagram</li>
+  <li>Nothing left in <code>main/</code>; the state bucket kept</li>
+</ul>
+
+<h3>What I will add to GitHub</h3>
+<ul>
+  <li><code>main/main.tf</code> (versioning), <code>IAM-NOTES.md</code>, your diagram image, updated <code>IAM-EXPERIMENTS.md</code></li>
+  <li>README Day 5 entry, Reflection and Deliverables; root README roadmap; <code>PROGRESS.md</code></li>
+  <li>Pull request 5</li>
+</ul>
+
+<h3>Estimated time</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Activity</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Read Part B study notes</td><td>40 min</td></tr>
+    <tr><td>Catch up with the brief (versioning, outputs, state, assume-role)</td><td>45 min</td></tr>
+    <tr><td><code>IAM-NOTES.md</code> and hand-drawn diagram</td><td>60 min</td></tr>
+    <tr><td>Buddy session preparation</td><td>45 min</td></tr>
+    <tr><td>Destroy <code>main/</code> and prove what’s left</td><td>25 min</td></tr>
+    <tr><td>PR 5, README, reflection, <code>PROGRESS.md</code></td><td>45 min</td></tr>
+    <tr><td>Stretch task (optional)</td><td>30 to 60 min</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>About 5 hours</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>AWS budget impact</h3>
+<div class="tip-box">
+  <span class="box-title">Spend goes down today</span>
+  <p>Turning on versioning for the data bucket costs nothing extra for three tiny files. Destroying <code>main/</code> removes the data bucket, its files, the role and its policies. Only the state bucket remains, which the brief says costs “pennies a month”.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART B -->
+<p class="part-label">Part B</p>
+<h2 id="big-picture">The big picture: where the chapter ends</h2>
+
+<div class="diagram" role="img" aria-label="Before and after today. Before: bootstrap owns the state bucket; main owns the data bucket with versioning, encryption, Block Public Access and a bucket policy, three test files, the reader role and its policy, and stores its state in the state bucket. After terraform destroy in main: the data bucket, its files, the reader role and its policy are gone. The state bucket remains, with bootstrap’s prevent_destroy, and still holds main’s state file, now empty of resources, with all its earlier versions.">
+<svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah25" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+  <text x="200" y="24" text-anchor="middle" style="font-weight:700">Before today’s destroy</text>
+  <text x="620" y="24" text-anchor="middle" style="font-weight:700">After</text>
+
+  <rect class="node" x="15" y="40" width="370" height="90" rx="10"/>
+  <text x="200" y="66" text-anchor="middle">State bucket (bootstrap/)</text>
+  <text class="small" x="200" y="88" text-anchor="middle">versioning, SSE-S3, Block Public Access</text>
+  <text class="small" x="200" y="108" text-anchor="middle">TLS-only policy, prevent_destroy</text>
+
+  <rect class="node-accent" x="15" y="150" width="370" height="165" rx="10"/>
+  <text x="200" y="176" text-anchor="middle">main/ (state stored in the state bucket)</text>
+  <text class="small" x="200" y="200" text-anchor="middle">data bucket: versioning, SSE-S3, BPA, bucket policy</text>
+  <text class="small" x="200" y="222" text-anchor="middle">reports/…summary.txt, reports/confidential/salaries.txt</text>
+  <text class="small" x="200" y="244" text-anchor="middle">other/… test file</text>
+  <text class="small" x="200" y="270" text-anchor="middle">reader role + least-privilege policy</text>
+  <text class="small" x="200" y="292" text-anchor="middle">bucket policy: deny confidential to reader, TLS only</text>
+
+  <path class="arrow" d="M392,230 L428,230" marker-end="url(#ah25)"/>
+  <text class="small" x="410" y="220" text-anchor="middle">destroy</text>
+
+  <rect class="node" x="435" y="40" width="370" height="90" rx="10"/>
+  <text x="620" y="66" text-anchor="middle">State bucket: kept</text>
+  <text class="small" x="620" y="88" text-anchor="middle">main’s state file is still here, now empty</text>
+  <text class="small" x="620" y="108" text-anchor="middle">every earlier version still kept</text>
+
+  <rect class="node" x="435" y="150" width="370" height="165" rx="10" style="stroke-dasharray:6 4"/>
+  <text x="620" y="176" text-anchor="middle">main/: nothing left in AWS</text>
+  <text class="small" x="620" y="204" text-anchor="middle">data bucket and test files: deleted</text>
+  <text class="small" x="620" y="226" text-anchor="middle">(force_destroy removes every version)</text>
+  <text class="small" x="620" y="252" text-anchor="middle">reader role and policy: deleted</text>
+  <text class="small" x="620" y="278" text-anchor="middle">code stays in Git, ready to rebuild</text>
+</svg>
+</div>
+<p>The code isn’t deleted. Destroying removes what’s running in AWS. Your <code>main/</code> files stay in Git, and one <code>terraform apply</code> would rebuild everything.</p>
+
+<!-- Concept 1 -->
+<h2 id="c-types">Concept 1: Three policy types, side by side</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>The core of <code>IAM-NOTES.md</code> and buddy question 2: the difference between identity-based, resource-based and trust policies, using the ones you built.</p>
+<h4>2. Why does it exist?</h4>
+<p>Every access problem starts with “which policy said yes or no?” You can’t answer that without knowing where each type lives and what it controls.</p>
+<h4>3. How does it work?</h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th></th><th>Identity-based</th><th>Resource-based</th><th>Trust policy</th></tr></thead>
+  <tbody>
+    <tr><td>Attached to</td><td>A user, group or role</td><td>A resource, such as a bucket</td><td>A role</td></tr>
+    <tr><td>Answers</td><td>What can this identity do?</td><td>Who can do what to this resource?</td><td>Who can become this role?</td></tr>
+    <tr><td><code>Principal</code> element?</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Yours this chapter</td><td>The reader role’s <code>read-reports</code> policy</td><td>The state and data bucket policies</td><td>The reader role’s trust policy</td></tr>
+  </tbody>
+</table>
+</div>
+<p>A trust policy is a special kind of resource-based policy, where the resource is the role itself.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">Badge, door sign and vest sign-out sheet</span><p>Your staff badge (identity-based) lists where you can go. A sign on a door (resource-based) says who may enter. The vest sign-out sheet (trust) says who may borrow the inspector’s vest.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>In Experiment 2, the identity policy said yes and the resource policy said no. The explicit deny won.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Explaining this clearly to a client is part of security reviews.</p>
+<h4>7. Practical example</h4>
+<p>Write your <code>IAM-NOTES.md</code> using your own policies as the examples, not textbook ones.</p>
+<h4>8. Common mistakes</h4>
+<ul><li>Calling a trust policy a permission policy. It grants nothing except the ability to assume the role.</li></ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Identity: what I can do. Resource: who can touch this. Trust: who can become me.</div>
+</div>
+
+<!-- Concept 2 -->
+<h2 id="c-diagram">Concept 2: Drawing the evaluation diagram</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A hand-drawn flowchart of how AWS decides allow or deny, which the brief asks you to commit with <code>IAM-NOTES.md</code>.</p>
+<h4>2. Why does it exist?</h4>
+<p>Drawing it from memory proves you understand it, and it’s exactly what buddy question 1 asks you to walk through.</p>
+<h4>3. How does it work?</h4>
+<p>Your diagram should include, in order:</p>
+<ol>
+  <li><strong>Start:</strong> a request arrives. Everything starts as denied.</li>
+  <li><strong>Explicit deny in any policy?</strong> Yes: <em>Deny</em>.</li>
+  <li><strong>Do the SCPs allow it?</strong> No: <em>Deny</em>. (Your CloudTrail finding.)</li>
+  <li><strong>Does a resource-based policy allow it?</strong> Yes: <em>Allow</em> (same account).</li>
+  <li><strong>Does an identity-based policy allow it?</strong> Yes: <em>Allow</em>, unless a permissions boundary or session policy limits it.</li>
+  <li><strong>Otherwise:</strong> <em>Implicit deny</em>.</li>
+</ol>
+<p>Label each “Deny” with one of your own examples: Experiment 2 (explicit), the CloudTrail SCP (guardrail), Experiment 3 (implicit).</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">The concert door</span><p>Banned list, venue licence, guest list, ticket. Draw it the same way: one question per box, yes and no arrows.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>It’s a simplified version of the flowchart in the IAM User Guide’s Policy evaluation logic page. Compare yours with it after drawing, not before.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>A clear diagram is how you explain an access decision to a client or a reviewer.</p>
+<h4>7. Practical example</h4>
+<p>Draw on paper, take a clear photo, and save it as <code>iam-evaluation-diagram.jpg</code> in <code>chapter-02-iam-state/</code>.</p>
+<h4>8. Common mistakes</h4>
+<ul><li>Putting the identity policy check before the explicit deny check.</li><li>Leaving out SCPs.</li></ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Deny first, guardrails next, then someone must say yes.</div>
+</div>
+
+<!-- Concept 3 -->
+<h2 id="c-state">Concept 3: Exploring state</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p><code>terraform state list</code> shows every resource Terraform tracks. <code>terraform state show &lt;address&gt;</code> shows everything recorded about one resource.</p>
+<h4>2. Why does it exist?</h4>
+<p>To see what Terraform believes exists, without opening the raw state file or the console.</p>
+<h4>3. How does it work?</h4>
+<p>Both read the state from wherever the backend keeps it, which for <code>main/</code> is your state bucket. <code>state show</code> prints attributes such as ARNs, IDs, policy JSON and tags.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">An inventory and one item’s record card</span><p><code>state list</code> is the stock list; <code>state show</code> is the detailed card for one item.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>It shows why state is sensitive: it holds your account ID, every ARN, and in other projects can hold passwords. That answers buddy question 5.</p>
+<h4>6. How does this relate to my job?</h4>
+<p><code>state list</code> and <code>state show</code> are the first commands when debugging “Terraform wants to change something I didn’t touch”.</p>
+<h4>7. Practical example</h4>
+<p><code>terraform state show aws_iam_role.reader</code> prints the trust policy you wrote, as AWS stored it.</p>
+<h4>8. Common mistakes</h4>
+<ul><li>Pasting <code>state show</code> output publicly without redacting the account ID.</li><li>Editing state by hand instead of using <code>terraform state</code> commands.</li></ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">state list: what’s tracked. state show: everything about one thing.</div>
+</div>
+
+<!-- Concept 4 -->
+<h2 id="c-envcreds">Concept 4: Temporary credentials in environment variables</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p><code>aws sts assume-role</code> returns three values: an access key ID, a secret access key and a session token, plus an expiry time. Exported as <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code> and <code>AWS_SESSION_TOKEN</code>, every AWS command in that terminal runs as the role.</p>
+<h4>2. Why does it exist?</h4>
+<p>It’s what the <code>ca-reader</code> profile does for you behind the scenes. Doing it by hand, as the brief asks, shows you exactly what temporary credentials are and that they expire.</p>
+<h4>3. How does it work?</h4>
+<p>The CLI looks for credentials in a fixed order. Environment variables come before profiles in your config file, so once they’re set, they win. The credentials stop working at the expiry time. Because you’re going from your SSO role to the reader role (role chaining), AWS limits the session to one hour at most.</p>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">A day visitor pass</span><p>Printed with a time it stops working. Anyone holding it can use it until then, so you don’t leave it lying around.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>This is buddy question 6: roles give short-lived credentials that expire on their own, unlike an IAM user’s access keys, which work until someone remembers to delete them.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>CI pipelines, containers and Lambda functions all receive temporary credentials this way.</p>
+<h4>7. Practical example</h4>
+<p>You’ll record the expiry time and the <code>get-caller-identity</code> output, but never the credential values.</p>
+<h4>8. Common mistakes</h4>
+<ul><li>Pasting the secret key or session token anywhere: Slack, a README, a screenshot.</li><li>Forgetting to unset them, then wondering why later commands are denied.</li></ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Three values and an expiry: use them, unset them, never share them.</div>
+</div>
+
+<!-- Concept 5 -->
+<h2 id="c-destroy">Concept 5: Destroying safely</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Removing everything one configuration created, checking the plan first, then proving what’s left.</p>
+<h4>2. Why does it exist?</h4>
+<p>Leftover resources cost money and clutter the account. The brief asks for <code>main/</code> to be destroyed and the state bucket kept.</p>
+<h4>3. How does it work?</h4>
+<ul>
+  <li><code>terraform plan -destroy</code> shows exactly what would be removed, without removing it.</li>
+  <li><code>terraform destroy</code> removes it in the right order (bucket policy before bucket, role policy before role).</li>
+  <li><code>force_destroy</code> on the data bucket lets Terraform delete every object and every version first.</li>
+  <li><code>main/</code>’s state stays in the state bucket, but now lists no resources.</li>
+  <li>The state bucket is in <code>bootstrap/</code>’s state, so <code>main/</code> can’t touch it.</li>
+</ul>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">Packing up a stand after an event</span><p>Check the list, pack everything that belongs to the stand, and leave the venue’s own furniture where it is.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>Your Week 1 <code>cleanup-audit.sh</code> proves nothing was missed.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Reading the destroy plan before typing “yes” is a habit that protects client environments.</p>
+<h4>7. Practical example</h4>
+<p>Today’s destroy plan should list only <code>main/</code>’s resources.</p>
+<h4>8. Common mistakes</h4>
+<ul><li>Running destroy in the wrong folder. Check with <code>pwd</code>.</li><li>Deleting the state bucket “to tidy up”.</li></ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Plan the destroy, read it, then destroy, then prove it.</div>
+</div>
+
+<!-- Concept 6 -->
+<h2 id="c-srm">Concept 6: Shared responsibility in this chapter</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Buddy question 8: which parts of this chapter’s security were yours, and which were AWS’s.</p>
+<h4>2. Why does it exist?</h4>
+<p>So you can say precisely what you configured, rather than “AWS handles security”.</p>
+<h4>3. How does it work?</h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>AWS (security of the cloud)</th><th>You (security in the cloud)</th></tr></thead>
+  <tbody>
+    <tr><td>Data centres and hardware behind S3 and IAM</td><td>Choosing and configuring encryption on both buckets</td></tr>
+    <tr><td>Running the encryption itself (SSE-S3 keys)</td><td>Blocking public access and writing the bucket policies</td></tr>
+    <tr><td>Durability of objects and versions</td><td>Turning versioning on, and <code>prevent_destroy</code></td></tr>
+    <tr><td>The IAM and STS services working correctly</td><td>Writing least-privilege policies and a narrow trust policy</td></tr>
+    <tr><td>Enforcing policies on every request</td><td>Keeping state, tfvars and account details out of Git</td></tr>
+  </tbody>
+</table>
+</div>
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box"><span class="box-title">The landlord and the tenant</span><p>The landlord fits a solid front door and lock. The tenant decides who gets a key and remembers to lock it.</p></div>
+<h4>5. How does this relate to AWS?</h4>
+<p>Module 1 and Module 9 of Cloud Practitioner Essentials both cover this.</p>
+<h4>6. How does this relate to my job?</h4>
+<p>Clients often assume “it’s in AWS, so it’s secure”. Your job includes showing what they still need to configure.</p>
+<h4>7. Practical example</h4>
+<p>Use this table as the starting point for your buddy answer, in your own words.</p>
+<h4>8. Common mistakes</h4>
+<ul><li>Saying AWS encrypts your data, full stop. AWS provides the encryption; you chose and configured it.</li></ul>
+<h4>9. Remember it like this</h4>
+<div class="remember-box">AWS builds the lock. You decide who gets a key.</div>
+</div>
+
+<h2 id="self-check">Check your understanding</h2>
+<details class="self-check"><summary>Which of your policies has a <code>Principal</code> element, and which doesn’t?</summary><p>Both bucket policies and the trust policy have one. The reader role’s permission policy doesn’t, because it’s attached to the role.</p></details>
+<details class="self-check"><summary>Where do SCPs sit in the evaluation flow?</summary><p>After the explicit deny check and before any allow. If an SCP doesn’t allow an action, nothing else can grant it.</p></details>
+<details class="self-check"><summary>Your exported credentials expired. What happens to the next command?</summary><p>It fails with an expired token error. Unset the variables and either go back to your profile or assume the role again.</p></details>
+<details class="self-check"><summary>After destroying <code>main/</code>, is <code>main/</code>’s state file still in the state bucket?</summary><p>Yes, but it no longer lists any resources. Its earlier versions are kept too, because the state bucket has versioning.</p></details>
+
+<hr>
+
+<!-- =========================================================== PART D -->
+<p class="part-label">Part D</p>
+<h2 id="preflight">Before you start</h2>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;
+export AWS_PROFILE=&lt;your-profile-name&gt;
+aws sts get-caller-identity
+git switch main
+git pull
+git switch -c feat/chapter-02-wrap-up
+cd chapter-02-iam-state/main
+pwd                                  # must end in chapter-02-iam-state/main</code></pre>
+<p>If PR 4 isn’t merged yet, create today’s branch from your Day 4 branch instead.</p>
+
+<h2 id="catchup">Catch up with the brief</h2>
+<p>Reading the brief side by side with Days 3 and 4 shows a few small differences. Work through this table before you destroy anything.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Brief says</th><th>What you have</th><th>Do this</th></tr></thead>
+  <tbody>
+    <tr><td>Task 10: data bucket with “the same protections as your state bucket (but without <code>prevent_destroy</code>)”</td><td>Encryption, Block Public Access and the TLS-only policy, but no versioning</td><td>Add versioning (below)</td></tr>
+    <tr><td>Task 6: <code>terraform state list</code> and <code>state show</code></td><td><code>state list</code> done on Day 3</td><td>Run <code>state show</code> (<a href="#explore">below</a>)</td></tr>
+    <tr><td>Task 9: <code>aws sts assume-role</code>, credentials as environment variables, note how long they last</td><td>You used the <code>ca-reader</code> profile</td><td>Do it the brief’s way too (<a href="#assume">below</a>)</td></tr>
+    <tr><td>Task 14: output the role ARN and both bucket names</td><td><code>reader_role_arn</code> and <code>data_bucket_name</code> in <code>main/</code>; <code>state_bucket_name</code> in <code>bootstrap/</code></td><td>Nothing to change; mention both folders in your README</td></tr>
+    <tr><td>Task 8: “allows <code>s3:ListBucket</code> on a data bucket”</td><td>Listing limited to the <code>reports/</code> prefix</td><td>Your choice (see note below)</td></tr>
+    <tr><td>Task 10: test files <code>reports/summary.txt</code> and <code>other/notes.txt</code>, uploaded “as yourself”</td><td><code>reports/q1-summary.txt</code> and <code>other/readme.txt</code>, created by Terraform</td><td>No change needed; note the difference in <code>IAM-EXPERIMENTS.md</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note-box">
+  <span class="box-title">The listing choice</span>
+  <p>Your policy is stricter than the brief: it only lets the reader list <code>reports/</code>, so Experiment 5 (“List the bucket”) is denied at the top level. That’s arguably better least privilege. Either keep it and explain why in <code>IAM-EXPERIMENTS.md</code>, or ask your buddy whether they’d prefer you to match the brief exactly by removing the <code>condition</code> block from <code>ListReportsPrefixOnly</code>. Both are fine if you can explain them.</p>
+</div>
+
+<h3>Add versioning to the data bucket</h3>
+<p>In <code>main/main.tf</code>, add this after the data bucket’s encryption resource. It’s the same as the bootstrap’s versioning resource, pointed at the data bucket.</p>
+<pre><code class="language-hcl"># Same protections as the state bucket: keep every version of every object.
+resource "aws_s3_bucket_versioning" "data" {
+  bucket = aws_s3_bucket.data.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}</code></pre>
+<pre><code class="language-bash">terraform fmt
+terraform validate
+terraform plan        # expect: 1 to add, 0 to change, 0 to destroy
+terraform apply
+aws s3api get-bucket-versioning --bucket "$(terraform output -raw data_bucket_name)"</code></pre>
+<p>Expected: <code>"Status": "Enabled"</code>. <code>force_destroy</code> still lets the destroy remove every version later.</p>
+
+<h2 id="explore">Explore your state</h2>
+<pre><code class="language-bash">terraform state list
+terraform state show aws_iam_role.reader
+terraform state show aws_s3_bucket_policy.data</code></pre>
+<ul>
+  <li><code>state list</code> shows every resource and data source Terraform tracks in <code>main/</code>.</li>
+  <li><code>state show aws_iam_role.reader</code> shows the role’s ARN, its trust policy as AWS stored it, its tags and its maximum session length.</li>
+  <li>Notice how much detail is there, including your account ID. Write one sentence in your notes on what that tells you about why state must be encrypted, versioned and private (buddy question 5).</li>
+</ul>
+<p>The brief also asks you to look at state versions “after a couple of applies”. You did that on Day 3, and today’s versioning apply adds another. Run the Day 3 <code>list-object-versions</code> command again if you’d like to see it.</p>
+
+<h2 id="assume">Assume the role the brief’s way</h2>
+<p>Brief Task 9: use <code>aws sts assume-role</code>, set the credentials as environment variables, confirm with <code>get-caller-identity</code>, and note how long they last. Do this in a <strong>new terminal</strong>, so it’s easy to throw away afterwards. Every line here goes in the terminal.</p>
+
+<h3>1. Get temporary credentials</h3>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;/chapter-02-iam-state/main
+export AWS_PROFILE=&lt;your-profile-name&gt;
+ROLE_ARN=$(terraform output -raw reader_role_arn)
+DATA_BUCKET=$(terraform output -raw data_bucket_name)
+
+read -r AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN EXPIRATION &lt;&lt;&lt; \
+  "$(aws sts assume-role --role-arn "$ROLE_ARN" --role-session-name ella-brief-test \
+     --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken,Expiration]' --output text)"
+
+export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+unset AWS_PROFILE
+echo "These credentials expire at: $EXPIRATION"</code></pre>
+<p>The credentials go straight into variables and are never printed. <code>unset AWS_PROFILE</code> makes sure the CLI uses them and not your profile.</p>
+
+<h3>2. Confirm who you are</h3>
+<pre><code class="language-bash">aws sts get-caller-identity</code></pre>
+<p>The <code>Arn</code> should end in <code>assumed-role/&lt;name&gt;-reader/ella-brief-test</code>: the session name you chose. Record this output (account ID redacted) and the expiry time in <code>IAM-EXPERIMENTS.md</code>. Work out how long the credentials last by comparing the expiry with the current time. You should find it’s one hour, because this is role chaining.</p>
+
+<h3>3. Optional: rerun one experiment</h3>
+<pre><code class="language-bash">aws s3api get-object --bucket "$DATA_BUCKET" --key reports/confidential/salaries.txt c.txt</code></pre>
+<p>Same explicit deny as Experiment 2, this time with environment-variable credentials. That’s why step 1 saved the bucket names <em>before</em> switching: while these credentials are set, <code>terraform</code> commands fail, because the reader role can’t read the state bucket. That’s least privilege working, and a good extra example for your notes.</p>
+
+<h3>4. Clean up the credentials</h3>
+<pre><code class="language-bash">unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN EXPIRATION ROLE_ARN DATA_BUCKET
+exit</code></pre>
+<div class="danger-box">
+  <span class="box-title">Never record the credential values</span>
+  <p>Record the <code>get-caller-identity</code> output and the expiry time only. Never paste the access key, secret key or session token anywhere, including screenshots.</p>
+</div>
+
+<h2 id="notes"><code>IAM-NOTES.md</code> and your diagram</h2>
+<h3>1. Draw the diagram by hand</h3>
+<p>Use paper. Follow the steps in <a href="#c-diagram">Concept 2</a>, with one of your own examples on each “Deny”. Take a clear, well-lit photo and save it as <code>chapter-02-iam-state/iam-evaluation-diagram.jpg</code> (or <code>.png</code>). Check it doesn’t show anything else on your desk or screen.</p>
+
+<h3>2. Write <code>IAM-NOTES.md</code> in your own words</h3>
+<p>Create <code>chapter-02-iam-state/IAM-NOTES.md</code>. Use this structure; the prompts are questions for you to answer, not text to copy.</p>
+<pre><code class="language-markdown"># IAM notes (Chapter 2)
+
+## Identity-based policies
+- What they're attached to, and the question they answer
+- My example: the reader role's read-reports policy (what it allows)
+
+## Resource-based policies
+- What they're attached to, and why they need a Principal
+- My examples: the state bucket's TLS-only policy, the data bucket's confidential deny
+
+## Trust policies
+- What makes a trust policy different from the other two
+- My example: the reader role's trust policy, and how it limits who can assume it
+- What I learned when my first assume-role attempt was denied
+
+## How AWS evaluates a request
+![How AWS evaluates a request](iam-evaluation-diagram.jpg)
+
+- Explicit deny: [my example]
+- SCPs: [my example]
+- Allow from a resource-based or identity-based policy: [my example]
+- Implicit deny: [my example]
+
+## Explicit deny vs implicit deny
+- How I can tell them apart from the error message</code></pre>
+
+<h2 id="buddy">Prepare for the buddy session</h2>
+<p>These are the brief’s eight “Explain it” questions. For each, the second column lists points to cover and where your own evidence is. Write your answers in your own words; practise saying them out loud.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Question</th><th>Points to cover, and your evidence</th></tr></thead>
+  <tbody>
+    <tr><td>1. Walk through how AWS decides whether a request is allowed. Where do explicit denies and SCPs fit?</td><td>Default deny; explicit deny first; SCPs cap everything; then resource or identity allow; otherwise implicit deny. Use your diagram.</td></tr>
+    <tr><td>2. Identity-based vs resource-based vs trust policy?</td><td>Where each is attached, the question each answers, <code>Principal</code>. Your <code>IAM-NOTES.md</code>.</td></tr>
+    <tr><td>3. Why can’t bootstrap store its state in the bucket it creates?</td><td>Backend is read at <code>init</code>, before anything exists. Your README’s bootstrap section.</td></tr>
+    <tr><td>4. What could go wrong if two people applied at once without locking?</td><td>Both read the same old state; the second write overwrites the first; state no longer matches AWS. Your Day 3 lock error.</td></tr>
+    <tr><td>5. Why encrypt and version the state bucket? What can state contain?</td><td>Account ID, ARNs, policy JSON, sometimes secrets; versioning to recover a bad write. Today’s <code>state show</code>.</td></tr>
+    <tr><td>6. Why roles and temporary credentials instead of IAM users with access keys?</td><td>Credentials expire on their own; no long-lived keys to leak; least privilege per task. Today’s one-hour expiry.</td></tr>
+    <tr><td>7. Chapter 1 smoke test: for any AccessDenied, which layer denied it, and how can you tell?</td><td>The CloudTrail <code>LookupEvents</code> failure said “explicit deny in a service control policy”: the SCP layer. Contrast with “no identity-based policy allows” (implicit). Your <code>SMOKE-TEST.md</code>.</td></tr>
+    <tr><td>8. Shared responsibility: which parts of this chapter’s security are yours, which are AWS’s?</td><td>See <a href="#c-srm">Concept 6</a>, in your own words.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="destroy">Destroy <code>main/</code></h2>
+<div class="warning-box">
+  <span class="box-title">Only once everything else is recorded</span>
+  <p>Finish the catch-up, state exploration, assume-role test, <code>IAM-EXPERIMENTS.md</code> and <code>IAM-NOTES.md</code> first. After this step, the role and data bucket no longer exist to test against.</p>
+</div>
+
+<h3>1. Check where you are and preview the destroy</h3>
+<pre><code class="language-bash">pwd                          # must end in chapter-02-iam-state/main, NOT bootstrap
+export AWS_PROFILE=&lt;your-profile-name&gt;
+terraform plan -destroy</code></pre>
+<p>Predict first, then check. You should see only <code>main/</code>’s resources: the data bucket and its versioning, encryption, Block Public Access and bucket policy; the three test objects; the reader role and its policy. With today’s versioning resource that’s <code>Plan: 0 to add, 0 to change, 10 to destroy.</code> The state bucket must <strong>not</strong> appear. If it does, stop: you’re in the wrong folder.</p>
+
+<h3>2. Destroy</h3>
+<pre><code class="language-bash">terraform destroy</code></pre>
+<p>Read the list again, then type <code>yes</code>. Expected: <code>Destroy complete! Resources: 10 destroyed.</code></p>
+
+<h3>3. Prove what’s gone and what’s kept</h3>
+<pre><code class="language-bash">terraform state list                                   # prints nothing
+aws iam get-role --role-name &lt;name&gt;-reader              # NoSuchEntity: the role is gone
+aws s3 ls | grep -- "-data-" || echo "No data bucket"   # the data bucket is gone
+cd ../bootstrap
+terraform state list                                   # the state bucket resources are still here
+aws s3 ls "s3://$(terraform output -raw state_bucket_name)" --recursive
+cd ../main</code></pre>
+<p>The last command still shows <code>chapter-02/main/terraform.tfstate</code>: <code>main/</code>’s state file, now empty of resources.</p>
+
+<h3>4. Remove the <code>ca-reader</code> profile</h3>
+<p>Open your AWS config file (on your laptop, not in the repo):</p>
+<pre><code class="language-bash">code ~/.aws/config</code></pre>
+<p>Delete the <code>[profile ca-reader]</code> line and the lines under it (<code>role_arn</code>, <code>source_profile</code>, <code>region</code>). Leave your SSO profile exactly as it is. Save.</p>
+
+<h3>5. Run the cleanup audit</h3>
+<p>If your <code>cleanup-audit.sh</code> still points at week-based folders or the <code>Week</code> tag, update its paths to the chapter folders first. Then run it. Expected: only the state bucket is listed, which is kept on purpose.</p>
+
+<!-- =========================================================== PART J -->
+<p class="part-label">Part J</p>
+<h2 id="git">Git workflow: PR 5</h2>
+<pre><code class="language-bash">cd "$(git rev-parse --show-toplevel)"
+git status</code></pre>
+<p>You should see <code>main/main.tf</code>, <code>IAM-NOTES.md</code>, your diagram image, <code>IAM-EXPERIMENTS.md</code>, the README files and <code>PROGRESS.md</code>. You must <strong>not</strong> see <code>terraform.tfvars</code>, <code>backend.hcl</code>, any state, downloaded test files (<code>c.txt</code>, <code>q1.txt</code>) or anything from <code>~/.aws</code>.</p>
+<pre><code class="language-bash">git add chapter-02-iam-state/ PROGRESS.md README.md
+git status
+git commit -m "docs(chapter-02): add IAM notes and diagram, data bucket versioning, wrap up chapter"
+git push -u origin feat/chapter-02-wrap-up</code></pre>
+<h3>In the pull request</h3>
+<ul>
+  <li><strong>What changed:</strong> data bucket versioning, <code>IAM-NOTES.md</code> and diagram, the brief’s assume-role method recorded, README and <code>PROGRESS.md</code> updates.</li>
+  <li><strong>Plan summary:</strong> <code>Plan: 1 to add</code> for versioning, then <code>10 to destroy</code> for the chapter teardown.</li>
+  <li><strong>How it was tested:</strong> versioning checked with the CLI; <code>state show</code>; assume-role with environment variables; destroy proven with <code>state list</code>, <code>get-role</code> and the cleanup audit.</li>
+  <li><strong>AI use:</strong> fill in honestly.</li>
+</ul>
+<p>Then make sure PRs 1 to 5 are all reviewed and merged. That’s the “Work merged through reviewed pull requests” criterion.</p>
+
+<!-- =========================================================== STRETCH -->
+<h2 id="stretch">Stretch tasks (optional)</h2>
+<p>From the brief. Pick one if you have time; none is required.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Stretch task</th><th>Where to start</th></tr></thead>
+  <tbody>
+    <tr><td>Migrate the bootstrap’s own state into the bucket with <code>terraform init -migrate-state</code>, and explain the risk if the bucket is ever deleted</td><td>Terraform docs on backend configuration and <code>init</code>. Think about what happens to the only record of the bucket if the bucket itself is lost.</td></tr>
+    <tr><td>Run checkov or tfsec over your code and fix or explain each finding</td><td>The checkov and tfsec documentation. Expect findings such as “no access logging”; deciding which to fix and which to explain is the point.</td></tr>
+    <tr><td>Recover an earlier version of your state file from S3 versioning, and describe when you’d need to</td><td>Day 3’s <code>list-object-versions</code> command, then <code>get-object</code> with <code>--version-id</code>. Download only; don’t overwrite the live state.</td></tr>
+    <tr><td>Paired: give a colleague’s reader role access to your data bucket across accounts</td><td>Needs <code>main/</code> rebuilt and coordination with a colleague; check with your buddy first, as the landing zone may block it.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- =========================================================== PART E -->
+<p class="part-label">Part E</p>
+<h2 id="skillbuilder">Skill Builder</h2>
+<div class="info-box"><p>Skill Builder runs in its own environment and never touches your sandbox budget.</p></div>
+<h3>1. AWS Cloud Practitioner Essentials: security module (the brief’s reading list)</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Module of the self-paced course you’ve completed</td></tr>
+    <tr><th>What it teaches</th><td>Shared responsibility, IAM, policies, roles, MFA, Organizations and SCPs</td></tr>
+    <tr><th>Why it’s relevant</th><td>It’s on the brief’s reading list, and it covers buddy questions 6 and 8</td></tr>
+    <tr><th>Duration</th><td>About 30 minutes for a final revisit</td></tr>
+    <tr><th>Independent environment</th><td>Yes</td></tr>
+    <tr><th>How to find it</th><td><span class="prompt-line">AWS Cloud Practitioner Essentials</span>, security module, then take the module’s assessment again</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- =========================================================== PART F -->
+<p class="part-label">Part F</p>
+<h2 id="external">Reading</h2>
+<p>From the brief’s reading list, the pages most useful today.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Read</th><th>Because</th><th>Focus on</th><th>You can skip</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">Policy evaluation logic</a></td><td>Your diagram and buddy question 1</td><td>The flowchart: compare it with yours <em>after</em> drawing</td><td>Cross-account section</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html">Service control policies</a></td><td>Where SCPs fit, and your CloudTrail finding</td><td>What SCPs do and don’t do; that they never grant permissions</td><td>Creating and attaching SCPs</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html">Identity-based and resource-based policies</a></td><td><code>IAM-NOTES.md</code></td><td>The comparison and example</td><td>Cross-account detail</td></tr>
+    <tr><td><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-role.html">Using an IAM role in the AWS CLI</a></td><td>Today’s assume-role step</td><td>Role chaining and session duration</td><td>MFA and external ID</td></tr>
+    <tr><td><a href="https://developer.hashicorp.com/terraform/cli/commands/state">Terraform: state command</a></td><td>Today’s state exploration</td><td><code>state list</code> and <code>state show</code></td><td><code>state mv</code>, <code>state rm</code> for now</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- =========================================================== PART K -->
+<p class="part-label">Part K</p>
+<h2 id="cost">Cost check</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resource</th><th>Estimated cost</th><th>Duration</th><th>Cost risk</th><th>Cleanup</th></tr></thead>
+  <tbody>
+    <tr><td>Data bucket versioning</td><td>No extra cost for three tiny files</td><td>Until today’s destroy</td><td>None</td><td>Removed with the bucket</td></tr>
+    <tr><td>Data bucket, test files, reader role, policies</td><td>Tiny fraction of a cent; IAM is free</td><td>Removed today</td><td>None after destroy</td><td><code>terraform destroy</code> in <code>main/</code></td></tr>
+    <tr><td>State bucket and its state files</td><td>The brief says “pennies a month”</td><td>Kept for the whole programme</td><td>Very low</td><td>Kept on purpose</td></tr>
+    <tr><td>STS calls</td><td>No charge</td><td>Seconds</td><td>None</td><td>Credentials expire within an hour</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Running total for Chapter 2:</strong> well under $0.01 of your $20 limit, and only the state bucket keeps running after today.</p>
+
+<!-- =========================================================== PART I -->
+<p class="part-label">Part I</p>
+<h2 id="readme">Daily documentation and reflection</h2>
+
+<h3>Chapter 2 README: Day 5 entry</h3>
+<pre><code class="language-markdown">### Day 5
+
+#### What I Worked On
+Closing the last gaps with the brief, IAM-NOTES.md and my evaluation diagram, preparing
+for the buddy session, and destroying main/ while keeping the state bucket.
+
+#### What I Learned
+- [pending: in your own words: what terraform state show revealed, and why state is sensitive]
+- [pending: how temporary credentials work as environment variables, and how long mine lasted]
+- [pending: drawing the evaluation flow from memory: what I got right first time, what I had to fix]
+
+#### What I Built or Configured
+- [pending] Versioning on the data bucket
+- [pending] IAM-NOTES.md and iam-evaluation-diagram.jpg
+- [pending] main/ destroyed; state bucket kept
+- [pending] ca-reader profile removed
+- [pending] PR 5 opened
+
+#### AWS Services Used
+- [pending] S3, IAM, STS
+
+#### AWS Skill Builder Activities
+- [pending] AWS Cloud Practitioner Essentials: security module (final revisit)
+
+#### Problems Encountered
+- [pending]
+
+#### How I Solved Them
+- [pending]
+
+#### Evidence
+- [pending] get-bucket-versioning on the data bucket
+- [pending] get-caller-identity with environment-variable credentials, and the expiry time
+- [pending] Plan: 10 to destroy, and Destroy complete
+- [pending] state list empty in main/; state bucket still present; cleanup audit result
+
+#### What I Want to Improve
+- [pending]
+
+#### Next Session
+Chapter 3: networking.</code></pre>
+
+<h3>Chapter 2 README: Reflection</h3>
+<p>Replace <code>[End of week]</code> under “Reflection” with a few short paragraphs in your own words. Prompts:</p>
+<ul>
+  <li>What can you now explain that you couldn’t on Day 1?</li>
+  <li>Which prediction surprised you most, and why?</li>
+  <li>What was hardest this chapter: the trust policy, the backend, Git, or something else?</li>
+  <li>What will you do differently in Chapter 3?</li>
+</ul>
+<p>Also update the Deliverables table (only where it’s really done) and add this chapter’s problems to the “Challenges and solutions” table.</p>
+
+<h3>Root README</h3>
+<p>Small edits only: in the weekly roadmap, set Chapter 2 to <code>Complete</code> once PR 5 is merged, and update “Current focus” to Chapter 3.</p>
+
+<h3><code>PROGRESS.md</code></h3>
+<p>Tick only what’s really done:</p>
+<ul class="checklist">
+  <li>IAM-NOTES.md and your diagram committed</li>
+  <li>Work merged through reviewed pull requests (after PR 5 is merged)</li>
+  <li>main/ destroyed, state bucket kept</li>
+</ul>
+<p>Then read the whole Chapter 2 checklist once more. Every box should now be ticked.</p>
+
+<h2 id="done">End of chapter</h2>
+<ul class="checklist">
+  <li>Data bucket versioning added and checked</li>
+  <li><code>terraform state show</code> run and noted</li>
+  <li>Role assumed with <code>aws sts assume-role</code> and environment variables; expiry noted; credentials unset</li>
+  <li><code>IAM-EXPERIMENTS.md</code> updated with the brief’s method and any differences</li>
+  <li>Diagram drawn by hand; <code>IAM-NOTES.md</code> written in your own words</li>
+  <li>Answers to the eight buddy questions prepared</li>
+  <li><code>main/</code> destroyed; state bucket proven still there</li>
+  <li><code>ca-reader</code> profile removed; cleanup audit run</li>
+  <li>PR 5 open; PRs 1 to 5 reviewed and merged</li>
+  <li>README Day 5, Reflection, Deliverables and <code>PROGRESS.md</code> updated</li>
+</ul>
+
+<div class="remember-box">When you’ve finished, tell me: which of today’s tasks did you complete, what worked, and did you encounter any problems?</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-hcl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var label = document.getElementById('themeLabel');
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    var dark = theme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    label.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('cloud-notes-theme'); } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('cloud-notes-theme', next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

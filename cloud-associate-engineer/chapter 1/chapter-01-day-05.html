@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 1, Day 5: Wrap-up and buddy session | Cloud Associate Training</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+/* ===========================================================
+   COLOUR TOKENS
+   Light theme: the supplied pink and purple palette (exact hex codes).
+   Dark theme: the same variable names are remapped to a darker,
+   steel, slate and teal palette, so every rule below works in both.
+   =========================================================== */
+:root {
+  --hot-pink: #FF69B4;
+  --deep-pink: #FF1493;
+  --plum: #DDA0DD;
+  --medium-purple: #9370DB;
+  --light-purple: #E6E0F8;
+  --very-light-pink: #FFF0F5;
+  --dark-purple: #4B0082;
+
+  --page-bg: var(--very-light-pink);
+  --surface: #FFFFFF;
+  --text: #2E1A47;
+  --muted: #5E4B7A;
+  --code-bg: #2B1B3F;
+  --code-text: #F8E8F4;
+  --shadow: 0 2px 10px rgba(75, 0, 130, 0.08);
+
+  --info: #9370DB;     --info-bg: #F1ECFC;
+  --tip: #2E8B57;      --tip-bg: #EAF7EF;
+  --warn: #D2781E;     --warn-bg: #FFF4E6;
+  --danger: #C2185B;   --danger-bg: #FDE8F0;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --hot-pink: #4FA3D1;
+  --deep-pink: #6CB8E6;
+  --plum: #3A4A5E;
+  --medium-purple: #3FB8A6;
+  --light-purple: #1F2836;
+  --very-light-pink: #141A23;
+  --dark-purple: #C9D4E0;
+
+  --page-bg: #141A23;
+  --surface: #1A222E;
+  --text: #D3DCE6;
+  --muted: #93A1B2;
+  --code-bg: #0E131A;
+  --code-text: #CFE3F0;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+  --info: #4FA3D1;     --info-bg: #17283A;
+  --tip: #3FB8A6;      --tip-bg: #14302D;
+  --warn: #D9A441;     --warn-bg: #2E2616;
+  --danger: #E06464;   --danger-bg: #331A1D;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.8;
+  background: var(--page-bg);
+  color: var(--text);
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  max-width: 1280px;
+  margin: 0 auto;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--plum);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  font-size: .92em;
+}
+nav.toc p { margin: 0 0 .5rem; font-weight: 700; color: var(--deep-pink); }
+nav.toc ol { margin: 0; padding-left: 1.3rem; }
+nav.toc li { margin: .15rem 0; }
+nav.toc a { color: var(--text); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--deep-pink); text-decoration: underline; }
+
+main {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 2.5rem 3rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+main > * { max-width: 80ch; }
+main > table, main > .table-wrap, main > pre { max-width: 100%; }
+
+/* TYPOGRAPHY */
+h1 {
+  color: var(--deep-pink);
+  text-align: center;
+  font-size: 2.8em;
+  line-height: 1.25;
+  border-bottom: 4px solid var(--hot-pink);
+  padding-bottom: .5rem;
+  margin: 0 auto 1rem;
+  max-width: none;
+}
+.subtitle { text-align: center; color: var(--muted); margin: 0 auto 2rem; max-width: 60ch; }
+h2 {
+  color: var(--medium-purple);
+  font-size: 2em;
+  line-height: 1.3;
+  border-left: 6px solid var(--hot-pink);
+  background: linear-gradient(90deg, var(--light-purple), transparent);
+  padding: .4rem 1rem;
+  margin: 2.5rem 0 1rem;
+  border-radius: 0 8px 8px 0;
+  max-width: none;
+}
+h3 {
+  color: var(--deep-pink);
+  font-size: 1.5em;
+  border-bottom: 2px dashed var(--plum);
+  padding-bottom: .25rem;
+  margin: 2rem 0 .8rem;
+}
+h4 {
+  display: inline-block;
+  color: var(--dark-purple);
+  background: var(--plum);
+  font-size: 1.25em;
+  padding: .15rem .7rem;
+  border-radius: 6px;
+  margin: 1.4rem 0 .5rem;
+}
+:root[data-theme="dark"] h4 { color: #E6EEF6; }
+
+p, li { overflow-wrap: anywhere; }
+a { color: var(--deep-pink); }
+strong { color: var(--dark-purple); }
+:root[data-theme="dark"] strong { color: #E6EEF6; }
+
+.highlight-pink {
+  background: var(--hot-pink);
+  color: #fff;
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.highlight-purple {
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  border: 1px solid var(--medium-purple);
+  padding: .05rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .highlight-pink { color: #0E131A; }
+
+hr {
+  border: 0;
+  height: 3px;
+  margin: 3rem 0;
+  background: linear-gradient(90deg, transparent, var(--hot-pink), var(--medium-purple), transparent);
+  max-width: none;
+}
+
+/* CODE & TABLES */
+code {
+  font-family: Consolas, 'Cascadia Code', 'Courier New', monospace;
+  background: var(--light-purple);
+  color: var(--dark-purple);
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .92em;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1.1rem 1.3rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.55;
+  border-left: 4px solid var(--hot-pink);
+}
+pre code { background: none; color: inherit; padding: 0; }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95em; }
+th, td { border: 1px solid var(--plum); padding: .55rem .75rem; text-align: left; vertical-align: top; }
+th { background: var(--medium-purple); color: #fff; }
+:root[data-theme="dark"] th { color: #0E131A; }
+tr:nth-child(even) td { background: var(--light-purple); }
+
+/* REQUIRED BOX CLASSES */
+.info-box, .tip-box, .warning-box, .danger-box,
+.analogy-box, .example-box, .remember-box, .deliverable-box, .note-box {
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 6px solid;
+}
+.info-box > :first-child, .tip-box > :first-child, .warning-box > :first-child,
+.danger-box > :first-child, .analogy-box > :first-child, .example-box > :first-child,
+.remember-box > :first-child, .deliverable-box > :first-child, .note-box > :first-child { margin-top: 0; }
+.info-box > :last-child, .tip-box > :last-child, .warning-box > :last-child,
+.danger-box > :last-child, .analogy-box > :last-child, .example-box > :last-child,
+.remember-box > :last-child, .deliverable-box > :last-child, .note-box > :last-child { margin-bottom: 0; }
+
+.box-title { display: block; font-weight: 700; margin-bottom: .35rem; }
+
+.info-box       { background: var(--info-bg);   border-color: var(--info); }
+.info-box .box-title { color: var(--info); }
+.tip-box        { background: var(--tip-bg);    border-color: var(--tip); }
+.tip-box .box-title { color: var(--tip); }
+.warning-box    { background: var(--warn-bg);   border-color: var(--warn); }
+.warning-box .box-title { color: var(--warn); }
+.danger-box     { background: var(--danger-bg); border-color: var(--danger); }
+.danger-box .box-title { color: var(--danger); }
+.analogy-box    { background: var(--very-light-pink); border-color: var(--hot-pink); border-style: solid dashed dashed solid; border-width: 1px 1px 1px 6px; }
+:root[data-theme="dark"] .analogy-box { background: #18222F; }
+.analogy-box .box-title { color: var(--deep-pink); }
+.example-box    { background: var(--light-purple); border-color: var(--medium-purple); }
+.example-box .box-title { color: var(--medium-purple); }
+.remember-box   { background: linear-gradient(135deg, var(--light-purple), var(--very-light-pink)); border-color: var(--deep-pink); text-align: center; font-weight: 600; }
+.deliverable-box { background: var(--surface); border: 2px solid var(--medium-purple); border-left-width: 6px; }
+.deliverable-box .box-title { color: var(--medium-purple); }
+.note-box       { background: transparent; border-color: var(--plum); color: var(--muted); font-size: .95em; }
+
+.prompt-line {
+  display: inline-block;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: Consolas, 'Courier New', monospace;
+  padding: .2rem .7rem;
+  border-radius: 6px;
+}
+
+/* THEME TOGGLE */
+.theme-toggle {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: 14px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 .95em 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--medium-purple);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.theme-toggle:hover { border-color: var(--hot-pink); }
+.theme-toggle:focus-visible, a:focus-visible { outline: 3px solid var(--hot-pink); outline-offset: 3px; }
+.theme-toggle .swatch {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: linear-gradient(135deg, #1A222E 50%, #4FA3D1 50%);
+  border: 1px solid var(--muted);
+}
+:root[data-theme="dark"] .theme-toggle .swatch { background: linear-gradient(135deg, #FFF0F5 50%, #FF69B4 50%); }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; padding: 4.2rem 1rem 1rem; }
+  nav.toc { position: static; max-height: none; }
+  main { padding: 1.75rem 1.4rem; }
+  h1 { font-size: 2.1em; }
+  h2 { font-size: 1.6em; }
+  h3 { font-size: 1.3em; }
+  h4 { font-size: 1.1em; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.75em; }
+  main { padding: 1.25rem 1rem; }
+  .theme-toggle { padding: .45rem .8rem; font-size: .85em; }
+}
+@media print {
+  .theme-toggle, nav.toc { display: none; }
+  .layout { display: block; }
+  main { box-shadow: none; }
+}
+
+/* DAY NOTES EXTRAS */
+.day-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0 auto 2rem; max-width: none; }
+.day-meta span { border: 1px solid var(--plum); border-radius: 999px; padding: .15rem .8rem; font-size: .9em; color: var(--muted); background: var(--surface); }
+.part-label { color: var(--muted); font-weight: 600; font-size: .95em; margin: 2.5rem 0 -.6rem; }
+
+pre[class*="language-"] .token.comment { color: #9AA8B8; font-style: italic; }
+pre[class*="language-"] .token.string { color: #9FD9A8; }
+pre[class*="language-"] .token.keyword,
+pre[class*="language-"] .token.function { color: var(--hot-pink); }
+pre[class*="language-"] .token.property,
+pre[class*="language-"] .token.key,
+pre[class*="language-"] .token.attr-name { color: #F2C879; }
+pre[class*="language-"] .token.number,
+pre[class*="language-"] .token.boolean { color: #C9A7F5; }
+pre[class*="language-"] .token.operator,
+pre[class*="language-"] .token.punctuation { color: #B9C3CF; }
+pre[class*="language-"] .token.variable { color: #8FD3F4; }
+:root[data-theme="dark"] pre[class*="language-"] .token.keyword,
+:root[data-theme="dark"] pre[class*="language-"] .token.function { color: #6CB8E6; }
+.code-caption { font-size: .88em; color: var(--muted); margin: -.6rem 0 1rem; }
+
+.diagram { overflow-x: auto; margin: 1.25rem 0; max-width: 100%; }
+.diagram svg { min-width: 620px; width: 100%; height: auto; display: block; }
+.diagram .node { fill: var(--light-purple); stroke: var(--medium-purple); stroke-width: 2; }
+.diagram .node-accent { fill: var(--very-light-pink); stroke: var(--hot-pink); stroke-width: 2; }
+.diagram text { fill: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; }
+.diagram .small { font-size: 12px; fill: var(--muted); }
+.diagram .arrow { stroke: var(--medium-purple); stroke-width: 2; fill: none; }
+.diagram .arrowhead { fill: var(--medium-purple); }
+:root[data-theme="dark"] .diagram .node-accent { fill: #18222F; }
+
+ul.checklist { list-style: none; padding-left: 0; }
+ul.checklist li { padding-left: 2rem; position: relative; margin: .35rem 0; }
+ul.checklist li::before { content: ""; position: absolute; left: .2rem; top: .45em; width: 1rem; height: 1rem; border: 2px solid var(--medium-purple); border-radius: 4px; }
+
+details.self-check { border: 1px solid var(--plum); border-radius: 8px; padding: .6rem 1rem; margin: .6rem 0; background: var(--surface); }
+details.self-check summary { cursor: pointer; font-weight: 600; color: var(--dark-purple); }
+:root[data-theme="dark"] details.self-check summary { color: #E6EEF6; }
+details.self-check[open] summary { margin-bottom: .4rem; }
+
+.concept { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
+  <span class="swatch" aria-hidden="true"></span>
+  <span id="themeLabel">Dark mode</span>
+</button>
+
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mission">Today’s mission</a></li>
+    <li><a href="#big-picture">The week in one picture</a></li>
+    <li><a href="#c-diagram">Architecture diagrams</a></li>
+    <li><a href="#c-billing">Billing and Cost Explorer</a></li>
+    <li><a href="#c-cleanup">Resource hygiene</a></li>
+    <li><a href="#c-ci">CI with GitHub Actions</a></li>
+    <li><a href="#c-pin">Pinning Terraform’s version</a></li>
+    <li><a href="#c-lifecycle">S3 lifecycle rules</a></li>
+    <li><a href="#self-check">Check your understanding</a></li>
+    <li><a href="#cleanup">Cleanup audit</a></li>
+    <li><a href="#billing">Billing check</a></li>
+    <li><a href="#concepts">Finish CONCEPTS.md</a></li>
+    <li><a href="#draw">Draw your diagram</a></li>
+    <li><a href="#explain">Explain-it rehearsal</a></li>
+    <li><a href="#session">Buddy session plan</a></li>
+    <li><a href="#stretch">Stretch tasks</a></li>
+    <li><a href="#acceptance">Acceptance criteria check</a></li>
+    <li><a href="#git">Git workflow: PR 5</a></li>
+    <li><a href="#skillbuilder">Skill Builder</a></li>
+    <li><a href="#external">Reading</a></li>
+    <li><a href="#cost">Cost check</a></li>
+    <li><a href="#readme">Weekly summary</a></li>
+    <li><a href="#done">End of week</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<h1>Week 1, Day 5</h1>
+<p class="subtitle">Pulling the week together: proving nothing is left running, checking the bill, drawing your setup, rehearsing your answers and walking into the buddy session ready.</p>
+<div class="day-meta">
+  <span>Cloud Associate Training</span>
+  <span>Region: eu-west-2 (London)</span>
+  <span>About 4.5 hours, plus stretch</span>
+  <span>Sandbox spend: well under $0.01</span>
+</div>
+
+<!-- =========================================================== PART A -->
+<p class="part-label">Part A</p>
+<h2 id="mission">Today’s mission</h2>
+
+<h3>Today’s objective</h3>
+<p>Prove your sandbox is empty and check the week’s spend. Finish <code>CONCEPTS.md</code>, draw a diagram of what you set up, rehearse all seven “explain it” questions out loud, and prepare the live demo. Then tick off every acceptance criterion you can honestly tick, write the weekly summary, and go into the buddy session. If you have time, try the stretch tasks.</p>
+
+<h3>Why we’re doing this</h3>
+<p>The brief’s Friday session has five parts: a five-minute walk-through, a live <code>terraform plan</code> and <code>apply</code>, a diagram you drew yourself (draw.io, Excalidraw or paper), the explain-it questions, and agreeing together whether the week is complete. Today also covers the acceptance criterion “Nothing left running in your sandbox” and the ground rule to check Billing and Cost Explorer each week.</p>
+
+<h3>What I will understand by the end</h3>
+<ul>
+  <li>How to draw a clear architecture diagram and talk through it</li>
+  <li>How to read your bill and find leftover resources</li>
+  <li>Answers to all seven explain-it questions, in your own words</li>
+  <li>If you do the stretch tasks: CI pipelines, version pinning and lifecycle rules</li>
+</ul>
+
+<h3>What I will build or configure</h3>
+<ul>
+  <li>A cleanup audit and billing check, with evidence</li>
+  <li>Your diagram</li>
+  <li>Optional: a GitHub Actions workflow, a pinned Terraform version, lifecycle rules</li>
+</ul>
+
+<h3>What I will add to GitHub</h3>
+<ul>
+  <li>Final <code>CONCEPTS.md</code></li>
+  <li><code>PROGRESS.md</code> ticked, weekly summary and reflection in the week README</li>
+  <li>Your diagram (optional, as an image)</li>
+  <li>Pull request 5, and pull request 6 for any stretch tasks</li>
+</ul>
+
+<h3>Estimated time</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Activity</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>Read Part B study notes</td><td>40 min</td></tr>
+    <tr><td>Cleanup audit and billing check</td><td>20 min</td></tr>
+    <tr><td>Finish <code>CONCEPTS.md</code></td><td>30 min</td></tr>
+    <tr><td>Draw your diagram</td><td>45 min</td></tr>
+    <tr><td>Explain-it rehearsal, out loud</td><td>45 min</td></tr>
+    <tr><td>Demo dry run</td><td>20 min</td></tr>
+    <tr><td>Docs, <code>PROGRESS.md</code> and PR 5</td><td>30 min</td></tr>
+    <tr><td>Buddy session</td><td>20 to 30 min</td></tr>
+    <tr><td><strong>Core total</strong></td><td><strong>About 4.5 hours</strong></td></tr>
+    <tr><td>Stretch tasks (optional)</td><td>60 to 90 min</td></tr>
+    <tr><td>Skill Builder practice questions (optional)</td><td>30 to 45 min</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>AWS budget impact</h3>
+<div class="warning-box">
+  <span class="box-title">Potentially chargeable, but tiny</span>
+  <p>The live demo recreates the Day 3 bucket for a few minutes, the same well-under-a-cent cost as Day 3. The cleanup audit is read-only, and viewing the bill in the console has no charge. Destroy the demo bucket straight after the session.</p>
+</div>
+
+<hr>
+
+<!-- =========================================================== PART B -->
+<p class="part-label">Part B</p>
+<h2 id="big-picture">The week in one picture</h2>
+
+<p>Everything you set up this week, and how it connects. Use this to check your own diagram covers the main pieces, but draw yours from memory first.</p>
+
+<div class="diagram" role="img" aria-label="Diagram of week 1. On your laptop: VS Code, Terraform, AWS CLI, Git with pre-commit, and a local state file. Git pushes branches to GitHub, where branch protection requires a reviewed pull request. The AWS CLI signs in through IAM Identity Center and receives temporary credentials. Terraform uses those credentials to create an S3 bucket in the sandbox account in eu-west-2, which sits inside the organisation's landing zone guardrails. CloudTrail records every call.">
+<svg viewBox="0 0 820 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrowhead" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <!-- laptop -->
+  <rect class="node" x="10" y="20" width="300" height="230" rx="12"/>
+  <text x="160" y="46" text-anchor="middle">Your laptop (WSL)</text>
+  <text class="small" x="30" y="80">VS Code + Terraform extension</text>
+  <text class="small" x="30" y="105">Terraform</text>
+  <text class="small" x="30" y="130">terraform.tfstate (local, ignored by Git)</text>
+  <text class="small" x="30" y="155">AWS CLI + SSO profile “sandbox”</text>
+  <text class="small" x="30" y="180">Git + pre-commit (fmt, validate, TFLint)</text>
+  <text class="small" x="30" y="205">smoke-test.sh</text>
+
+  <!-- github -->
+  <rect class="node" x="10" y="290" width="300" height="90" rx="12"/>
+  <text x="160" y="320" text-anchor="middle">GitHub repository</text>
+  <text class="small" x="160" y="342" text-anchor="middle">branch protection on main</text>
+  <text class="small" x="160" y="362" text-anchor="middle">PR + 1 approving review</text>
+
+  <!-- identity center -->
+  <rect class="node" x="380" y="20" width="200" height="80" rx="12"/>
+  <text x="480" y="52" text-anchor="middle">IAM Identity Center</text>
+  <text class="small" x="480" y="74" text-anchor="middle">temporary credentials</text>
+
+  <!-- landing zone -->
+  <rect class="node-accent" x="380" y="140" width="430" height="240" rx="12"/>
+  <text x="595" y="166" text-anchor="middle">Landing zone: organisation guardrails (SCPs)</text>
+  <rect class="node" x="400" y="185" width="390" height="180" rx="10"/>
+  <text x="595" y="210" text-anchor="middle">Sandbox account, eu-west-2</text>
+  <rect class="node-accent" x="420" y="230" width="170" height="110" rx="8"/>
+  <text x="505" y="256" text-anchor="middle">S3 bucket</text>
+  <text class="small" x="505" y="278" text-anchor="middle">versioning</text>
+  <text class="small" x="505" y="296" text-anchor="middle">SSE-S3 encryption</text>
+  <text class="small" x="505" y="314" text-anchor="middle">public access blocked</text>
+  <rect class="node-accent" x="605" y="230" width="170" height="110" rx="8"/>
+  <text x="690" y="256" text-anchor="middle">CloudTrail</text>
+  <text class="small" x="690" y="278" text-anchor="middle">event history</text>
+  <text class="small" x="690" y="296" text-anchor="middle">every API call,</text>
+  <text class="small" x="690" y="314" text-anchor="middle">allowed or denied</text>
+
+  <path class="arrow" d="M160,250 L160,288" marker-end="url(#ah5)"/>
+  <text class="small" x="170" y="274">git push / PR</text>
+  <path class="arrow" d="M310,60 L378,60" marker-end="url(#ah5)"/>
+  <text class="small" x="318" y="52">sso login</text>
+  <path class="arrow" d="M310,105 L418,250" marker-end="url(#ah5)"/>
+  <text class="small" x="340" y="128">plan / apply</text>
+</svg>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 1 -->
+<h2 id="c-diagram">Concept 1: Architecture diagrams</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>A picture of a system: its parts as boxes, how they connect as arrows, and boundaries (accounts, Regions, networks) as containers drawn around them.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>People understand a system much faster from one good picture than from pages of text. A diagram also exposes gaps: if you can’t draw an arrow, you probably don’t yet know how two parts connect.</p>
+
+<h4>3. How does it work?</h4>
+<ul>
+  <li><strong>Containers for boundaries.</strong> Draw big boxes for “AWS Cloud”, the account and the Region, and put resources inside them. The nesting itself carries meaning.</li>
+  <li><strong>Boxes for components,</strong> labelled with the real name and one key fact (“S3 bucket: versioned, encrypted”).</li>
+  <li><strong>Arrows for flows,</strong> with a short label saying what moves (“credentials”, “terraform apply”, “git push”). Point them in the direction the action goes.</li>
+  <li><strong>Read left to right or top to bottom,</strong> roughly in the order things happen.</li>
+  <li><strong>AWS icons are optional.</strong> AWS publishes an official icon set that draw.io includes. Plain labelled boxes are fine too; the brief accepts paper.</li>
+</ul>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A floor plan</span>
+  <p>A floor plan shows rooms (components) inside the building’s walls (boundaries), with doors between them (connections). Nobody draws every brick; they draw what helps someone find their way.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>From week 3 your diagrams will include VPCs, subnets and AZs. Practising boundaries now (organisation, account, Region) makes those easier.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Engineers draw diagrams for design reviews, client proposals and documentation. You’ll draw one every Friday of this programme.</p>
+
+<h4>7. Practical example</h4>
+<pre><code>[ Laptop ] --sso login--> [ Identity Center ] --temp credentials--> [ Laptop ]
+[ Laptop ] --terraform apply--> ( Org guardrails ( Sandbox, eu-west-2 ( S3 bucket ) ) )</code></pre>
+<p class="code-caption">Even a text sketch like this shows parts, flows and boundaries.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Unlabelled arrows. Every arrow should say what moves.</li>
+  <li>Cramming in everything. Leave out detail that doesn’t help the story.</li>
+  <li>Forgetting the boundaries, which makes it unclear what lives where.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Boxes for things, containers for boundaries, labelled arrows for what moves.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 2 -->
+<h2 id="c-billing">Concept 2: Billing and Cost Explorer</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>The <strong>Billing and Cost Management</strong> console shows what an account has been charged. <strong>Bills</strong> lists charges per service for the month. <strong>Cost Explorer</strong> graphs spend over time and lets you group it (by service, Region or tag).</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Cloud is pay-as-you-go, so costs change daily. Without looking, a forgotten resource can quietly run up a bill for weeks. The programme asks you to check weekly for exactly that reason.</p>
+
+<h4>3. How does it work?</h4>
+<ul>
+  <li>Charges are not real-time. Cost data typically updates about once a day, so today’s activity may not show until tomorrow.</li>
+  <li>Very small amounts may appear as <code>$0.00</code> after rounding.</li>
+  <li>Cost Explorer has to be turned on once per account; the first data can take up to a day to appear.</li>
+  <li>In an organisation, the management account controls what member accounts (like your sandbox) can see. Your billing pages may be limited or blocked by design.</li>
+  <li>Using Cost Explorer in the console is free; its API is charged per request, which is why you use the console today.</li>
+</ul>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A mobile phone bill</span>
+  <p>Bills is your itemised statement. Cost Explorer is the app’s usage graph. Both lag a little behind what you actually did, and on a company phone your employer might decide what you’re allowed to see.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Tags such as <code>Project</code> can be activated as <strong>cost allocation tags</strong> so spend can be grouped by them. That’s one reason the programme insists on tags.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>“Why did the bill go up?” is a question every cloud engineer gets. Knowing where to look is the start of answering it.</p>
+
+<h4>7. Practical example</h4>
+<p>In Cost Explorer, set the date range to this month and group by <strong>Service</strong>. You’d expect S3 and maybe one or two others, each at or near zero.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Checking minutes after deleting something and expecting the cost to vanish.</li>
+  <li>Assuming “no bill shown” means “no cost”. If billing is hidden from you, ask how spend is monitored.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Check weekly, expect a day’s delay, group by service.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 3 -->
+<h2 id="c-cleanup">Concept 3: Resource hygiene and finding leftovers</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Making sure nothing you created is still running when you don’t need it, and being able to prove it.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Leftover resources cost money and clutter accounts. The acceptance criterion “Nothing left running in your sandbox” makes this a habit.</p>
+
+<h4>3. How does it work?</h4>
+<ol>
+  <li><strong>Terraform state:</strong> an empty <code>terraform state list</code> in each folder means Terraform manages nothing there.</li>
+  <li><strong>Tags:</strong> the Resource Groups Tagging API finds resources by tag across many services at once. Because you tagged everything with <code>Project</code>, one query covers it.</li>
+  <li><strong>Direct checks:</strong> list commands per service, for anything the tag search might miss (for example, something created outside Terraform without tags).</li>
+</ol>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">Leaving a hired room</span>
+  <p>Before handing back the keys, you check your own list of what you brought (state), look for anything with your name label on it (tags), and do a final walk round the room (direct checks).</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>The tagging search is per Region, and global services like IAM need checking separately.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Cost clean-ups and account audits on client work use exactly these techniques.</p>
+
+<h4>7. Practical example</h4>
+<p>See the <a href="#cleanup">cleanup audit</a> below.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Trusting state alone. Something created by hand, or by a run that lost its state, won’t be in it.</li>
+  <li>Only checking one Region.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">State, tags, then a walk round.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 4 -->
+<h2 id="c-ci">Concept 4: CI with GitHub Actions (stretch)</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Continuous integration (CI) runs automatic checks on every change. GitHub Actions is GitHub’s built-in way to do it: a YAML file in <code>.github/workflows/</code> describes the steps, and GitHub runs them on a fresh virtual machine.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>pre-commit runs only on your laptop, and it can be skipped with <code>--no-verify</code>. CI runs the same checks on GitHub where nobody can skip them, and shows a green tick or red cross on the pull request.</p>
+
+<h4>3. How does it work?</h4>
+<ul>
+  <li><code>on:</code> says when it runs (here: every pull request to <code>main</code>).</li>
+  <li><code>jobs:</code> contain <code>steps:</code>. A step either runs a shell command (<code>run:</code>) or uses a ready-made action (<code>uses:</code>), such as installing Terraform.</li>
+  <li>A <strong>matrix</strong> runs the same job once per folder, in parallel.</li>
+  <li><code>terraform init -backend=false</code> and <code>validate</code> need no AWS credentials, so this workflow never touches your sandbox.</li>
+  <li>In branch protection you can make the check <strong>required</strong>, so a red cross blocks merging.</li>
+</ul>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">The security scanner at the main entrance</span>
+  <p>pre-commit is checking your own bag at home. CI is the scanner at the building’s entrance that everyone walks through, whether or not they checked at home.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>In week 7, a pipeline will also run <code>terraform plan</code> against AWS, signing in with OIDC instead of stored keys. Today’s version is the safe first step.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Almost every client repository has a CI pipeline. Reading and fixing one is a core skill.</p>
+
+<h4>7. Practical example</h4>
+<p>See the workflow in <a href="#stretch">Stretch tasks</a>.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Unpinned action versions. Use a version tag (like <code>@v5</code>) at least.</li>
+  <li>Giving workflows more permissions than they need. This one asks only to read the repo.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">pre-commit is the check at home; CI is the check nobody can skip.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 5 -->
+<h2 id="c-pin">Concept 5: Pinning Terraform’s version with tfenv (stretch)</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p><code>tfenv</code> is a Terraform version manager. A file named <code>.terraform-version</code> in your repo says which version to use, and tfenv switches to it automatically.</p>
+
+<h4>2. Why does it exist?</h4>
+<p><code>required_version = "&gt;= 1.14.0"</code> only sets a minimum. Two people could still use different versions and see different behaviour. A pinned exact version means your laptop, a colleague’s and CI all match.</p>
+
+<h4>3. How does it work?</h4>
+<p>tfenv puts a small <code>terraform</code> wrapper first on your <code>PATH</code>. When you run <code>terraform</code>, the wrapper looks for <code>.terraform-version</code> in the current folder and its parents, then runs that version, installing it if needed.</p>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">A recipe card that names the oven setting</span>
+  <p>“Bake until done” gives different results in different kitchens. Writing the exact setting on the card means everyone bakes the same cake.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Terraform versions affect how state is written and which features exist, so mismatches can cause confusing plans.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Team repos usually pin the Terraform version, and you’ll often switch between repos that pin different ones.</p>
+
+<h4>7. Practical example</h4>
+<pre><code class="language-bash">cat .terraform-version     # e.g. 1.14.9
+terraform version          # tfenv runs exactly that version</code></pre>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Having the apt-installed Terraform earlier on <code>PATH</code> than tfenv, so the pin is ignored. Check with <code>which terraform</code>.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">One small file, the same Terraform everywhere.</div>
+</div>
+
+<hr>
+
+<!-- ---------------------------------------- Concept 6 -->
+<h2 id="c-lifecycle">Concept 6: S3 lifecycle rules (stretch)</h2>
+<div class="concept">
+<h4>1. What is it?</h4>
+<p>Rules that tell S3 to act on objects automatically as they age: move them to a cheaper storage class, or delete them.</p>
+
+<h4>2. Why does it exist?</h4>
+<p>Versioning keeps every old version forever, and you pay for all of them. Lifecycle rules stop that growing without limit, with no scripts and no one remembering to clean up.</p>
+
+<h4>3. How does it work?</h4>
+<p>A rule has a <strong>filter</strong> (which objects; empty means all) and <strong>actions</strong>. Useful actions for a versioned bucket:</p>
+<ul>
+  <li><strong>Noncurrent version expiration:</strong> delete old versions a set number of days after they were replaced, optionally keeping the newest few.</li>
+  <li><strong>Abort incomplete multipart uploads:</strong> large uploads arrive in parts. If an upload never finishes, its parts are still billed but don’t show as objects. This removes them.</li>
+  <li><strong>Transitions:</strong> move objects to cheaper classes such as Standard-IA or Glacier. These have minimum storage durations and per-request charges, so they suit larger, older data. Not used here.</li>
+</ul>
+
+<h4>4. Real-life analogy</h4>
+<div class="analogy-box">
+  <span class="box-title">An office retention policy</span>
+  <p>“Keep the current file in the cabinet; shred superseded drafts after 30 days but keep the last three; bin half-finished forms after a week.” Once the policy is written, nobody has to remember to do it.</p>
+</div>
+
+<h4>5. How does this relate to AWS?</h4>
+<p>Your week 2 state bucket will be versioned, and a rule like this keeps its history from growing forever.</p>
+
+<h4>6. How does this relate to my job?</h4>
+<p>Storage cost reviews almost always find buckets that would benefit from lifecycle rules.</p>
+
+<h4>7. Practical example: what it would save</h4>
+<p>The stretch task asks you to explain the saving. Imagine a 10 GB file overwritten once a day in a versioned bucket. Without a rule, old versions pile up:</p>
+\[ \text{After 1 year: } 365 \times 10\ \text{GB} = 3{,}650\ \text{GB of old versions} \]
+\[ 3{,}650\ \text{GB} \times \$0.024\ \text{per GB-month} \approx \$87.60\ \text{per month, and still growing} \]
+<p>With old versions expiring 30 days after replacement, at most about 30 old versions exist at once:</p>
+\[ 30 \times 10\ \text{GB} \times \$0.024 \approx \$7.20\ \text{per month, and it stops growing} \]
+<p class="code-caption">Illustrative only, using a third-party price tracker’s S3 Standard figure for London; check the official pricing page. Your actual sandbox bucket is empty and destroyed, so the real saving there is zero.</p>
+
+<h4>8. Common mistakes</h4>
+<ul>
+  <li>Expiring <em>current</em> versions by accident instead of noncurrent ones, deleting live data.</li>
+  <li>Transitioning tiny objects to classes with minimum size or duration charges, which can cost more.</li>
+</ul>
+
+<h4>9. Remember it like this</h4>
+<div class="remember-box">Versioning remembers everything; lifecycle decides how long.</div>
+</div>
+
+<hr>
+
+<h2 id="self-check">Check your understanding</h2>
+<details class="self-check">
+  <summary>You destroyed everything an hour ago, but Cost Explorer still shows yesterday’s S3 charge. Is something still running?</summary>
+  <p>Not necessarily. Cost data lags by up to about a day. Confirm with the cleanup audit, not the bill.</p>
+</details>
+<details class="self-check">
+  <summary>Why might the tag search miss something you created?</summary>
+  <p>It only finds tagged resources in the Region you query. Anything untagged, created by hand, or global (like IAM) needs a direct check.</p>
+</details>
+<details class="self-check">
+  <summary>Does the CI workflow need AWS credentials?</summary>
+  <p>No. <code>fmt</code>, <code>init -backend=false</code>, <code>validate</code> and TFLint all work without touching AWS.</p>
+</details>
+<details class="self-check">
+  <summary>What’s the difference between expiring current and noncurrent versions?</summary>
+  <p>Current versions are the live objects; expiring them deletes data people use. Noncurrent versions are older copies kept by versioning; expiring them just trims history.</p>
+</details>
+
+<hr>
+
+<!-- =========================================================== PART D -->
+<p class="part-label">Part D</p>
+<h2 id="cleanup">Cleanup audit</h2>
+<p>Run from your repository root, signed in:</p>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;
+export AWS_PROFILE=sandbox
+aws sts get-caller-identity       # confirm the sandbox; aws sso login if expired</code></pre>
+
+<h3>1. Terraform state</h3>
+<pre><code class="language-bash">for d in week-01-foundations/s3-bucket week-01-foundations/smoke-test; do
+  echo "== $d"
+  terraform -chdir="$d" state list
+done</code></pre>
+<p><strong>Expected:</strong> each folder name with nothing under it. If anything is listed, run <code>terraform -chdir=&lt;folder&gt; destroy</code>.</p>
+
+<h3>2. Anything tagged with your project</h3>
+<pre><code class="language-bash">aws resourcegroupstaggingapi get-resources --region eu-west-2 \
+  --tag-filters Key=Project,Values=cloud-associate-training \
+  --query 'ResourceTagMappingList[].ResourceARN' --output text</code></pre>
+<p><strong>Expected:</strong> no output. The tagging search can briefly show resources that were only just deleted; if one appears that you know you destroyed, confirm with that service’s own list command below.</p>
+
+<h3>3. Walk round by name</h3>
+<pre><code class="language-bash">aws s3api list-buckets --query "Buckets[?starts_with(Name, 'ca-week01')].Name" --output text
+aws sqs list-queues --queue-name-prefix ca-week01 --output text
+aws sns list-topics --query "Topics[?contains(TopicArn, 'ca-week01')].TopicArn" --output text
+aws dynamodb list-tables --query "TableNames[?starts_with(@, 'ca-week01')]" --output text
+aws iam list-roles --query "Roles[?starts_with(RoleName, 'ca-week01')].RoleName" --output text
+aws logs describe-log-groups --log-group-name-prefix /ca/week01 \
+  --query "logGroups[].logGroupName" --output text</code></pre>
+<p><strong>Expected:</strong> no output from any of them. Each <code>--query</code> filters to names starting with your prefixes. Save the commands and their empty output as evidence.</p>
+
+<hr>
+
+<h2 id="billing">Billing check</h2>
+<ol>
+  <li>Sign in to the console through the access portal.</li>
+  <li>Search for <strong>Billing and Cost Management</strong> and open it.</li>
+  <li>Open <strong>Bills</strong>, choose the current month, and look at charges by service.</li>
+  <li>Open <strong>Cost Explorer</strong>, set the range to this month and group by <strong>Service</strong>.</li>
+  <li>Note the month-to-date total and the services listed. Take a screenshot with the account ID hidden.</li>
+</ol>
+<div class="info-box">
+  <span class="box-title">If you can’t see billing</span>
+  <p>If the pages say access is denied, or Cost Explorer isn’t enabled, that’s a finding, not a failure. Your organisation may restrict billing for sandbox accounts. Note the exact message and ask your buddy how sandbox spend is monitored, since the ground rules ask you to check it weekly. Don’t try to enable anything yourself.</p>
+</div>
+<p>If the screens look different from these steps, send me a screenshot rather than guessing.</p>
+
+<hr>
+
+<h2 id="concepts">Finish <code>CONCEPTS.md</code></h2>
+<p>Close these notes and finish it from memory, in your own words, on one page. Then check it against this list:</p>
+<ul class="checklist">
+  <li>Regions, Availability Zones and edge locations: what each is and how they relate</li>
+  <li>The shared responsibility model, with one concrete example</li>
+  <li>The main benefits of cloud</li>
+  <li>The main AWS pricing models and when you’d use each</li>
+  <li>No more than one page, and it sounds like you</li>
+</ul>
+
+<hr>
+
+<h2 id="draw">Draw your diagram</h2>
+<p>The brief asks for a diagram <strong>you drew yourself</strong>, in draw.io, Excalidraw or on paper. Draw it from memory first, then compare it with <a href="#big-picture">the week in one picture</a> and add anything you missed. Don’t copy the picture above.</p>
+<h3>Make sure it shows</h3>
+<ul class="checklist">
+  <li>Your laptop and the tools on it</li>
+  <li>GitHub, with branch protection and pull requests</li>
+  <li>How you sign in: Identity Center, temporary credentials, your profile</li>
+  <li>Boundaries: organisation guardrails, your sandbox account, eu-west-2</li>
+  <li>The S3 bucket and its three security settings</li>
+  <li>Where state lives (on your laptop) and why it isn’t in Git</li>
+  <li>Labelled arrows for each flow</li>
+</ul>
+<p>Optionally export it as a PNG and commit it as <code>week-01-foundations/diagram.png</code>. Check nothing sensitive (account ID, email) appears on it.</p>
+
+<hr>
+
+<h2 id="explain">Explain-it rehearsal</h2>
+<p>For each question: answer <strong>out loud</strong> first, in two or three sentences, as if your buddy just asked. Then open the box and check you covered the key points. The brief says it’s completely fine not to know everything; the session is for working through it together.</p>
+
+<h3>1. What does <code>terraform plan</code> compare, and what is the state file for?</h3>
+<details class="self-check">
+  <summary>Points a strong answer covers</summary>
+  <ul>
+    <li>Plan compares your configuration (what you want) with state refreshed from the real account (what exists).</li>
+    <li>It proposes creates, updates, replacements and destroys.</li>
+    <li>State maps each resource in your code to its real AWS ID and stores its attributes.</li>
+    <li>Bonus: state can hold sensitive values, which is why it isn’t committed.</li>
+  </ul>
+</details>
+
+<h3>2. What happens if you delete the state file and run apply again?</h3>
+<details class="self-check">
+  <summary>Points a strong answer covers</summary>
+  <ul>
+    <li>Terraform forgets everything it built, so it plans to create it all again.</li>
+    <li>With <code>bucket_prefix</code>, apply would make a second bucket and orphan the first. With a fixed name, apply would fail because the name is taken.</li>
+    <li>Use your Day 3 experiment as the evidence: “I moved it aside and plan said 4 to add.”</li>
+    <li>Bonus: that’s why week 2 moves state somewhere safe and shared.</li>
+  </ul>
+</details>
+
+<h3>3. Which identity is your CLI using, and where do those credentials come from?</h3>
+<details class="self-check">
+  <summary>Points a strong answer covers</summary>
+  <ul>
+    <li>Show <code>aws sts get-caller-identity</code>: an <code>assumed-role</code> ARN for the <code>AWSReservedSSO_</code> role from your permission set.</li>
+    <li>The credentials come from IAM Identity Center: <code>aws sso login</code> caches a token, and the CLI swaps it for short-lived role credentials.</li>
+    <li>No IAM user, no long-lived keys. When the session ends, you sign in again.</li>
+  </ul>
+</details>
+
+<h3>4. Why is branch protection useful even when you work alone?</h3>
+<details class="self-check">
+  <summary>Points a strong answer covers</summary>
+  <ul>
+    <li>Stops accidental pushes straight to <code>main</code>.</li>
+    <li>Forces every change through a PR with a description and a second pair of eyes.</li>
+    <li>Leaves a clear history of what changed and why.</li>
+    <li>Builds the habit needed for the team repo from week 5.</li>
+  </ul>
+</details>
+
+<h3>5. Under the shared responsibility model, who is responsible for encrypting your bucket’s data?</h3>
+<details class="self-check">
+  <summary>Points a strong answer covers</summary>
+  <ul>
+    <li>You, the customer: your data and how you configure the service are security <em>in</em> the cloud.</li>
+    <li>AWS provides the encryption feature and secures the infrastructure underneath: security <em>of</em> the cloud.</li>
+    <li>Nuance: S3 now applies SSE-S3 to new buckets by default, but choosing and confirming the setting (and, later, managing KMS keys) is still your responsibility. That’s why you set it explicitly in Terraform.</li>
+  </ul>
+</details>
+
+<h3>6. Why deploy across more than one Availability Zone?</h3>
+<details class="self-check">
+  <summary>Points a strong answer covers</summary>
+  <ul>
+    <li>Each AZ is separate data centre infrastructure with its own power, cooling and networking.</li>
+    <li>If one AZ fails, resources in another keep serving: high availability.</li>
+    <li>AZs are linked by fast, low-latency connections, so spreading across them is practical.</li>
+    <li>Link it forward: week 3 subnets and week 4 Auto Scaling across two AZs.</li>
+  </ul>
+</details>
+
+<h3>7. Which smoke test failures did you find, and what do they tell you about the landing zone?</h3>
+<details class="self-check">
+  <summary>Points a strong answer covers</summary>
+  <ul>
+    <li>Your actual results: how many passed, which failed, with the error type for each (SCP deny or missing permission).</li>
+    <li>What you found in CloudTrail.</li>
+    <li>What it suggests: for example, that the platform team restricts certain actions or services in sandboxes, and why that might be sensible (cost, security, Region control).</li>
+    <li>If everything passed: the guardrails allow everything the programme needs, and you checked both read and create.</li>
+  </ul>
+</details>
+
+<hr>
+
+<h2 id="session">Buddy session plan</h2>
+
+<h3>Before the session (dry run once, then again 15 minutes before)</h3>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;/week-01-foundations/s3-bucket
+export AWS_PROFILE=sandbox
+aws sso login                  # fresh session so it doesn't expire mid-demo
+aws sts get-caller-identity
+terraform init                 # providers ready, nothing to download live
+terraform plan                 # should say 4 to add (nothing exists yet)</code></pre>
+<p>Have these open in tabs: your repo on GitHub (merged PRs, <code>PROGRESS.md</code>), <code>SMOKE-TEST.md</code>, your diagram, and the S3 console in London.</p>
+
+<h3>Running order (20 to 30 minutes)</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Part</th><th>Time</th><th>What you do</th></tr></thead>
+  <tbody>
+    <tr><td>1. Walk-through</td><td>~5 min</td><td>Repo tour: README, folder per week, branch protection, PR template, your PRs, <code>PROGRESS.md</code>. One sentence on what you found hardest.</td></tr>
+    <tr><td>2. Live demo</td><td>~5 min</td><td><code>terraform plan</code> (read out “4 to add” and point at <code>tags_all</code>), <code>terraform apply</code>, show the bucket’s properties in the console, <code>terraform state list</code>.</td></tr>
+    <tr><td>3. Diagram</td><td>~3 min</td><td>Talk through it left to right: sign-in, code flow, what got built where.</td></tr>
+    <tr><td>4. Explain it</td><td>~10 min</td><td>Your buddy asks; you answer in your own words. Use your evidence (state experiment, smoke test).</td></tr>
+    <tr><td>5. Agree status</td><td>~5 min</td><td>Go through the acceptance criteria together; note anything left.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>If the demo goes wrong</h3>
+<ul>
+  <li><strong>Token expired:</strong> <code>aws sso login</code>, then carry on. Mention that this is the session expiry you documented.</li>
+  <li><strong>Apply fails:</strong> read the error out loud and explain how you’d investigate it. That’s a good demo too. Then show the plan output saved in PR 3.</li>
+</ul>
+
+<h3>Straight after the session</h3>
+<pre><code class="language-bash">terraform destroy             # type yes after reading the plan
+terraform state list          # expect nothing</code></pre>
+<div class="danger-box">
+  <span class="box-title">Don’t skip this</span>
+  <p>The demo bucket is the one thing likely to be left running this week. Destroy it before you close the terminal, then tick “Nothing left running”.</p>
+</div>
+
+<hr>
+
+<h2 id="stretch">Stretch tasks (optional)</h2>
+<div class="note-box"><p>These are the brief’s stretch tasks. Do them only once the core work is done. Put them in a separate branch and PR (<code>feat/week-01-stretch</code>) so they don’t hold up the core PRs.</p></div>
+
+<h3>Stretch 1: pin Terraform with tfenv</h3>
+<p>Run inside Ubuntu (WSL):</p>
+<pre><code class="language-bash">git clone --depth=1 https://github.com/tfutils/tfenv.git ~/.tfenv
+echo 'export PATH="$HOME/.tfenv/bin:$PATH"' &gt;&gt; ~/.bashrc
+source ~/.bashrc
+which terraform          # must show /home/&lt;you&gt;/.tfenv/bin/terraform</code></pre>
+<p>If <code>which</code> still shows <code>/usr/bin/terraform</code>, the apt version is winning. Either open a new terminal or remove it with <code>sudo apt remove terraform</code>.</p>
+<p>Pin the version you’ve been using all week (check it first with <code>terraform version</code> before switching):</p>
+<pre><code class="language-bash">cd ~/projects/cloud-associate-training-&lt;firstname&gt;
+echo "1.x.y" &gt; .terraform-version     # replace with your actual version
+tfenv install                          # installs the version in the file
+terraform version                      # should now show exactly that version</code></pre>
+<p>Commit <code>.terraform-version</code> at the repo root. Add a line to the README’s Tools table saying the version is pinned by this file.</p>
+
+<h3>Stretch 2: GitHub Actions checks</h3>
+<p>Create <code>.github/workflows/terraform-checks.yml</code>:</p>
+<pre><code class="language-yaml"># Runs the same checks as pre-commit on every pull request to main,
+# so nobody can skip them with git commit --no-verify.
+name: terraform-checks
+
+on:
+  pull_request:
+    branches: [main]
+
+# Read-only access to the repo is all this workflow needs.
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # check every folder even if one fails
+      matrix:
+        dir:
+          - week-01-foundations/s3-bucket
+          - week-01-foundations/smoke-test
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Read the pinned Terraform version
+        id: tfver
+        working-directory: .
+        run: echo "version=$(cat .terraform-version)" &gt;&gt; "$GITHUB_OUTPUT"
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ steps.tfver.outputs.version }}
+
+      - name: Install TFLint
+        uses: terraform-linters/setup-tflint@v6
+        with:
+          tflint_version: v0.59.1
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive
+
+      - name: terraform init (no backend, no AWS credentials needed)
+        run: terraform init -backend=false -input=false
+
+      - name: terraform validate
+        run: terraform validate
+
+      - name: tflint
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # avoids GitHub rate limits when downloading plugins
+        run: |
+          tflint --init --config "$GITHUB_WORKSPACE/.tflint.hcl"
+          tflint --config "$GITHUB_WORKSPACE/.tflint.hcl"</code></pre>
+<p class="code-caption">It reads the version from <code>.terraform-version</code>, so do Stretch 1 first, or replace that step with a fixed <code>terraform_version</code>. I checked this file with actionlint, a workflow linter. Action versions are pinned to major release tags; TFLint is pinned exactly.</p>
+<p>Open the PR and watch the <strong>Checks</strong> tab: two jobs, one per folder, should go green. Then, optionally, in your branch protection rule tick <strong>Require status checks to pass before merging</strong> and select both checks.</p>
+<div class="info-box">
+  <p>On a private repository, Actions minutes come from your GitHub plan’s monthly allowance. This workflow takes a minute or two per run. It never touches AWS.</p>
+</div>
+
+<h3>Stretch 3: lifecycle rules on the bucket</h3>
+<p>Add <code>week-01-foundations/s3-bucket/lifecycle.tf</code>:</p>
+<pre><code class="language-hcl"># Lifecycle rules: tidy up automatically so versioning doesn't grow the bill forever.
+resource "aws_s3_bucket_lifecycle_configuration" "this" {
+  bucket = aws_s3_bucket.this.id
+
+  rule {
+    id     = "expire-old-versions"
+    status = "Enabled"
+
+    # An empty filter means the rule applies to every object in the bucket.
+    filter {}
+
+    # Delete old (noncurrent) versions 30 days after they were replaced,
+    # but always keep the 3 most recent old versions as a safety net.
+    noncurrent_version_expiration {
+      noncurrent_days           = 30
+      newer_noncurrent_versions = 3
+    }
+
+    # Clean up uploads that started but never finished. Their parts are billed
+    # as storage but never show up as objects.
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+
+  # The provider docs recommend this when versioning is managed in the same configuration.
+  depends_on = [aws_s3_bucket_versioning.this]
+}</code></pre>
+<p>Then run <code>terraform plan</code>: it should now show <strong>5 to add</strong>. You can apply, check the rule in the console under the bucket’s <strong>Management</strong> tab, and destroy, or include it in the buddy demo. Add a short section to the bucket README explaining what the rule does and the saving, using <a href="#c-lifecycle">Concept 6</a>’s worked example in your own words.</p>
+
+<hr>
+
+<h2 id="acceptance">Acceptance criteria check</h2>
+<p>Go through each one honestly. Tick it in <code>PROGRESS.md</code> only if the evidence exists.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Acceptance criterion (from the brief)</th><th>Evidence</th><th>Done in</th></tr></thead>
+  <tbody>
+    <tr><td>All tools installed, versions recorded in the README.</td><td>Tools table in the main README</td><td>Day 1</td></tr>
+    <tr><td>SSO profile works and get-caller-identity output is explained in the README.</td><td>Access section in the main README</td><td>Day 2</td></tr>
+    <tr><td>Repository meets the standard, including branch protection and pre-commit hooks that run.</td><td>Protection rule, rejected direct push, hooks blocking the scratch commit</td><td>Day 2</td></tr>
+    <tr><td>At least two merged pull requests, each reviewed by someone else.</td><td>Closed PRs on GitHub, each with an approval</td><td>Days 1 to 4</td></tr>
+    <tr><td>smoke-test.sh and SMOKE-TEST.md committed, every failure investigated and reported.</td><td>Both files merged; message to your buddy</td><td>Day 4</td></tr>
+    <tr><td>S3 bucket deployed and destroyed with Terraform, with no state files committed.</td><td>PR 3 plan summary; no <code>tfstate</code> in the repo</td><td>Day 3</td></tr>
+    <tr><td>CONCEPTS.md written in your own words.</td><td><code>week-01-foundations/CONCEPTS.md</code></td><td>Days 3 to 5</td></tr>
+    <tr><td>Cloud Practitioner exam booked.</td><td>Booking confirmation (keep private)</td><td>Day 1</td></tr>
+    <tr><td>Nothing left running in your sandbox.</td><td>Cleanup audit output, after destroying the demo bucket</td><td>Day 5</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Quick check that no state file ever reached Git:</p>
+<pre><code class="language-bash">git log --all --name-only --format="" | grep -E "tfstate|\.tfvars$" | grep -v example.tfvars</code></pre>
+<p class="code-caption">Searches every commit in history. No output means nothing was ever committed. If something appears, stop and tell your buddy; deleting it in a new commit doesn’t remove it from history.</p>
+
+<hr>
+
+<!-- =========================================================== PART J -->
+<p class="part-label">Part J</p>
+<h2 id="git">Git workflow: PR 5</h2>
+<pre><code class="language-bash">git switch main
+git pull
+git switch -c docs/week-01-wrap-up
+# edit: CONCEPTS.md, PROGRESS.md, week README (Day 5 + summary), main README, diagram
+git status
+git add week-01-foundations/ PROGRESS.md README.md
+git status        # check exactly what's staged
+git commit -m "docs(week-01): finish CONCEPTS.md, weekly summary and progress"
+git push -u origin docs/week-01-wrap-up</code></pre>
+<p>Open the PR with “Terraform plan summary: N/A, documentation only”, and request a review. Tick “At least two merged pull requests” and “Nothing left running” in a follow-up only once they’re actually true.</p>
+
+<hr>
+
+<!-- =========================================================== PART E -->
+<p class="part-label">Part E</p>
+<h2 id="skillbuilder">Skill Builder</h2>
+<div class="info-box"><p>Skill Builder runs in its own environment and never touches your sandbox budget.</p></div>
+
+<h3>1. Finish AWS Cloud Practitioner Essentials</h3>
+<p>Complete any modules you haven’t reached. You have until the end of week 5 for the exam, so steady progress each week is enough.</p>
+
+<h3>2. Exam Prep Official Practice Question Set: CLF-C02 (Optional Practice)</h3>
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><th>Resource type</th><td>Practice questions in the exam’s style, with explanations</td></tr>
+    <tr><th>What it teaches</th><td>How the exam words questions, and where your gaps are</td></tr>
+    <tr><th>Why it’s relevant</th><td>A quick check of this week’s concepts and a baseline before the exam</td></tr>
+    <tr><th>Duration</th><td>Allow 30 to 45 minutes</td></tr>
+    <tr><th>Independent environment</th><td>Yes</td></tr>
+    <tr><th>How to find it</th><td>Search Skill Builder for <span class="prompt-line">Official Practice Question Set Cloud Practitioner CLF-C02</span></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Don’t worry about the score this early. Note which topics you got wrong; they’re next week’s revision list.</p>
+
+<hr>
+
+<!-- =========================================================== PART F -->
+<p class="part-label">Part F</p>
+<h2 id="external">Reading</h2>
+
+<h3>Using Cost Explorer</h3>
+<p><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html">docs.aws.amazon.com: Analyzing your costs with AWS Cost Explorer</a></p>
+<p><strong>Read this because</strong> it explains what you’re looking at in the billing check. <strong>Focus on</strong> enabling Cost Explorer and grouping by service. <strong>You can skip</strong> forecasting, reports and the API.</p>
+
+<h3>About workflows (GitHub Actions), if you do Stretch 2</h3>
+<p><a href="https://docs.github.com/en/actions/writing-workflows/about-workflows">docs.github.com: About workflows</a></p>
+<p><strong>Read this because</strong> it explains <code>on</code>, <code>jobs</code> and <code>steps</code>. <strong>Focus on</strong> triggers and the basic structure. <strong>You can skip</strong> reusable workflows and self-hosted runners.</p>
+
+<h3>Managing your storage lifecycle (S3), if you do Stretch 3</h3>
+<p><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html">docs.aws.amazon.com: Managing the lifecycle of objects</a></p>
+<p><strong>Read this because</strong> it’s the official explanation of the rules you wrote. <strong>Focus on</strong> expiring noncurrent versions and incomplete multipart uploads. <strong>You can skip</strong> the detailed transition constraints for now.</p>
+
+<hr>
+
+<!-- =========================================================== PART K -->
+<p class="part-label">Part K</p>
+<h2 id="cost">Cost check</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resource</th><th>Estimated cost</th><th>Duration</th><th>Cost risk</th><th>Cleanup</th></tr></thead>
+  <tbody>
+    <tr><td>Demo S3 bucket (plus optional lifecycle rule)</td><td>As Day 3: a few dozen requests, well under $0.01; lifecycle rules themselves add no charge on an empty bucket</td><td>Duration of the session</td><td>Low, <strong>if destroyed</strong></td><td><code>terraform destroy</code> straight after</td></tr>
+    <tr><td>Cleanup audit list commands</td><td>Read-only calls, fractions of a cent at most</td><td>Minutes</td><td>None</td><td>None</td></tr>
+    <tr><td>Billing and Cost Explorer in the console</td><td>No charge for viewing in the console (the Cost Explorer API is charged per request, so it isn’t used)</td><td>Minutes</td><td>None</td><td>None</td></tr>
+    <tr><td>GitHub Actions (stretch)</td><td>No AWS cost; uses GitHub plan minutes on private repos</td><td>1 to 2 min per run</td><td>None</td><td>None</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>Week 1 total</h3>
+<p>Every day this week stayed well under a cent, so the week’s total should be a few cents at most and may show as <code>$0.00</code>. Compare that with what Billing shows today or tomorrow. If Billing shows anything you can’t explain, check the cleanup audit first, then ask your buddy.</p>
+\[ \text{Week 1 spend} \approx \$0.00 \text{ to } \$0.05 \quad\Rightarrow\quad \text{well within the } \$20 \text{ limit} \]
+
+<hr>
+
+<!-- =========================================================== PART I -->
+<p class="part-label">Part I</p>
+<h2 id="readme">Weekly summary</h2>
+
+<h3>Week README: Day 5 entry</h3>
+<pre><code class="language-markdown">### Day 5
+
+#### What I Worked On
+Cleanup audit, billing check, CONCEPTS.md, my diagram, explain-it rehearsal and the
+buddy session.
+
+#### What I Learned
+- [pending: in your own words: what the billing check showed and why it lags]
+- [pending: what you learned from explaining things out loud]
+
+#### What I Built or Configured
+- [pending] Diagram
+- [pending] Stretch: tfenv / GitHub Actions / lifecycle rules (whichever you did)
+
+#### AWS Services Used
+- [pending] Billing and Cost Management, Cost Explorer, Resource Groups Tagging API, S3 (demo)
+
+#### AWS Skill Builder Activities
+- [pending]
+
+#### Problems Encountered
+- [pending]
+
+#### How I Solved Them
+- [pending]
+
+#### Evidence
+- [pending] Cleanup audit output (empty)
+- [pending] Billing screenshot (redacted) or note on billing access
+- [pending] Demo bucket destroyed after the session
+
+#### What I Want to Improve
+- [pending]
+
+#### Next Session
+Week 2: IAM, security and Terraform state.</code></pre>
+
+<h3>Week README: update the deliverables table and add the summary</h3>
+<pre><code class="language-markdown">## Deliverables
+| Deliverable | Status |
+|---|---|
+| Tools installed, versions in README | [Done / pending] |
+| SSO profile and identity explained | [Done / pending] |
+| Repository standard | [Done / pending] |
+| Two reviewed, merged PRs | [Done / pending] |
+| Smoke test script and results | [Done / pending] |
+| S3 bucket deployed and destroyed | [Done / pending] |
+| CONCEPTS.md | [Done / pending] |
+| Exam booked | [Done / pending] |
+| Nothing left running | [Done / pending] |
+
+## Challenges and solutions
+| Challenge | What I did |
+|---|---|
+| [e.g. WSL had no Linux distribution installed] | [e.g. restarted, ran wsl --install -d Ubuntu] |
+| [e.g. gpg asked for a filename] | [e.g. the key file already existed; added --yes] |
+| ... | ... |
+
+## Reflection
+- What went well:
+- What was harder than expected:
+- What I'd do differently:
+- Outcome of the buddy session: [complete / items left: ...]</code></pre>
+<p>Your own installation issues (WSL with no distribution, running Linux commands in PowerShell, the <code>gpg</code> overwrite prompt, the TFLint install script returning 404) are genuine challenges and solutions. They belong in this table and show real troubleshooting.</p>
+
+<h3>Main README</h3>
+<p>Update the roadmap table (Week 1: Complete, or In review) and set “Current focus” to Week 2.</p>
+
+<hr>
+
+<h2 id="done">End of week</h2>
+<ul class="checklist">
+  <li>Cleanup audit empty; billing checked (or access issue noted)</li>
+  <li><code>CONCEPTS.md</code> finished, one page, your own words</li>
+  <li>Diagram drawn by you</li>
+  <li>All seven explain-it questions rehearsed out loud</li>
+  <li>Demo dry run done; fresh SSO session before the meeting</li>
+  <li>Buddy session held; outcome noted</li>
+  <li>Demo bucket destroyed straight after; state empty</li>
+  <li>History check: no state or real tfvars ever committed</li>
+  <li><code>PROGRESS.md</code> ticked honestly; weekly summary and reflection written</li>
+  <li>PR 5 open (and PR 6 for any stretch tasks)</li>
+</ul>
+
+<div class="remember-box">When you’ve finished, tell me: which of today’s tasks did you complete, how did the buddy session go, and is anything left from Week 1? Then type <strong>Week 2</strong> when the next brief is available.</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-hcl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var label = document.getElementById('themeLabel');
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    var dark = theme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    label.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('cloud-notes-theme'); } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('cloud-notes-theme', next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
